@@ -142,3 +142,18 @@ These are short notes on each significant decision and the trade-off it accepts.
 **Consequences:**
 - The demo needs a user switch to approve, which is easy with the user switcher.
 - *Pending owner confirmation.*
+
+## ADR-013 — Build one feature at a time as vertical slices
+**Context:** The owner wants each assignment requirement developed and checked separately, step by step, while keeping the long-term plan in view.
+
+**Decision:**
+- After a shared foundation and deployment skeleton, each of the six features is one step: shared schemas → Prisma model and migration → seed → API and tests → UI and tests.
+- Order: vendors → items → requisitions → approvals → purchase orders → dashboard, because each depends on the one before.
+- Each step adds only its own tables and migration. The full data model in PLAN.md section 3 stays the target.
+- A step starts only after the previous one meets the Definition of Done and the owner has seen its demo.
+- This replaces the earlier layer-by-layer phases (all API first, then all UI).
+
+**Consequences:**
+- Every step ends with something demonstrable in the browser, and problems surface early.
+- There are more migrations (one per feature) instead of one up-front schema. That is normal with Prisma.
+- The PR workflow table grows across Steps 5 and 6 instead of being written once.

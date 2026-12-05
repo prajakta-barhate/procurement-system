@@ -312,69 +312,107 @@ The header contains the app title, the navigation and a **user switcher** (name 
 
 ---
 
-## 7. Phase breakdown
+## 7. Delivery plan: one feature at a time
 
-### Phase 0 — Planning
+The six required features are built **separately, one step at a time**.
+- Each feature step is a complete vertical slice: shared schemas → Prisma model and migration → seed data → API and tests → UI pages and tests.
+- A step starts only after the previous step meets the Definition of Done and the owner has seen it working.
+- Each step adds only its own tables. The full data model (section 3) is the long-term target, not something built up front.
+
+### Requirement → step map
+
+| Assignment requirement | Step | Code name | Main tables | API | Screens |
+|---|---|---|---|---|---|
+| Vendor master | 3 | `vendors` | `Vendor` | `/vendors` | `/vendors` |
+| Item and quantity management | 4 | `items` | `Item` (+ quantities on PR and PO lines) | `/items` | `/items` |
+| Purchase requisition | 5 | `requisitions` (PR) | `PurchaseRequisition`, `RequisitionLine` | `/requisitions` | `/requisitions` |
+| Approval workflow | 6 | `approvals` | `ApprovalAction` | `/requisitions/:id/approve`, `/reject`, `/approvals/inbox` | `/approvals` |
+| Purchase order generation | 7 | `purchase-orders` (PO) | `PurchaseOrder`, `PurchaseOrderLine` | `/purchase-orders` | `/purchase-orders` |
+| Pending purchase dashboard | 8 | `dashboard` | (reads the tables above) | `/dashboard/summary` | `/` |
+
+**Why this order:** each feature needs the one before it. A PR needs items to order (and optionally a vendor), approval needs a PR, a PO needs an approved PR, and the dashboard summarises them all. Items come before PRs for that reason, even though the assignment lists PRs first.
+
+### Step 0 — Planning
 - [ ] docs/PLAN.md, DEFINITION_OF_DONE.md, PROGRESS.md, DECISIONS.md, CLAUDE.md
 - [ ] Open questions answered by the owner
 
-### Phase 1 — Repo scaffold and tooling
+### Step 1 — Foundation (no business features)
 - [ ] Root `package.json` with workspaces, `engines.node >=24`, `.nvmrc`, shared scripts (`dev`, `lint`, `typecheck`, `test`, `build`, `format`)
 - [ ] `tsconfig.base.json` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) + per-workspace tsconfigs
 - [ ] ESLint flat config (typescript-eslint type-checked, react-hooks, no `any`) and Prettier
 - [ ] `.editorconfig`, `.gitignore`, `.env.example`, `.vscode/settings.json` and `extensions.json`
 - [ ] Husky + lint-staged pre-commit; commitlint commit-msg hook
-- [ ] Empty `apps/api`, `apps/web` and `packages/shared`, each with one passing test
-- [ ] GitHub Actions CI: install → lint → typecheck → test (Postgres service) → build
-
-### Phase 2 — Docker and database
 - [ ] `docker-compose.yml`: postgres:16 (dev + test DBs, healthcheck), api (tsx watch), web (vite) with hot reload
-- [ ] Prisma schema (all entities, enums, indexes) + first migration
-- [ ] Idempotent seed: departments, users per role, about 15 Indian vendors (valid GSTINs), about 30 items, PRs in every status, POs in every status
-- [ ] Test DB setup: migrate the test DB, truncate between tests, factories
+- [ ] API skeleton: env config, pino logger, error handler and `AppError`, `validate()` middleware, `/api/health` checking the DB
+- [ ] Prisma base schema: `Department`, `User` (with `Role`), `DocumentSequence` + first migration; seed departments and one or more users per role
+- [ ] Mock auth: `currentUser` middleware reading `x-user-id`; `requireRole()` guard
+- [ ] Shared pagination/search/sort helper with sort whitelist
+- [ ] Test setup: test DB migrate, truncate between tests, factories
+- [ ] Web shell: Tailwind + shadcn/ui, layout, navigation, user switcher, API client injecting `x-user-id`, error mapping, reusable server-paginated data table
+- [ ] GitHub Actions CI: install → lint → typecheck → test (Postgres service) → build
+- **Demo:** `docker compose up` → the app opens, the user switcher lists seeded users, `/api/health` is OK.
 
-### Phase 3 — Deployment skeleton (gate: live `/api/health` before features)
+### Step 2 — Deployment skeleton (gate: live URL before features)
 - [ ] Multi-stage production `Dockerfile` (deps → build → slim runtime, non-root) + `.dockerignore`
-- [ ] Express serves the SPA build; `/api/health` checks the DB
+- [ ] Express serves the SPA build with an `index.html` fallback
 - [ ] `render.yaml` (Docker, free plan, healthCheckPath, env vars)
 - [ ] Click-by-click Neon + Render instructions; owner deploys; live health confirmed
+- **Demo:** the live URL shows the app shell and `/api/health` is OK.
 
-### Phase 4 — API: vendors and items
-- [ ] Shared schemas (GSTIN, phone, email, code format)
-- [ ] Pagination/search/sort helper with sort whitelist
-- [ ] CRUD services and routes, soft delete, unique code → 409, role guards
+### Step 3 — Feature 1: Vendor master
+- [ ] Shared schemas (GSTIN, phone, email, code format); `VendorStatus` enum
+- [ ] `Vendor` model + migration; seed about 15 Indian vendors with valid GSTINs
+- [ ] API: list (search, sort, status filter, pagination), get, create, update, soft delete; unique code → 409; role guards
 - [ ] Supertest tests: CRUD, validation, duplicates, roles, pagination, search, soft delete
+- [ ] Web: vendor list and form pages; RTL test for the form
+- **Demo:** as PURCHASE_OFFICER, add, edit, search and deactivate a vendor; as REQUESTER, see the list but no edit buttons.
 
-### Phase 5 — API: requisitions and approval workflow
-- [ ] Shared workflow table + unit tests for every legal and illegal transition
-- [ ] PR create/edit with server-computed totals; inactive vendor/item rejected; required-by not in the past
-- [ ] Submit, resubmit, cancel, approve (manager/finance, threshold), reject (comment), no self-approval
-- [ ] Approval history; inbox with age in days
-- [ ] Tests for every transition and rule, including the threshold boundary (exactly 50,000 vs 50,000.01)
+### Step 4 — Feature 2: Item and quantity management
+- [ ] Shared schemas (code, unit of measure, category, quantity precision `NUMERIC(12,3)`); `ItemStatus` enum
+- [ ] `Item` model + migration; seed about 30 items
+- [ ] API: list (search, sort, status and category filters, pagination), get, create, update, soft delete; role guards
+- [ ] Supertest tests: CRUD, validation, duplicates, roles, filters, soft delete
+- [ ] Web: item list and form pages; RTL test for the form
+- **Demo:** add, edit, filter and deactivate an item. Quantities are entered against items in Step 5 (PR lines) and received in Step 7 (PO lines).
 
-### Phase 6 — API: purchase orders and dashboard
-- [ ] PO generation transaction + numbering; receive; cancel; PO workflow module
-- [ ] Dashboard summary queries with date and department filters
-- [ ] Tests: transaction rollback, numbering sequence, inactive vendor, over-receipt, dashboard figures
+### Step 5 — Feature 3: Purchase requisition
+- [ ] Shared PR schemas, `RequisitionStatus` enum, the workflow transition table (`DRAFT`, `SUBMITTED`, `CANCELLED` only for now) + unit tests
+- [ ] `PurchaseRequisition`, `RequisitionLine` models + migration; PR-YYYY-NNNN numbering
+- [ ] API: create and edit (lines replaced, server-computed totals), list (Mine, status, department, dates), detail, submit, cancel; inactive vendor or item rejected; required-by not in the past
+- [ ] Supertest tests: totals, validation, ownership, illegal transitions → 409, numbering
+- [ ] Web: PR form with dynamic line items (`useFieldArray`), item picker and live display-only total; PR list and detail; RTL test for the line-item form
+- [ ] Seed PRs in DRAFT, SUBMITTED and CANCELLED
+- **Demo:** as REQUESTER, raise a PR with three items, save it as draft, edit quantities, submit it.
 
-### Phase 7 — Web: shell, role switcher, vendors and items
-- [ ] Tailwind + shadcn/ui setup, layout, navigation, user switcher, API client injecting `x-user-id`, error mapping
-- [ ] Reusable server-paginated data table (search, sort, pagination in URL params)
-- [ ] Vendor and item list and form pages; RTL tests for the form and switcher
+### Step 6 — Feature 4: Approval workflow
+- [ ] Extend the transition table: manager approve (threshold), finance approve, reject (comment required), resubmit; unit tests for every legal and illegal transition
+- [ ] `ApprovalAction` model + migration; every transition writes history in the same transaction
+- [ ] API: approve, reject, approval inbox with age in days; no self-approval; `allowedActions` on PR detail
+- [ ] Tests for every rule, including the threshold boundary (exactly 50,000 vs 50,000.01)
+- [ ] Web: approval inbox, approve/reject dialogs, approval timeline and action buttons on PR detail; RTL test for the reject dialog
+- [ ] Seed PRs in MANAGER_APPROVED, APPROVED and REJECTED
+- **Demo:** a ₹60,000 PR goes requester → manager → finance → APPROVED; a ₹20,000 PR needs the manager only; a rejected PR is edited and resubmitted.
 
-### Phase 8 — Web: requisitions and approvals
-- [ ] PR form with dynamic line items (`useFieldArray`) and item picker
-- [ ] PR list, detail, approval timeline, action buttons from `allowedActions`
-- [ ] Approval inbox with approve/reject dialogs; RTL tests for the line-item form and the reject dialog
+### Step 7 — Feature 5: Purchase order generation
+- [ ] Shared PO schemas, `PurchaseOrderStatus` enum, PO transition table + unit tests
+- [ ] `PurchaseOrder`, `PurchaseOrderLine` models + migration; PO-YYYY-NNNN numbering
+- [ ] API: generate a PO from an APPROVED PR in one transaction (PR → PO_CREATED), list, detail, receive quantities, cancel
+- [ ] Tests: transaction rollback, numbering sequence, inactive vendor, PR not approved, over-receipt
+- [ ] Web: generate-PO page, PO list, detail, receive dialog, printable view
+- [ ] Seed POs in every status
+- **Demo:** as PURCHASE_OFFICER, turn an approved PR into a PO, receive part of it, print it.
 
-### Phase 9 — Web: purchase orders and dashboard
-- [ ] Generate-PO page, PO list, detail, receive dialog, printable view
-- [ ] Dashboard KPIs, charts, pending tables, filters
+### Step 8 — Feature 6: Pending purchase dashboard
+- [ ] Shared `DashboardSummary` schema
+- [ ] API: `/dashboard/summary` with date and department filters (counts by status, awaiting approval, approved without PO, open POs, pending values)
+- [ ] Tests: dashboard figures against known seed data
+- [ ] Web: KPI cards, status charts, three pending tables, filters
+- **Demo:** the dashboard numbers change as a PR moves through approval and into a PO.
 
-### Phase 10 — Hardening
+### Step 9 — Hardening
 - [ ] Playwright smoke: create vendor and item → raise PR → manager + finance approve → generate PO → see it on the dashboard
 - [ ] Accessibility pass (labels, focus, contrast, keyboard), empty/error states audit
 - [ ] Seed polish; final deploy; verify the happy path on the live URL
 
-### Phase 11 — Documentation
+### Step 10 — Documentation
 - [ ] README: live link + cold-start note, screenshots, features, stack, architecture, ER + state diagrams, setup with and without Docker, env vars, scripts, testing, deployment, demo users, assumptions, out of scope, future work

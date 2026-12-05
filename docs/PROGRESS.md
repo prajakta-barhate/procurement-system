@@ -1,95 +1,100 @@
 # Progress
 
-This file mirrors the phases in [PLAN.md](PLAN.md). Update it after every task. Status key: ✅ done · 🔄 in progress · ⏳ not started.
+This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built **one at a time**, each as a complete slice (DB → API → UI → tests). Update this file after every task. Status key: ✅ done · 🔄 in progress · ⏳ not started.
 
-| Phase | Status |
-|---|---|
-| 0. Planning | 🔄 awaiting owner approval |
-| 1. Repo scaffold and tooling | ⏳ |
-| 2. Docker and database | ⏳ |
-| 3. Deployment skeleton | ⏳ |
-| 4. API: vendors and items | ⏳ |
-| 5. API: requisitions and approvals | ⏳ |
-| 6. API: purchase orders and dashboard | ⏳ |
-| 7. Web: shell, vendors, items | ⏳ |
-| 8. Web: requisitions and approvals | ⏳ |
-| 9. Web: purchase orders and dashboard | ⏳ |
-| 10. Hardening | ⏳ |
-| 11. Documentation | ⏳ |
+| Step | Assignment requirement | Status |
+|---|---|---|
+| 0. Planning | – | 🔄 awaiting owner approval |
+| 1. Foundation | – | ⏳ |
+| 2. Deployment skeleton | – | ⏳ |
+| 3. Feature 1 | Vendor master | ⏳ |
+| 4. Feature 2 | Item and quantity management | ⏳ |
+| 5. Feature 3 | Purchase requisition | ⏳ |
+| 6. Feature 4 | Approval workflow | ⏳ |
+| 7. Feature 5 | Purchase order generation | ⏳ |
+| 8. Feature 6 | Pending purchase dashboard | ⏳ |
+| 9. Hardening | – | ⏳ |
+| 10. Documentation | – | ⏳ |
 
 ---
 
-## Phase 0 — Planning
-- [x] docs/PLAN.md: architecture, folder structure, ER + state diagrams, endpoints, routes, phases
+## Step 0 — Planning
+- [x] docs/PLAN.md: architecture, folder structure, ER + state diagrams, endpoints, routes, steps
 - [x] docs/DEFINITION_OF_DONE.md: per-task and project levels
 - [x] CLAUDE.md
 - [x] docs/PROGRESS.md
 - [x] docs/DECISIONS.md
+- [x] Plan reorganised into one-feature-at-a-time steps (ADR-013)
 - [ ] Open questions answered by the owner
 
-## Phase 1 — Repo scaffold and tooling
+## Step 1 — Foundation
 - [ ] Root workspaces, `engines`, `.nvmrc`, root scripts
 - [ ] `tsconfig.base.json` + per-workspace tsconfigs
 - [ ] ESLint flat config + Prettier
 - [ ] `.editorconfig`, `.gitignore`, `.env.example`, VS Code settings and extensions
 - [ ] Husky + lint-staged + commitlint
-- [ ] Empty api/web/shared that lint, typecheck, test and build
+- [ ] docker-compose (postgres, api, web; hot reload)
+- [ ] API skeleton: env, logger, error handler, validate, `/api/health`
+- [ ] Prisma base: Department, User, DocumentSequence + seed
+- [ ] Mock auth (`x-user-id`) + role guard
+- [ ] Pagination/search/sort helper
+- [ ] Test DB setup (migrate, truncate, factories)
+- [ ] Web shell: layout, navigation, user switcher, API client, data table
 - [ ] GitHub Actions CI
 
-## Phase 2 — Docker and database
-- [ ] docker-compose (postgres, api, web; hot reload)
-- [ ] Prisma schema + first migration
-- [ ] Idempotent seed with realistic Indian data
-- [ ] Test DB setup (migrate, truncate, factories)
-
-## Phase 3 — Deployment skeleton
+## Step 2 — Deployment skeleton
 - [ ] Multi-stage Dockerfile + .dockerignore
-- [ ] API serves the SPA; `/api/health` checks the DB
+- [ ] API serves the SPA
 - [ ] render.yaml
 - [ ] Neon + Render steps; live `/api/health` confirmed
 
-## Phase 4 — API: vendors and items
-- [ ] Shared schemas
-- [ ] Pagination/search/sort helper
-- [ ] Vendor CRUD + soft delete + tests
-- [ ] Item CRUD + soft delete + tests
+## Step 3 — Feature 1: Vendor master
+- [ ] Shared schemas + Vendor model, migration, seed
+- [ ] API + tests
+- [ ] Web list and form + tests
+- [ ] Demo checked by owner
 
-## Phase 5 — API: requisitions and approval workflow
-- [ ] Shared workflow table + unit tests
-- [ ] PR create/edit with server totals and rules
-- [ ] Submit, resubmit, cancel, approve, reject, no self-approval, threshold
-- [ ] Approval history + inbox
-- [ ] Integration tests for every transition and rule
+## Step 4 — Feature 2: Item and quantity management
+- [ ] Shared schemas + Item model, migration, seed
+- [ ] API + tests
+- [ ] Web list and form + tests
+- [ ] Demo checked by owner
 
-## Phase 6 — API: purchase orders and dashboard
-- [ ] PO generation transaction + numbering
-- [ ] Receive and cancel
-- [ ] Dashboard summary + filters
-- [ ] Tests
+## Step 5 — Feature 3: Purchase requisition
+- [ ] Shared schemas + workflow table (draft, submit, cancel)
+- [ ] PR models, migration, numbering, seed
+- [ ] API + tests
+- [ ] Web form with line items, list, detail + tests
+- [ ] Demo checked by owner
 
-## Phase 7 — Web: shell, vendors, items
-- [ ] Tailwind + shadcn, layout, navigation, user switcher, API client
-- [ ] Server-paginated data table
-- [ ] Vendor and item pages + RTL tests
+## Step 6 — Feature 4: Approval workflow
+- [ ] Workflow table: approve, reject, resubmit, threshold
+- [ ] ApprovalAction model + history
+- [ ] API: approve, reject, inbox + tests
+- [ ] Web inbox, dialogs, timeline + tests
+- [ ] Demo checked by owner
 
-## Phase 8 — Web: requisitions and approvals
-- [ ] PR form with dynamic lines
-- [ ] PR list, detail, history timeline
-- [ ] Approval inbox + dialogs + RTL tests
+## Step 7 — Feature 5: Purchase order generation
+- [ ] Shared schemas + PO workflow table
+- [ ] PO models, migration, numbering, seed
+- [ ] API: generate, receive, cancel + tests
+- [ ] Web generate, list, detail, receive, print
+- [ ] Demo checked by owner
 
-## Phase 9 — Web: purchase orders and dashboard
-- [ ] Generate PO, PO list, detail, receive, print
-- [ ] Dashboard KPIs, charts, tables, filters
+## Step 8 — Feature 6: Pending purchase dashboard
+- [ ] Summary API + filters + tests
+- [ ] Web KPIs, charts, pending tables, filters
+- [ ] Demo checked by owner
 
-## Phase 10 — Hardening
+## Step 9 — Hardening
 - [ ] Playwright happy-path smoke
 - [ ] Accessibility and empty/error state pass
 - [ ] Seed polish, final deploy, live happy path verified
 
-## Phase 11 — Documentation
+## Step 10 — Documentation
 - [ ] README complete
 
 ---
 
 ## Notes / deferred
-- Local environment: Docker Desktop and Node 24 still need installing on the dev machine (found Node 22.16 and no Docker). Both are required before Phase 2 tests can run locally.
+- Local environment (checked 2026-12-05): Node 26.14, npm 11.21, Git, GitHub CLI (logged in) and Docker 29.10 are installed. Docker Desktop must be running before Step 1 can be verified.
