@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/page-header';
 import { ErrorState, LoadingState } from '@/components/page-states';
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
+import { TextAnchor } from '@/components/ui/text-link';
 import { formatDate } from '@/lib/format';
 import { useVendor } from '../api';
 import { DeleteVendorDialog } from '../components/delete-vendor-dialog';
@@ -40,8 +41,7 @@ function VendorDetails({ vendor }: { vendor: Vendor }) {
             )}
             {canDelete && (
               <Button
-                variant="outline"
-                className="text-red-700"
+                variant="danger-outline"
                 onClick={() => {
                   setConfirmDelete(true);
                 }}
@@ -57,17 +57,10 @@ function VendorDetails({ vendor }: { vendor: Vendor }) {
       <DetailList>
         <DetailItem label="Contact person">{vendor.contactPerson}</DetailItem>
         <DetailItem label="Email">
-          <a href={`mailto:${vendor.email}`} className="text-brand underline underline-offset-4">
-            {vendor.email}
-          </a>
+          <TextAnchor href={`mailto:${vendor.email}`}>{vendor.email}</TextAnchor>
         </DetailItem>
         <DetailItem label="Phone">
-          <a
-            href={`tel:${vendor.phone.replace(/[\s-]/g, '')}`}
-            className="text-brand underline underline-offset-4"
-          >
-            {vendor.phone}
-          </a>
+          <TextAnchor href={`tel:${vendor.phone.replace(/[\s-]/g, '')}`}>{vendor.phone}</TextAnchor>
         </DetailItem>
         <DetailItem label="GSTIN">
           <span className="font-mono">{vendor.gstin}</span>

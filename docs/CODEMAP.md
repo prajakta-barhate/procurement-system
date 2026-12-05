@@ -43,6 +43,15 @@ docs/                       PLAN, PROGRESS, DECISIONS, DEFINITION_OF_DONE, this 
 
 ## 3. Web: reusable pieces (`apps/web/src`)
 
+### Styles and variants
+
+All reusable styles are [cva](https://cva.style) variants in **`components/ui/variants.ts`**: `buttonVariants`, `textLinkVariants`, `fieldVariants`, `badgeVariants`, `alertVariants`, `cardVariants`. Brand colours are theme tokens in `index.css` (`--color-brand`).
+
+- Change a look once, in `variants.ts`; every component using it follows.
+- Pick a look with props (`variant`, `size`, `tone`, `padding`). `className` is only for one-off layout (margin, width, grid), never colours.
+- A new look (e.g. an amber badge for "Pending") is a new variant in `variants.ts`, not a hand-written class string in a feature.
+- When an element is not one of the components (e.g. a `<dl>` or `<section>`), apply the variant function to it: `className={cardVariants()}`.
+
 ### Page building blocks
 
 | Piece                                      | File                         | Use it for                                                                 |
@@ -69,19 +78,21 @@ docs/                       PLAN, PROGRESS, DECISIONS, DEFINITION_OF_DONE, this 
 | ------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `FormField`                                       | `components/ui/form-field.tsx`                                                | Label + control + hint + error. Control sets `aria-describedby` to `<id>-error` or `<id>-hint`                                    |
 | `Input`, `Textarea`, `NativeSelect`               | `components/ui/input.tsx`                                                     | Form controls                                                                                                                     |
-| `FormAlert`                                       | `components/ui/form-alert.tsx`                                                | Server error that belongs to no single field                                                                                      |
 | `useUnsavedChangesGuard` + `UnsavedChangesDialog` | `hooks/use-unsaved-changes-guard.ts`, `components/unsaved-changes-dialog.tsx` | **Every create/edit form.** Asks before Cancel, links or Back throw away changes; wrap save-then-navigate in `allowLeavingDuring` |
 | `ApiError.fieldErrors`                            | `lib/api-client.ts`                                                           | Map server 400/409 field errors onto form fields (see `vendor-form.tsx`)                                                          |
 
 ### Controls and dialogs
 
-| Piece           | File                               | Use it for                                                                      |
-| --------------- | ---------------------------------- | ------------------------------------------------------------------------------- |
-| `Button`        | `components/ui/button.tsx`         | Actions. Variants: default, outline, danger, ghost; sizes: default, sm, icon    |
-| `ButtonLink`    | `components/ui/button-link.tsx`    | Navigation that looks like a button (same variants). Never hand-style a `Link`  |
-| `ConfirmDialog` | `components/ui/confirm-dialog.tsx` | Every confirmation (delete, discard, approve/reject). Focus trapped, Esc closes |
-| `Badge`         | `components/ui/badge.tsx`          | Status pills. Wrap per feature (e.g. `VendorStatusBadge`) to map status → tone  |
-| `Skeleton`      | `components/ui/skeleton.tsx`       | Loading placeholders                                                            |
+| Piece                    | File                               | Use it for                                                                                                                                                                        |
+| ------------------------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`                 | `components/ui/button.tsx`         | Actions. `variant`: default, outline, danger, danger-outline, ghost, danger-ghost; `size`: default, sm, icon                                                                      |
+| `ButtonLink`             | `components/ui/button-link.tsx`    | Navigation that looks like a button (same props as `Button`). Never hand-style a `Link`                                                                                           |
+| `ConfirmDialog`          | `components/ui/confirm-dialog.tsx` | Every confirmation. `confirmVariant`: danger (default, delete/discard) or default (approve/submit); `cancelLabel`, `pendingLabel`/`isPending`, `error`. Focus trapped, Esc closes |
+| `Badge`                  | `components/ui/badge.tsx`          | Status pills, `tone` prop. Wrap per feature (e.g. `VendorStatusBadge`) to map status → tone                                                                                       |
+| `Alert`                  | `components/ui/alert.tsx`          | Coloured message box, `tone`: error (role=alert) or success (role=status); `padding`. Used by form errors, `ErrorState`, `NavigationNotice`                                       |
+| `Card`                   | `components/ui/card.tsx`           | White bordered surface, `padding`: default or none (tables)                                                                                                                       |
+| `TextLink`, `TextAnchor` | `components/ui/text-link.tsx`      | Underlined links: `TextLink` for in-app routes, `TextAnchor` for mailto:, tel: and other sites                                                                                    |
+| `Skeleton`               | `components/ui/skeleton.tsx`       | Loading placeholders                                                                                                                                                              |
 
 ### Data, user and formatting
 

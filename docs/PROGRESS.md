@@ -65,6 +65,7 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 - [x] Read-only vendor details page for every role; view-only hint for roles that cannot edit
 - [x] Unsaved-changes guard on the vendor form (Cancel, links, Back, tab close)
 - [x] Shared UI pulled out for reuse (page header, button link, details list, access hints, form alert); catalogued in `docs/CODEMAP.md`
+- [x] All reusable styles are variants in one file (`components/ui/variants.ts`); new `Alert`, `Card`, `TextLink` components; `ConfirmDialog` can confirm in brand colour (for approvals)
 - [x] Test setup fixed: jest-dom matchers are now extended per test file (they went missing once a worker ran more than one file)
 - [ ] Demo checked by owner
 

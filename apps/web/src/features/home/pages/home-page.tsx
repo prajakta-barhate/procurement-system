@@ -1,5 +1,6 @@
 import { ROLE_LABELS } from '@procurement/shared';
 import { ErrorState, LoadingState } from '@/components/page-states';
+import { cardVariants } from '@/components/ui/variants';
 import { useCurrentUser } from '@/lib/current-user-context';
 import { useHealth } from '../api';
 
@@ -41,7 +42,7 @@ export function HomePage() {
           the switcher in the header to try another role.
         </p>
       </section>
-      <section className="rounded-lg border border-slate-200 bg-white p-4">
+      <section className={cardVariants()}>
         <h2 className="mb-3 font-medium">System status</h2>
         <SystemStatus />
       </section>

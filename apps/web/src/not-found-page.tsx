@@ -1,13 +1,11 @@
-import { Link } from 'react-router';
+import { PageHeader } from '@/components/page-header';
+import { TextLink } from '@/components/ui/text-link';
 
 export function NotFoundPage() {
   return (
     <div className="space-y-3">
-      <h1 className="text-2xl font-semibold">Page not found</h1>
-      <p className="text-slate-600">This page does not exist.</p>
-      <Link to="/" className="text-brand underline underline-offset-4">
-        Go to the home page
-      </Link>
+      <PageHeader title="Page not found" description="This page does not exist." />
+      <TextLink to="/">Go to the home page</TextLink>
     </div>
   );
 }

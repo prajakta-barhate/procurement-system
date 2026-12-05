@@ -1,6 +1,7 @@
 import type { Role } from '@procurement/shared';
 import { Eye, ShieldAlert } from 'lucide-react';
-import { Link } from 'react-router';
+import { Card } from '@/components/ui/card';
+import { TextLink } from '@/components/ui/text-link';
 import { describeRoles } from '@/lib/roles';
 
 interface NoAccessProps {
@@ -13,7 +14,7 @@ interface NoAccessProps {
 /** Shown instead of a page the current role may not use. */
 export function NoAccess({ action, allowedRoles, back }: NoAccessProps) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-lg border border-slate-200 bg-white p-6">
+    <Card className="flex flex-col items-start gap-3">
       <div className="flex items-center gap-2 font-medium">
         <ShieldAlert aria-hidden className="size-5 text-slate-500" />
         You can't {action}
@@ -21,10 +22,10 @@ export function NoAccess({ action, allowedRoles, back }: NoAccessProps) {
       <p className="text-sm text-slate-600">
         Only {describeRoles(allowedRoles)} can do this. Switch user in the header to try it.
       </p>
-      <Link to={back.to} className="text-sm text-brand underline underline-offset-4">
+      <TextLink to={back.to} className="text-sm">
         {back.label}
-      </Link>
-    </div>
+      </TextLink>
+    </Card>
   );
 }
 

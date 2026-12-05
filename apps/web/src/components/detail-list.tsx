@@ -1,12 +1,9 @@
 import type { ReactNode } from 'react';
+import { cardVariants } from '@/components/ui/variants';
 
 /** A read-only grid of label/value pairs for record details pages. */
 export function DetailList({ children }: { children: ReactNode }) {
-  return (
-    <dl className="grid gap-5 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2">
-      {children}
-    </dl>
-  );
+  return <dl className={`${cardVariants()} grid gap-5 sm:grid-cols-2`}>{children}</dl>;
 }
 
 export function DetailItem({ label, children }: { label: string; children: ReactNode }) {

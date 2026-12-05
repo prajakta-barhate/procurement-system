@@ -84,9 +84,8 @@ function useVendorColumns(onDelete: (vendor: Vendor) => void): Column<Vendor, Ve
           {canDelete && (
             <Button
               aria-label={`Delete ${v.name}`}
-              variant="ghost"
+              variant="danger-ghost"
               size="icon"
-              className="text-red-700 hover:bg-red-50"
               onClick={() => {
                 onDelete(v);
               }}

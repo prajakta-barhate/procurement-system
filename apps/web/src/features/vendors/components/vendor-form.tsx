@@ -12,7 +12,7 @@ import { type FieldPath, useForm } from 'react-hook-form';
 import { UnsavedChangesDialog } from '@/components/unsaved-changes-dialog';
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
-import { FormAlert } from '@/components/ui/form-alert';
+import { Alert } from '@/components/ui/alert';
 import { FormField } from '@/components/ui/form-field';
 import { Input, NativeSelect, Textarea } from '@/components/ui/input';
 import { useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
@@ -85,7 +85,7 @@ export function VendorForm({
 
   return (
     <form noValidate onSubmit={(event) => void submit(event)} className="space-y-6">
-      <FormAlert message={errors.root?.server?.message} />
+      {errors.root?.server && <Alert>{errors.root.server.message}</Alert>}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField id="code" label="Vendor code" error={errors.code?.message} hint={HINTS.code}>

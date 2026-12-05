@@ -1,5 +1,6 @@
 import { AlertDialog } from 'radix-ui';
 import type { ReactNode } from 'react';
+import { Alert } from './alert';
 import { Button } from './button';
 
 interface ConfirmDialogProps {
@@ -8,6 +9,8 @@ interface ConfirmDialogProps {
   title: string;
   description: ReactNode;
   confirmLabel: string;
+  /** Red for destructive actions (the default); brand blue for e.g. Approve or Submit. */
+  confirmVariant?: 'danger' | 'default';
   /** Label of the button that closes the dialog without doing anything. */
   cancelLabel?: string;
   /** Set both when the confirm action is async, to disable the button while it runs. */
@@ -17,13 +20,14 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
 }
 
-/** Accessible confirmation (focus trapped, Esc closes) for destructive actions. */
+/** Accessible confirmation (focus trapped, Esc closes) for deletes, discards, approvals… */
 export function ConfirmDialog({
   open,
   onOpenChange,
   title,
   description,
   confirmLabel,
+  confirmVariant = 'danger',
   cancelLabel = 'Cancel',
   pendingLabel,
   isPending = false,
@@ -39,16 +43,12 @@ export function ConfirmDialog({
           <AlertDialog.Description className="text-sm text-slate-600">
             {description}
           </AlertDialog.Description>
-          {error && (
-            <p role="alert" className="text-sm text-red-700">
-              {error}
-            </p>
-          )}
+          {error && <Alert>{error}</Alert>}
           <div className="flex justify-end gap-2">
             <AlertDialog.Cancel asChild>
               <Button variant="outline">{cancelLabel}</Button>
             </AlertDialog.Cancel>
-            <Button variant="danger" disabled={isPending} onClick={onConfirm}>
+            <Button variant={confirmVariant} disabled={isPending} onClick={onConfirm}>
               {isPending && pendingLabel ? pendingLabel : confirmLabel}
             </Button>
           </div>

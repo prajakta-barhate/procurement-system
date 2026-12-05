@@ -2,6 +2,7 @@ import type { PageMeta, SortOrder } from '@procurement/shared';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { EmptyState, ErrorState } from '@/components/page-states';
+import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { Pagination } from './pagination';
@@ -78,7 +79,7 @@ export function DataTable<T, S extends string>(props: DataTableProps<T, S>) {
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+    <Card padding="none">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">{props.caption}</caption>
@@ -132,6 +133,6 @@ export function DataTable<T, S extends string>(props: DataTableProps<T, S>) {
       {props.meta && props.meta.total > 0 && (
         <Pagination meta={props.meta} onPageChange={props.onPageChange} />
       )}
-    </div>
+    </Card>
   );
 }

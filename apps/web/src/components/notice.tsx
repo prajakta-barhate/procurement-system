@@ -1,6 +1,8 @@
 import { CheckCircle2, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router';
 import { z } from 'zod';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 
 const noticeStateSchema = z.object({ notice: z.string() });
 
@@ -16,22 +18,20 @@ export function NavigationNotice() {
   };
 
   return (
-    <div
-      role="status"
-      className="flex items-center justify-between gap-3 rounded-md border border-green-200 bg-green-50 px-4 py-2.5 text-sm text-green-800"
-    >
+    <Alert tone="success" className="flex items-center justify-between gap-3">
       <span className="flex items-center gap-2">
         <CheckCircle2 aria-hidden className="size-4" />
         {parsed.data.notice}
       </span>
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="icon"
         aria-label="Dismiss"
         onClick={dismiss}
-        className="rounded p-1 hover:bg-green-100"
+        className="size-7 hover:bg-current/10"
       >
         <X aria-hidden className="size-4" />
-      </button>
-    </div>
+      </Button>
+    </Alert>
   );
 }

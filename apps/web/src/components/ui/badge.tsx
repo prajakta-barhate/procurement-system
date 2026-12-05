@@ -1,17 +1,9 @@
-import { type VariantProps, cva } from 'class-variance-authority';
+import type { VariantProps } from 'class-variance-authority';
 import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
+import { badgeVariants } from './variants';
 
-const badgeVariants = cva('inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium', {
-  variants: {
-    tone: {
-      green: 'bg-green-100 text-green-800',
-      slate: 'bg-slate-200 text-slate-700',
-    },
-  },
-  defaultVariants: { tone: 'slate' },
-});
-
+/** A status pill. Wrap it per feature to map a status to a tone, e.g. VendorStatusBadge. */
 export function Badge({
   className,
   tone,
