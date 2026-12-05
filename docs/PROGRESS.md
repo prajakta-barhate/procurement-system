@@ -2,19 +2,33 @@
 
 This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built **one at a time**, each as a complete slice (DB → API → UI → tests). Update this file after every task. Status key: ✅ done · 🔄 in progress · ⏳ not started.
 
-| Step                   | Assignment requirement       | Status |
-| ---------------------- | ---------------------------- | ------ |
-| 0. Planning            | –                            | ✅     |
-| 1. Foundation          | –                            | 🔄     |
-| 2. Deployment skeleton | –                            | ⏳     |
-| 3. Feature 1           | Vendor master                | ⏳     |
-| 4. Feature 2           | Item and quantity management | ⏳     |
-| 5. Feature 3           | Purchase requisition         | ⏳     |
-| 6. Feature 4           | Approval workflow            | ⏳     |
-| 7. Feature 5           | Purchase order generation    | ⏳     |
-| 8. Feature 6           | Pending purchase dashboard   | ⏳     |
-| 9. Hardening           | –                            | ⏳     |
-| 10. Documentation      | –                            | ⏳     |
+| Step                         | Assignment requirement       | Status                   |
+| ---------------------------- | ---------------------------- | ------------------------ |
+| 0. Planning                  | –                            | ✅                       |
+| 1. Foundation                | –                            | ✅ (CI run pending push) |
+| 2a. Production image (local) | –                            | ✅                       |
+| 3. Feature 1                 | Vendor master                | ⏳                       |
+| 4. Feature 2                 | Item and quantity management | ⏳                       |
+| 5. Feature 3                 | Purchase requisition         | ⏳                       |
+| 6. Feature 4                 | Approval workflow            | ⏳                       |
+| 7. Feature 5                 | Purchase order generation    | ⏳                       |
+| 8. Feature 6                 | Pending purchase dashboard   | ⏳                       |
+| 9. Hardening                 | –                            | ⏳                       |
+| 2b. Deploy to Render + Neon  | –                            | ⏳ (after Step 9)        |
+| 10. Documentation            | –                            | ⏳                       |
+
+---------------------- | ---------------------------- | ------ |
+| 0. Planning | – | ✅ |
+| 1. Foundation | – | 🔄 |
+| 2. Deployment skeleton | – | ⏳ |
+| 3. Feature 1 | Vendor master | ⏳ |
+| 4. Feature 2 | Item and quantity management | ⏳ |
+| 5. Feature 3 | Purchase requisition | ⏳ |
+| 6. Feature 4 | Approval workflow | ⏳ |
+| 7. Feature 5 | Purchase order generation | ⏳ |
+| 8. Feature 6 | Pending purchase dashboard | ⏳ |
+| 9. Hardening | – | ⏳ |
+| 10. Documentation | – | ⏳ |
 
 ---
 
@@ -45,12 +59,14 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 - [ ] CI green on GitHub (needs a push; not pushed yet)
 - Deferred to first use (ADR-017): `validate()`, `requireRole()`, pagination helper, data table → Step 3; `DocumentSequence` → Step 5.
 
-## Step 2 — Deployment skeleton
+## Step 2a — Production image, tested locally
 
-- [ ] Multi-stage Dockerfile + .dockerignore
-- [ ] API serves the SPA
-- [ ] render.yaml
-- [ ] Neon + Render steps; live `/api/health` confirmed
+- [x] Multi-stage Dockerfile + .dockerignore
+- [x] API serves the SPA
+- [x] Entrypoint: migrate → seed → start
+- [x] docker-compose.prod.yml on localhost:8080
+- [x] CI builds the image
+- Image: about 540 MB unpacked on Alpine; most of it is the Prisma CLI needed for start-up migrations (ADR-019).
 
 ## Step 3 — Feature 1: Vendor master
 
@@ -100,7 +116,13 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 
 - [ ] Playwright happy-path smoke
 - [ ] Accessibility and empty/error state pass
-- [ ] Seed polish, final deploy, live happy path verified
+- [ ] Seed polish
+
+## Step 2b — Deploy to Render + Neon
+
+- [ ] render.yaml
+- [ ] Neon + Render steps; live `/api/health` confirmed
+- [ ] Live happy path verified
 
 ## Step 10 — Documentation
 

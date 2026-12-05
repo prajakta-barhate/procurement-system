@@ -157,7 +157,7 @@ These are short notes on each significant decision and the trade-off it accepts.
 
 **Decision:**
 
-- The container entrypoint runs `prisma migrate deploy`, then the seed (which only inserts when the DB is empty), then starts the server.
+- The container entrypoint runs `prisma migrate deploy`, then the idempotent seed (it inserts only missing seed rows and never changes existing ones), then starts the server.
 
 **Consequences:**
 
@@ -259,3 +259,33 @@ These are short notes on each significant decision and the trade-off it accepts.
 
 - Every commit contains only code that runs and is tested.
 - Step 3 is slightly larger.
+
+## ADR-018 — Build and test locally first; go live after Step 9
+
+**Context:** The plan made a live URL the gate before any feature work. The owner prefers to build and test everything locally first, then deploy.
+
+**Decision:**
+
+- Step 2 is split. **Step 2a** builds the production Docker image and tests it locally with `docker-compose.prod.yml`. **Step 2b** (Render + Neon, `render.yaml`, live checks) runs after Step 9.
+- CI builds the production image on every push, so the image keeps working while features are added.
+
+**Consequences:**
+
+- No accounts or hosting are needed until the end.
+- Problems specific to Render or Neon (cold starts, connection limits, TLS settings) surface late. Running the exact production image locally keeps that risk small.
+
+## ADR-019 — Production image layout
+
+**Context:** Step 2a builds the image that will run on Render. It must start on an empty database, stay small enough and run without development tools.
+
+**Decision:**
+
+- Multi-stage build on `node:24-alpine`: build everything, install production dependencies for the API and shared package only, then copy only built output into a slim runtime that runs as the `node` user.
+- The Prisma CLI is a runtime dependency so the entrypoint can run `prisma migrate deploy`. The seed is compiled with the API (`dist/db/seed.js`) so it runs without `tsx`.
+- The image has a Docker `HEALTHCHECK` on `/api/health`. `node` runs as PID 1 through `exec`, so `SIGTERM` reaches the graceful shutdown.
+- Express serves `apps/web/dist` when `WEB_DIST_DIR` is set: hashed `/assets` are cached for a year, `index.html` is never cached, and any other GET outside `/api` returns `index.html`.
+
+**Consequences:**
+
+- About 540 MB unpacked, of which about 300 MB is the Prisma CLI and its tooling. Alpine saved about 90 MB over Debian slim. Removing the CLI would need a hand-written migration runner or deleting parts of Prisma's own package. Neither is worth the risk for a prototype.
+- CI builds the image on every push, so a change that breaks the image is caught early.

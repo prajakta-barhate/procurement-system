@@ -352,6 +352,7 @@ The six required features are built **separately, one step at a time**.
 
 - Each feature step is a complete vertical slice: shared schemas → Prisma model and migration → seed data → API and tests → UI pages and tests.
 - A step starts only after the previous step meets the Definition of Done and the owner has seen it working.
+- Everything is built and tested locally first. Going live (Step 2b) happens after Step 9 (ADR-018).
 - Each step adds only its own tables. The full data model (section 3) is the long-term target, not something built up front.
 
 ### Requirement → step map
@@ -389,13 +390,14 @@ The six required features are built **separately, one step at a time**.
 - Moved to the step that first uses them (ADR-017): `validate()` middleware, `requireRole()` guard, pagination helper and data table → Step 3; `DocumentSequence` → Step 5.
 - **Demo:** `docker compose up` → the app opens, the user switcher lists seeded users, `/api/health` is OK.
 
-### Step 2 — Deployment skeleton (gate: live URL before features)
+### Step 2a — Production image, tested locally
 
-- [ ] Multi-stage production `Dockerfile` (deps → build → slim runtime, non-root) + `.dockerignore`
-- [ ] Express serves the SPA build with an `index.html` fallback
-- [ ] `render.yaml` (Docker, free plan, healthCheckPath, env vars)
-- [ ] Click-by-click Neon + Render instructions; owner deploys; live health confirmed
-- **Demo:** the live URL shows the app shell and `/api/health` is OK.
+- [x] Multi-stage production `Dockerfile` (build → production dependencies → slim runtime, non-root) + `.dockerignore`
+- [x] Express serves the SPA build with an `index.html` fallback
+- [x] Entrypoint: `prisma migrate deploy` → idempotent seed → start the server
+- [x] `docker-compose.prod.yml` runs the image with its own Postgres on http://localhost:8080
+- [x] CI builds the image
+- **Demo:** `docker compose -f docker-compose.prod.yml up --build` → http://localhost:8080 shows the app shell and `/api/health` is OK.
 
 ### Step 3 — Feature 1: Vendor master
 
@@ -458,7 +460,14 @@ The six required features are built **separately, one step at a time**.
 
 - [ ] Playwright smoke: create vendor and item → raise PR → manager + finance approve → generate PO → see it on the dashboard
 - [ ] Accessibility pass (labels, focus, contrast, keyboard), empty/error states audit
-- [ ] Seed polish; final deploy; verify the happy path on the live URL
+- [ ] Seed polish
+
+### Step 2b — Deploy to Render + Neon (after Step 9, owner decision 2026-12-05)
+
+- [ ] `render.yaml` (Docker, free plan, healthCheckPath, env vars)
+- [ ] Click-by-click Neon + Render instructions; owner deploys; live health confirmed
+- [ ] Verify the happy path on the live URL
+- **Demo:** the live URL shows the full app and `/api/health` is OK.
 
 ### Step 10 — Documentation
 

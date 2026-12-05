@@ -2,7 +2,7 @@
 
 A working prototype covering vendors, items, purchase requisitions, approvals, purchase orders and a pending-purchase dashboard. See [docs/PLAN.md](docs/PLAN.md) for the plan and [docs/architecture.html](docs/architecture.html) for diagrams.
 
-> Work in progress: Step 1 (foundation) is done. The full README arrives in Step 10.
+> Work in progress: Steps 1 and 2a are done. The full README arrives in Step 10.
 
 ## Run it with Docker (recommended)
 
@@ -26,6 +26,14 @@ npm run db:migrate
 npm run db:seed
 npm run dev                 # API on :3000, web on :5173
 ```
+
+## Run the production image locally
+
+```sh
+docker compose -f docker-compose.prod.yml up --build
+```
+
+Open http://localhost:8080. This is the same image that will be deployed: one container serves the website and the API, applies migrations and seeds demo data on start. It uses its own database, separate from the development one.
 
 ## Environment variables
 

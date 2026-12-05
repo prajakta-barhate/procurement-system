@@ -1,11 +1,17 @@
 import express, { type Express } from 'express';
 import { httpLogger } from './lib/http-logger.js';
+import { serveWebApp } from './lib/web-app.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { notFound } from './middleware/not-found.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { usersRouter } from './modules/users/users.routes.js';
 
-export function createApp(): Express {
+interface AppOptions {
+  /** Built web app to serve next to the API (production). */
+  webDistDir?: string | undefined;
+}
+
+export function createApp({ webDistDir }: AppOptions = {}): Express {
   const app = express();
   app.disable('x-powered-by');
 
@@ -15,6 +21,11 @@ export function createApp(): Express {
   app.use('/api/health', healthRouter);
   app.use('/api/users', usersRouter);
   app.use('/api', notFound);
+
+  if (webDistDir) {
+    serveWebApp(app, webDistDir);
+  }
+  app.use(notFound);
 
   app.use(errorHandler);
   return app;

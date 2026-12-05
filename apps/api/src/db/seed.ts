@@ -1,8 +1,8 @@
-import { logger } from '../src/lib/logger.js';
-import { prisma } from '../src/lib/prisma.js';
-import { DEPARTMENTS, USERS } from './seed/foundation.js';
+import { logger } from '../lib/logger.js';
+import { prisma } from '../lib/prisma.js';
+import { DEPARTMENTS, USERS } from './seed-data/foundation.js';
 
-// Idempotent: existing rows are left untouched, so running the seed again changes nothing.
+// Idempotent: inserts missing seed rows and never changes existing ones, so it is safe on every start.
 async function seedDepartments(): Promise<void> {
   for (const department of DEPARTMENTS) {
     await prisma.department.upsert({

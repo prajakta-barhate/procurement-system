@@ -1,0 +1,17 @@
+**/node_modules
+**/dist
+**/coverage
+**/*.log
+**/*.tsbuildinfo
+apps/api/src/generated
+.git
+.github
+.husky
+.vscode
+docs
+.env
+.env.*
+!.env.example
+docker-compose*.yml
+playwright-report
+test-results

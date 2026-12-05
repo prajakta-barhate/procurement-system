@@ -1,0 +1,32 @@
+# Runs the production image locally, exactly as it will run on Render.
+# docker compose -f docker-compose.prod.yml up --build   →   http://localhost:8080
+name: procurement-prod
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: procurement
+      POSTGRES_PASSWORD: procurement
+      POSTGRES_DB: procurement
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U procurement -d procurement']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://procurement:procurement@db:5432/procurement
+      LOG_LEVEL: info
+    ports:
+      - '8080:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
