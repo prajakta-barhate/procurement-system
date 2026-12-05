@@ -1,1 +1,53 @@
 # Procurement Management System
+
+A working prototype covering vendors, items, purchase requisitions, approvals, purchase orders and a pending-purchase dashboard. See [docs/PLAN.md](docs/PLAN.md) for the plan and [docs/architecture.html](docs/architecture.html) for diagrams.
+
+> Work in progress: Step 1 (foundation) is done. The full README arrives in Step 10.
+
+## Run it with Docker (recommended)
+
+Needs Docker Desktop.
+
+```sh
+cp .env.example .env
+docker compose up
+```
+
+Open http://localhost:5173. The first start installs packages, applies migrations and seeds demo data. API and web reload when you edit files.
+
+## Run it without Docker
+
+Needs Node 24+ and a PostgreSQL 16 server with two databases: `procurement` and `procurement_test`.
+
+```sh
+cp .env.example .env        # then point the two URLs at your server
+npm install
+npm run db:migrate
+npm run db:seed
+npm run dev                 # API on :3000, web on :5173
+```
+
+## Environment variables
+
+| Variable            | Required | Default       | Purpose                                                     |
+| ------------------- | -------- | ------------- | ----------------------------------------------------------- |
+| `DATABASE_URL`      | yes      | –             | Postgres connection string for the app                      |
+| `TEST_DATABASE_URL` | tests    | –             | Separate Postgres database used by `npm test` (it is wiped) |
+| `PORT`              | no       | `3000`        | API port                                                    |
+| `NODE_ENV`          | no       | `development` | `development`, `test` or `production`                       |
+| `LOG_LEVEL`         | no       | `info`        | pino log level (`fatal` … `trace`, or `silent`)             |
+
+The API checks these at start-up and stops with a clear message if one is wrong.
+
+## Scripts (repo root)
+
+| Command                                         | What it does                             |
+| ----------------------------------------------- | ---------------------------------------- |
+| `npm run dev`                                   | API and web with hot reload              |
+| `npm run lint` / `typecheck` / `test` / `build` | Quality gates (CI runs the same)         |
+| `npm run format`                                | Prettier                                 |
+| `npm run db:migrate` / `db:seed`                | Prisma migrations / idempotent demo data |
+
+## Demo users
+
+No login: pick a user in the header's "Acting as" switcher. The seed creates 2 requesters, 2 managers, 1 finance approver, 1 purchase officer and 1 admin.

@@ -30,19 +30,20 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 
 ## Step 1 — Foundation
 
-- [ ] Root workspaces, `engines`, `.nvmrc`, root scripts
-- [ ] `tsconfig.base.json` + per-workspace tsconfigs
-- [ ] ESLint flat config + Prettier
-- [ ] `.editorconfig`, `.gitignore`, `.env.example`, VS Code settings and extensions
-- [ ] Husky + lint-staged + commitlint
-- [ ] docker-compose (postgres, api, web; hot reload)
-- [ ] API skeleton: env, logger, error handler, validate, `/api/health`
-- [ ] Prisma base: Department, User, DocumentSequence + seed
-- [ ] Mock auth (`x-user-id`) + role guard
-- [ ] Pagination/search/sort helper
-- [ ] Test DB setup (migrate, truncate, factories)
-- [ ] Web shell: layout, navigation, user switcher, API client, data table
-- [ ] GitHub Actions CI
+- [x] Root workspaces, `engines`, `.nvmrc`, root scripts
+- [x] `tsconfig.base.json` + per-workspace tsconfigs
+- [x] ESLint flat config + Prettier
+- [x] `.editorconfig`, `.gitignore`, `.env.example`, VS Code settings and extensions
+- [x] Husky + lint-staged + commitlint
+- [x] docker-compose (postgres with dev + test DBs; one `app` service for API + web; hot reload)
+- [x] API skeleton: env, logger, error handler, `/api/health`
+- [x] Prisma base: Department, User + migration + seed (5 departments, 7 users)
+- [x] Mock auth (`x-user-id`), `GET /api/users`, `GET /api/users/me`
+- [x] Test DB setup (migrate, truncate, factories)
+- [x] Web shell: layout, navigation, user switcher, API client, loading/error states
+- [x] GitHub Actions CI workflow written
+- [ ] CI green on GitHub (needs a push; not pushed yet)
+- Deferred to first use (ADR-017): `validate()`, `requireRole()`, pagination helper, data table → Step 3; `DocumentSequence` → Step 5.
 
 ## Step 2 — Deployment skeleton
 
@@ -109,4 +110,5 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 
 ## Notes / deferred
 
-- Local environment (checked 2026-12-05): Node 26.14, npm 11.21, Git, GitHub CLI (logged in) and Docker 29.10 are installed. Docker Desktop must be running before Step 1 can be verified.
+- Local environment (checked 2026-12-05): Node 26.14, npm 11.21, Git, GitHub CLI (logged in) and Docker 29.10. Docker Desktop must be running for the database and the API tests.
+- Coverage report (project DoD B) is not set up yet; planned for Step 9.

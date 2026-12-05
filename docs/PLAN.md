@@ -374,19 +374,19 @@ The six required features are built **separately, one step at a time**.
 
 ### Step 1 — Foundation (no business features)
 
-- [ ] Root `package.json` with workspaces, `engines.node >=24`, `.nvmrc`, shared scripts (`dev`, `lint`, `typecheck`, `test`, `build`, `format`)
-- [ ] `tsconfig.base.json` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) + per-workspace tsconfigs
-- [ ] ESLint flat config (typescript-eslint type-checked, react-hooks, no `any`) and Prettier
-- [ ] `.editorconfig`, `.gitignore`, `.env.example`, `.vscode/settings.json` and `extensions.json`
-- [ ] Husky + lint-staged pre-commit; commitlint commit-msg hook
-- [ ] `docker-compose.yml`: postgres:16 (dev + test DBs, healthcheck), api (tsx watch), web (vite) with hot reload
-- [ ] API skeleton: env config, pino logger, error handler and `AppError`, `validate()` middleware, `/api/health` checking the DB
-- [ ] Prisma base schema: `Department`, `User` (with `Role`), `DocumentSequence` + first migration; seed 5 departments and 7 users (see section 3, Seed data)
-- [ ] Mock auth: `currentUser` middleware reading `x-user-id`; `requireRole()` guard
-- [ ] Shared pagination/search/sort helper with sort whitelist
-- [ ] Test setup: test DB migrate, truncate between tests, factories
-- [ ] Web shell: Tailwind + shadcn/ui, layout, navigation, user switcher, API client injecting `x-user-id`, error mapping, reusable server-paginated data table
-- [ ] GitHub Actions CI: install → lint → typecheck → test (Postgres service) → build
+- [x] Root `package.json` with workspaces, `engines.node >=24`, `.nvmrc`, shared scripts (`dev`, `lint`, `typecheck`, `test`, `build`, `format`)
+- [x] `tsconfig.base.json` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) + per-workspace tsconfigs
+- [x] ESLint flat config (typescript-eslint type-checked, react-hooks, no `any`) and Prettier
+- [x] `.editorconfig`, `.gitignore`, `.env.example`, `.vscode/settings.json` and `extensions.json`
+- [x] Husky + lint-staged pre-commit; commitlint commit-msg hook
+- [x] `docker-compose.yml`: postgres:16 (dev + test DBs, healthcheck) and one `app` service running the API (tsx watch) and web (vite) with hot reload
+- [x] API skeleton: env config, pino logger, error handler and `AppError`, `/api/health` checking the DB
+- [x] Prisma base schema: `Department`, `User` (with `Role`) + first migration; seed 5 departments and 7 users (see section 3, Seed data)
+- [x] Mock auth: `currentUser` middleware reading `x-user-id`; `GET /api/users` (switcher) and `GET /api/users/me`
+- [x] Test setup: test DB migrate, truncate between tests, factories
+- [x] Web shell: Tailwind, layout, navigation, user switcher, API client injecting `x-user-id`, error mapping, loading and error states
+- [x] GitHub Actions CI: install → format check → lint → typecheck → test (Postgres service) → build
+- Moved to the step that first uses them (ADR-017): `validate()` middleware, `requireRole()` guard, pagination helper and data table → Step 3; `DocumentSequence` → Step 5.
 - **Demo:** `docker compose up` → the app opens, the user switcher lists seeded users, `/api/health` is OK.
 
 ### Step 2 — Deployment skeleton (gate: live URL before features)
@@ -400,6 +400,7 @@ The six required features are built **separately, one step at a time**.
 ### Step 3 — Feature 1: Vendor master
 
 - [ ] Shared schemas (GSTIN, phone, email, code format); `VendorStatus` enum
+- [ ] Infrastructure first used here: `validate()` middleware, `requireRole()` guard, shared pagination/search/sort helper with sort whitelist, reusable server-paginated data table, Prisma error mapping (unique → 409)
 - [ ] `Vendor` model + migration; seed 15 Indian vendors with valid GSTINs (2 inactive)
 - [ ] API: list (search, sort, status filter, pagination), get, create, update, soft delete; unique code → 409; role guards
 - [ ] Supertest tests: CRUD, validation, duplicates, roles, pagination, search, soft delete
@@ -418,7 +419,7 @@ The six required features are built **separately, one step at a time**.
 ### Step 5 — Feature 3: Purchase requisition
 
 - [ ] Shared PR schemas, `RequisitionStatus` enum, the workflow transition table (`DRAFT`, `SUBMITTED`, `CANCELLED` only for now) + unit tests
-- [ ] `PurchaseRequisition`, `RequisitionLine` models + migration; PR-YYYY-NNNN numbering
+- [ ] `PurchaseRequisition`, `RequisitionLine`, `DocumentSequence` models + migration; PR-YYYY-NNNN numbering
 - [ ] API: create and edit (lines replaced, server-computed totals), list (Mine, status, department, dates), detail, submit, cancel; inactive vendor or item rejected; required-by not in the past
 - [ ] Supertest tests: totals, validation, ownership, illegal transitions → 409, numbering
 - [ ] Web: PR form with dynamic line items (`useFieldArray`), item picker and live display-only total; PR list and detail; RTL test for the line-item form

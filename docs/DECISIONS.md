@@ -226,3 +226,36 @@ These are short notes on each significant decision and the trade-off it accepts.
 **Consequences:**
 
 - Anything outside this list and the stack in CLAUDE.md still needs the owner's approval first.
+
+## ADR-016 — Toolchain versions and install policy (Step 1)
+
+**Context:** Several tools had new major versions when the project started (December 2026), and npm 11 asks before running install scripts.
+
+**Decision:**
+
+- **TypeScript 6.0**, not 7: typescript-eslint supports `<6.1` only.
+- **Prisma 7.10.1, pinned**: npm's `latest` tag points to an 8.0 release candidate. Prisma 7 needs `prisma.config.ts` and a driver adapter, so the API uses `@prisma/adapter-pg` and the client is generated into `apps/api/src/generated` (git-ignored, rebuilt on `npm install`).
+- **`effect` overridden to 3.22.6**: the version Prisma's config loader pins has a high-severity ReDoS advisory (GHSA-7589-6fvf-x4pw). 3.22.6 is the patched release on the same major line. `npm audit` is clean.
+- **Install scripts allowed only for** `prisma`, `@prisma/engines` and `esbuild` (`allowScripts` in `package.json`). Upgrading them means approving the new version again.
+- **The shared package is consumed from source in development** (a `source` export condition for tsx, Vite, Vitest and `tsc --noEmit`) and from `dist` in production builds.
+
+**Consequences:**
+
+- No build step for `packages/shared` during development; `npm run build` builds it first.
+- Revisit TypeScript 7 when typescript-eslint supports it, and drop the `effect` override when Prisma updates its dependency.
+
+## ADR-017 — Shared infrastructure is added in the step that first uses it
+
+**Context:** The plan put the `validate()` middleware, `requireRole()` guard, pagination helper, data table and `DocumentSequence` table in Step 1. Nothing in Step 1 uses them, and the Definition of Done forbids unused code.
+
+**Decision:**
+
+- `validate()`, `requireRole()`, the pagination/search/sort helper, Prisma error mapping and the data table arrive in Step 3 (vendors), with their tests.
+- `DocumentSequence` arrives in Step 5 (requisitions).
+- Docker Compose runs the API and web in one `app` service (`npm run dev`) instead of two, so one `npm ci` fills one shared Linux `node_modules` volume.
+- The user switcher is a styled native `<select>`: accessible and easy to test. Radix UI is added with the first dialog.
+
+**Consequences:**
+
+- Every commit contains only code that runs and is tested.
+- Step 3 is slightly larger.

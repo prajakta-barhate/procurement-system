@@ -342,22 +342,22 @@ put('pos',[[200,70,120,'ISSUED'],[460,70,220,'PARTIALLY_RECEIVED'],[820,70,120,'
 
 const ents=[['Department',130,60,'Step 1'],['User',130,200,'Step 1'],['Vendor',130,340,'Step 3'],['Item',130,480,'Step 4'],
   ['ApprovalAction',500,60,'Step 6'],['PurchaseRequisition',500,200,'Step 5',1],['RequisitionLine',500,480,'Step 5'],
-  ['DocumentSequence',870,60,'Step 1 · PR/PO numbers'],['PurchaseOrder',870,200,'Step 7'],['PurchaseOrderLine',870,480,'Step 7']];
+  ['DocumentSequence',870,60,'Step 5 · PR/PO numbers'],['PurchaseOrder',870,200,'Step 7'],['PurchaseOrderLine',870,480,'Step 7']];
 put('ents',ents.map(([n,cx,cy,s,h])=>`<rect class="n${h?' hot':''}" x="${cx-90}" y="${cy-23}" width="180" height="46" rx="6"/><text class="t mid" style="font-size:14px" x="${cx}" y="${cy-3}">${n}</text><text class="s mid" x="${cx}" y="${cy+15}">${s}</text>`).join(''));
 
 const pk='<b>PK</b>',uk='unique';
 const steps=[
  ['Step 1','Foundation',[
   ['Department',[['id','uuid',pk],['code','string',uk],['name','string','']]],
-  ['User',[['id','uuid',pk],['name','string',''],['email','string',uk],['role','Role',''],['departmentId','uuid','FK → Department']]],
-  ['DocumentSequence',[['prefix','string',pk],['year','int',pk],['lastValue','int','']]]]],
+  ['User',[['id','uuid',pk],['name','string',''],['email','string',uk],['role','Role',''],['departmentId','uuid','FK → Department']]]]],
  ['Step 3','Vendor master',[
   ['Vendor',[['id','uuid',pk],['code','string','unique, uppercase'],['name','string',''],['contactPerson','string',''],['email','string',''],['phone','string',''],['gstin','string','GSTIN format'],['address','string',''],['paymentTerms','PaymentTerms',''],['status','RecordStatus',''],['deletedAt','datetime?','soft delete'],['createdAt','datetime',''],['updatedAt','datetime','']]]]],
  ['Step 4','Item and quantity management',[
   ['Item',[['id','uuid',pk],['code','string','unique, uppercase'],['name','string',''],['description','string',''],['category','string',''],['unitOfMeasure','UnitOfMeasure',''],['estimatedUnitPrice','decimal','money'],['status','RecordStatus',''],['deletedAt','datetime?','soft delete']]]]],
  ['Step 5','Purchase requisition',[
   ['PurchaseRequisition',[['id','uuid',pk],['number','string','unique, PR-YYYY-NNNN'],['requesterId','uuid','FK → User'],['departmentId','uuid','FK → Department'],['requiredBy','date','not in the past'],['justification','string',''],['preferredVendorId','uuid?','FK → Vendor'],['status','RequisitionStatus',''],['totalAmount','decimal','computed on server'],['submittedAt','datetime?',''],['approvedAt','datetime?','']]],
-  ['RequisitionLine',[['id','uuid',pk],['requisitionId','uuid','FK → PurchaseRequisition'],['itemId','uuid','FK → Item'],['quantity','decimal','NUMERIC(12,3)'],['estimatedUnitPrice','decimal','money'],['lineTotal','decimal','computed on server']]]]],
+  ['RequisitionLine',[['id','uuid',pk],['requisitionId','uuid','FK → PurchaseRequisition'],['itemId','uuid','FK → Item'],['quantity','decimal','NUMERIC(12,3)'],['estimatedUnitPrice','decimal','money'],['lineTotal','decimal','computed on server']]],
+  ['DocumentSequence',[['prefix','string',pk],['year','int',pk],['lastValue','int','']]]]],
  ['Step 6','Approval workflow',[
   ['ApprovalAction',[['id','uuid',pk],['requisitionId','uuid','FK → PurchaseRequisition'],['actorId','uuid','FK → User'],['action','ApprovalActionType',''],['fromStatus','RequisitionStatus',''],['toStatus','RequisitionStatus',''],['comment','string?','required on reject'],['createdAt','datetime','']]]]],
  ['Step 7','Purchase order generation',[
