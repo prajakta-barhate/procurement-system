@@ -303,6 +303,7 @@ These are short notes on each significant decision and the trade-off it accepts.
 - **List state lives in the URL** (page, search, sort, status), parsed with the same shared schema as the API, so links and the back button keep the view.
 - **Duplicate errors come back as field errors** (`details.fieldErrors`), the same shape as validation errors, so forms show them on the field.
 - **Role rules are shared constants** (`VENDOR_MANAGER_ROLES`, `VENDOR_DELETE_ROLES`): the API enforces them and the web hides actions with the same lists.
+- **Every role can read a vendor's full details** on `/vendors/:id` (contact, GSTIN, payment terms, address). The list stays compact; requesters and approvers need the details to check a supplier, so only editing is restricted.
 
 **Consequences:**
 

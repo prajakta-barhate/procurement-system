@@ -19,6 +19,8 @@ interface VendorFormProps {
   defaultValues: VendorInputDraft;
   submitLabel: string;
   pendingLabel: string;
+  /** Where Cancel goes. */
+  cancelTo: string;
   onSubmit: (values: VendorInput) => Promise<unknown>;
 }
 
@@ -37,6 +39,7 @@ export function VendorForm({
   defaultValues,
   submitLabel,
   pendingLabel,
+  cancelTo,
   onSubmit,
 }: VendorFormProps) {
   const form = useForm<VendorInputDraft, unknown, VendorInput>({
@@ -165,7 +168,7 @@ export function VendorForm({
 
       <div className="flex justify-end gap-2">
         <Link
-          to="/vendors"
+          to={cancelTo}
           className="inline-flex h-10 items-center rounded-md px-4 text-sm font-medium hover:bg-slate-100"
         >
           Cancel

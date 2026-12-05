@@ -1,9 +1,9 @@
-import { VENDOR_MANAGER_ROLES, type Vendor, hasRole } from '@procurement/shared';
+import type { Vendor } from '@procurement/shared';
 import { useNavigate, useParams } from 'react-router';
 import { ErrorState, LoadingState } from '@/components/page-states';
-import { useCurrentUser } from '@/lib/current-user-context';
 import { useUpdateVendor, useVendor } from '../api';
 import { NoAccess } from '../components/no-access';
+import { useVendorPermissions } from '../components/vendor-permissions';
 import { VendorForm } from '../components/vendor-form';
 
 function EditVendor({ vendor }: { vendor: Vendor }) {
@@ -16,9 +16,10 @@ function EditVendor({ vendor }: { vendor: Vendor }) {
       defaultValues={defaultValues}
       submitLabel="Save changes"
       pendingLabel="Saving…"
+      cancelTo={`/vendors/${vendor.id}`}
       onSubmit={async (values) => {
         const saved = await updateVendor.mutateAsync(values);
-        await navigate('/vendors', { state: { notice: `Vendor ${saved.code} saved` } });
+        await navigate(`/vendors/${saved.id}`, { state: { notice: `Vendor ${saved.code} saved` } });
       }}
     />
   );
@@ -26,10 +27,10 @@ function EditVendor({ vendor }: { vendor: Vendor }) {
 
 export function VendorEditPage() {
   const { id = '' } = useParams();
-  const { role } = useCurrentUser().currentUser;
+  const { canEdit } = useVendorPermissions();
   const vendor = useVendor(id);
 
-  if (!hasRole(role, VENDOR_MANAGER_ROLES)) return <NoAccess action="edit vendors" />;
+  if (!canEdit) return <NoAccess action="edit vendors" />;
 
   return (
     <div className="max-w-3xl space-y-6">

@@ -1,8 +1,8 @@
-import { VENDOR_MANAGER_ROLES, type VendorInputDraft, hasRole } from '@procurement/shared';
+import type { VendorInputDraft } from '@procurement/shared';
 import { useNavigate } from 'react-router';
-import { useCurrentUser } from '@/lib/current-user-context';
 import { useCreateVendor } from '../api';
 import { NoAccess } from '../components/no-access';
+import { useVendorPermissions } from '../components/vendor-permissions';
 import { VendorForm } from '../components/vendor-form';
 
 const EMPTY_VENDOR: VendorInputDraft = {
@@ -18,11 +18,11 @@ const EMPTY_VENDOR: VendorInputDraft = {
 };
 
 export function VendorCreatePage() {
-  const { role } = useCurrentUser().currentUser;
+  const { canEdit } = useVendorPermissions();
   const createVendor = useCreateVendor();
   const navigate = useNavigate();
 
-  if (!hasRole(role, VENDOR_MANAGER_ROLES)) return <NoAccess action="add vendors" />;
+  if (!canEdit) return <NoAccess action="add vendors" />;
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -31,6 +31,7 @@ export function VendorCreatePage() {
         defaultValues={EMPTY_VENDOR}
         submitLabel="Add vendor"
         pendingLabel="Adding…"
+        cancelTo="/vendors"
         onSubmit={async (values) => {
           const vendor = await createVendor.mutateAsync(values);
           await navigate('/vendors', { state: { notice: `Vendor ${vendor.code} added` } });

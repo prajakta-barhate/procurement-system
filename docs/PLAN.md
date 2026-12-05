@@ -326,6 +326,7 @@ All routes are under `/api`. Every route except `/api/health` requires the `x-us
 | --------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------- |
 | `/`                                           | Dashboard: KPI cards, status charts, three pending tables, date range + department filters | all                                       |
 | `/vendors`                                    | Vendor list (search, sort, status filter, pagination)                                      | all (actions: ADMIN, PURCHASE_OFFICER)    |
+| `/vendors/:id`                                | Vendor details, read-only (contact, GSTIN, terms, address)                                 | all (actions: ADMIN, PURCHASE_OFFICER)    |
 | `/vendors/new`, `/vendors/:id/edit`           | Vendor form                                                                                | ADMIN, PURCHASE_OFFICER                   |
 | `/items`                                      | Item list                                                                                  | all (actions: ADMIN, PURCHASE_OFFICER)    |
 | `/items/new`, `/items/:id/edit`               | Item form                                                                                  | ADMIN, PURCHASE_OFFICER                   |

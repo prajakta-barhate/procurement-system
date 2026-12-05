@@ -24,6 +24,7 @@ function renderForm(onSubmit: (values: VendorInput) => Promise<unknown>) {
       defaultValues={draft}
       submitLabel="Add vendor"
       pendingLabel="Adding…"
+      cancelTo="/vendors"
       onSubmit={onSubmit}
     />,
     { role: 'ADMIN', path: '/vendors/new', route: '/vendors/new' },

@@ -26,6 +26,32 @@ describe('VendorListPage', () => {
     expect(within(row as HTMLElement).getByText('Active')).toBeInTheDocument();
   });
 
+  it('links each vendor name to its details page', async () => {
+    const vendor = testVendor();
+    mockFetch(() => jsonResponse(vendorPage([vendor])));
+    renderList('REQUESTER');
+
+    expect(await screen.findByRole('link', { name: vendor.name })).toHaveAttribute(
+      'href',
+      `/vendors/${vendor.id}`,
+    );
+  });
+
+  it('tells view-only users how to make changes', async () => {
+    mockFetch(() => jsonResponse(vendorPage([testVendor()])));
+    renderList('APPROVER_MANAGER');
+
+    expect(await screen.findByText(/View only/)).toBeInTheDocument();
+  });
+
+  it('does not show the view-only hint to a purchase officer', async () => {
+    mockFetch(() => jsonResponse(vendorPage([testVendor()])));
+    renderList('PURCHASE_OFFICER');
+    await screen.findByText('Sahyadri Office Supplies Pvt Ltd');
+
+    expect(screen.queryByText(/View only/)).not.toBeInTheDocument();
+  });
+
   it.each([
     ['REQUESTER', false, false],
     ['PURCHASE_OFFICER', true, false],

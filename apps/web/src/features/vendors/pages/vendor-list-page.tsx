@@ -2,34 +2,29 @@ import {
   PAYMENT_TERMS_LABELS,
   RECORD_STATUSES,
   RECORD_STATUS_LABELS,
-  VENDOR_DELETE_ROLES,
-  VENDOR_MANAGER_ROLES,
   type Vendor,
   type VendorSortField,
-  hasRole,
   vendorListQuerySchema,
 } from '@procurement/shared';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { type Column, DataTable } from '@/components/data-table/data-table';
 import { SearchInput } from '@/components/data-table/search-input';
 import { NavigationNotice } from '@/components/notice';
-import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { NativeSelect } from '@/components/ui/input';
 import { useListQuery } from '@/hooks/use-list-query';
-import { useCurrentUser } from '@/lib/current-user-context';
 import { formatDate } from '@/lib/format';
-import { useDeleteVendor, useVendors } from '../api';
+import { useVendors } from '../api';
+import { DeleteVendorDialog } from '../components/delete-vendor-dialog';
+import { useVendorPermissions } from '../components/vendor-permissions';
 import { VendorStatusBadge } from '../components/vendor-status-badge';
 
 const linkButton =
   'inline-flex h-10 items-center gap-2 rounded-md bg-brand px-4 text-sm font-medium text-brand-foreground hover:bg-brand/90';
 
 function useVendorColumns(onDelete: (vendor: Vendor) => void): Column<Vendor, VendorSortField>[] {
-  const { role } = useCurrentUser().currentUser;
-  const canEdit = hasRole(role, VENDOR_MANAGER_ROLES);
-  const canDelete = hasRole(role, VENDOR_DELETE_ROLES);
+  const { canEdit, canDelete } = useVendorPermissions();
 
   const columns: Column<Vendor, VendorSortField>[] = [
     {
@@ -44,7 +39,9 @@ function useVendorColumns(onDelete: (vendor: Vendor) => void): Column<Vendor, Ve
       sortField: 'name',
       cell: (v) => (
         <div>
-          <p className="font-medium">{v.name}</p>
+          <Link to={`/vendors/${v.id}`} className="font-medium text-brand hover:underline">
+            {v.name}
+          </Link>
           <p className="text-slate-500">{v.contactPerson}</p>
         </div>
       ),
@@ -101,13 +98,11 @@ function useVendorColumns(onDelete: (vendor: Vendor) => void): Column<Vendor, Ve
 }
 
 export function VendorListPage() {
-  const { role } = useCurrentUser().currentUser;
   const { query, update } = useListQuery(vendorListQuerySchema);
   const vendors = useVendors(query);
-  const deleteVendor = useDeleteVendor();
   const [toDelete, setToDelete] = useState<Vendor | null>(null);
   const columns = useVendorColumns(setToDelete);
-  const canCreate = hasRole(role, VENDOR_MANAGER_ROLES);
+  const canCreate = useVendorPermissions().canEdit;
   const isFiltered = Boolean(query.search ?? query.status);
 
   return (
@@ -119,11 +114,16 @@ export function VendorListPage() {
             Suppliers you can raise requisitions and orders with.
           </p>
         </div>
-        {canCreate && (
+        {canCreate ? (
           <Link to="/vendors/new" className={linkButton}>
             <Plus aria-hidden className="size-4" />
             Add vendor
           </Link>
+        ) : (
+          <p className="flex items-center gap-1.5 text-sm text-slate-600">
+            <Eye aria-hidden className="size-4" />
+            View only. Switch to Purchase officer or Admin to add or edit vendors.
+          </p>
         )}
       </div>
 
@@ -193,27 +193,13 @@ export function VendorListPage() {
         }
       />
 
-      <ConfirmDialog
-        open={toDelete !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            setToDelete(null);
-            deleteVendor.reset();
-          }
+      <DeleteVendorDialog
+        vendor={toDelete}
+        onClose={() => {
+          setToDelete(null);
         }}
-        title={`Delete ${toDelete?.name ?? 'vendor'}?`}
-        description="The vendor disappears from lists and can no longer be used. Past records that mention it are kept."
-        confirmLabel="Delete vendor"
-        pendingLabel="Deleting…"
-        isPending={deleteVendor.isPending}
-        error={deleteVendor.error?.message}
-        onConfirm={() => {
-          if (!toDelete) return;
-          deleteVendor.mutate(toDelete, {
-            onSuccess: () => {
-              setToDelete(null);
-            },
-          });
+        onDeleted={() => {
+          setToDelete(null);
         }}
       />
     </div>
