@@ -309,3 +309,16 @@ These are short notes on each significant decision and the trade-off it accepts.
 
 - Typing mistakes in GSTINs are caught before saving.
 - Reusing a deleted vendor's code needs a new code. Acceptable for a prototype.
+
+## ADR-021 — Reuse catalog and unsaved-changes guard
+
+**Context:** The vendor feature shipped without a details page for read-only roles and without a warning when leaving a form with unsaved changes. Several UI patterns (page titles, button-styled links, role messages) were written inline and would have been copied into every later feature.
+
+**Decision:**
+
+- `docs/CODEMAP.md` lists the project structure and every reusable piece, plus a feature checklist (every role, details page, unsaved changes, confirmations). It is read before building and updated in the same commit as any shared piece. The Definition of Done checks both.
+- Forms use `useUnsavedChangesGuard` (React Router's `useBlocker` for in-app navigation, `beforeunload` for closing or reloading the tab) with `UnsavedChangesDialog`. Save-then-navigate runs inside `allowLeavingDuring`, so a successful save never asks.
+- Web tests render pages in a data router (`createMemoryRouter`), the same kind as the app, so router hooks behave as in production.
+- Updates and soft deletes filter out deleted rows in the same statement as the write, instead of a separate check first, so a concurrent delete cannot slip in between.
+
+**Consequences:** Small up-front cost per shared piece; later features (items, requisitions, orders) get the same look and behaviour for free.

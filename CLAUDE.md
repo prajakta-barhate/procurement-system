@@ -49,6 +49,13 @@ npm run test:e2e               # Playwright smoke
 - Commits use Conventional Commits (enforced by commitlint). Do not push unless asked.
 - Ask before adding any dependency not already in `package.json` or approved in docs/DECISIONS.md.
 
+## Reuse first
+
+- Before building anything, read `docs/CODEMAP.md` and reuse what is listed there (page header, data table, search, dialogs, form pieces, unsaved-changes guard, role hints…).
+- Anything a second feature would need goes in a shared folder, not a feature folder. Update `docs/CODEMAP.md` in the same commit.
+- Work through the feature checklist in `docs/CODEMAP.md` section 5 (every role, details page, unsaved changes, confirmations) before calling a feature done.
+- New work must not change existing behaviour: run the full suite, not only new tests.
+
 ## Definition of Done rule
 
 A task is not done until every item in `docs/DEFINITION_OF_DONE.md` (section A) passes.

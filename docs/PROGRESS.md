@@ -62,13 +62,17 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 - [x] Infrastructure: `validate()`, `requireRole()`, pagination helper, duplicate-code 409 handling
 - [x] API: list (search, sort, status filter, pages), get, create, update, soft delete + 27 integration tests
 - [x] Web: data table, debounced search, URL list state, vendor list / add / edit pages, delete confirmation, role-gated actions + RTL tests
+- [x] Read-only vendor details page for every role; view-only hint for roles that cannot edit
+- [x] Unsaved-changes guard on the vendor form (Cancel, links, Back, tab close)
+- [x] Shared UI pulled out for reuse (page header, button link, details list, access hints, form alert); catalogued in `docs/CODEMAP.md`
+- [x] Test setup fixed: jest-dom matchers are now extended per test file (they went missing once a worker ran more than one file)
 - [ ] Demo checked by owner
 
 ## Step 4 — Feature 2: Item and quantity management
 
 - [ ] Shared schemas + Item model, migration, seed
 - [ ] API + tests
-- [ ] Web list and form + tests
+- [ ] Web list, details and form (reuse from `docs/CODEMAP.md`, unsaved-changes guard) + tests
 - [ ] Demo checked by owner
 
 ## Step 5 — Feature 3: Purchase requisition

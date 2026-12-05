@@ -46,7 +46,15 @@ A task or the project is "done" only when **every** item in the relevant list is
   - [ ] Show server validation errors next to the field.
   - [ ] Disable submit while pending.
 - [ ] Accessible: every input has a label, focus is visible, everything works from the keyboard and dialogs trap focus.
-- [ ] Role-gated actions are hidden for users who cannot perform them.
+- [ ] Role-gated actions are hidden for users who cannot perform them, and read-only users get a hint (`ViewOnlyHint`) and a read-only details view.
+- [ ] Every create/edit form asks before unsaved changes are thrown away (`useUnsavedChangesGuard`).
+- [ ] Every destructive action asks for confirmation (`ConfirmDialog`).
+- [ ] Shared pieces from `docs/CODEMAP.md` are reused; nothing in it is duplicated in a feature.
+
+### Reuse and regressions
+
+- [ ] `docs/CODEMAP.md` was checked before building and is updated for any new or changed reusable piece.
+- [ ] The full suite (`npm run test`) passes, not only the new tests, so existing features are unaffected.
 
 ### Hygiene
 
