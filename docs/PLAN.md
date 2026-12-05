@@ -227,7 +227,7 @@ stateDiagram-v2
   - `total > threshold` needs Finance approval after Manager approval.
   - Evaluated against the server-computed total when the manager approves.
 - **Who can act at each step.**
-  - A manager step needs `APPROVER_MANAGER`; a finance step needs `APPROVER_FINANCE`.
+  - A manager step needs `APPROVER_MANAGER` or `ADMIN`; a finance step needs `APPROVER_FINANCE` or `ADMIN` (ADR-014).
   - An approver cannot act on a PR they raised (`403 FORBIDDEN`).
 - **Rejection** needs a non-empty comment (400).
 - **Editing.** Only the owner can edit, and only in DRAFT or REJECTED.
@@ -285,9 +285,9 @@ All routes are under `/api`. Every route except `/api/health` requires the `x-us
 | PATCH | `/requisitions/:id` | owner (DRAFT/REJECTED) | `RequisitionInput` (lines replaced) | `200` / `409` |
 | POST | `/requisitions/:id/submit` | owner | – | `200` → SUBMITTED / `409` |
 | POST | `/requisitions/:id/cancel` | owner | `{comment?}` | `200` → CANCELLED / `409` |
-| POST | `/requisitions/:id/approve` | APPROVER_MANAGER or APPROVER_FINANCE (per step) | `{comment?}` | `200` → MANAGER_APPROVED/APPROVED / `403` / `409` |
-| POST | `/requisitions/:id/reject` | APPROVER_MANAGER or APPROVER_FINANCE (per step) | `{comment}` (required) | `200` → REJECTED / `400` / `403` / `409` |
-| GET | `/approvals/inbox` | APPROVER_MANAGER, APPROVER_FINANCE | `?page&pageSize&search&sortBy&sortOrder` | `200 Paginated<RequisitionSummary & {ageDays}>` (excludes own PRs) |
+| POST | `/requisitions/:id/approve` | APPROVER_MANAGER or APPROVER_FINANCE (per step), or ADMIN | `{comment?}` | `200` → MANAGER_APPROVED/APPROVED / `403` / `409` |
+| POST | `/requisitions/:id/reject` | APPROVER_MANAGER or APPROVER_FINANCE (per step), or ADMIN | `{comment}` (required) | `200` → REJECTED / `400` / `403` / `409` |
+| GET | `/approvals/inbox` | APPROVER_MANAGER, APPROVER_FINANCE, ADMIN | `?page&pageSize&search&sortBy&sortOrder` | `200 Paginated<RequisitionSummary & {ageDays}>` (excludes own PRs) |
 | GET | `/purchase-orders` | any | `?page&pageSize&search&sortBy&sortOrder&status&vendorId&from&to` | `200 Paginated<PurchaseOrderSummary>` |
 | GET | `/purchase-orders/:id` | any | – | `200 PurchaseOrderDetail` (vendor, lines, PR ref) |
 | POST | `/purchase-orders` | PURCHASE_OFFICER, ADMIN | `{requisitionId, vendorId, expectedDeliveryDate?, notes?, lines:[{requisitionLineId, unitPrice}]}` | `201 PurchaseOrderDetail` / `409` (PR not APPROVED, vendor inactive) |
@@ -323,7 +323,7 @@ All routes are under `/api`. Every route except `/api/health` requires the `x-us
 | `/requisitions` | PR list with "Mine" toggle and status/department filters | all |
 | `/requisitions/new`, `/requisitions/:id/edit` | PR form with dynamic line items and a live (display-only) total | REQUESTER, ADMIN (owner) |
 | `/requisitions/:id` | PR detail: lines, approval timeline, action buttons from `allowedActions` | all |
-| `/approvals` | Approval inbox with age in days; approve/reject dialog | APPROVER_MANAGER, APPROVER_FINANCE |
+| `/approvals` | Approval inbox with age in days; approve/reject dialog | APPROVER_MANAGER, APPROVER_FINANCE, ADMIN |
 | `/purchase-orders` | PO list | all |
 | `/purchase-orders/new?requisitionId=` | Generate PO: pick an ACTIVE vendor, edit unit prices | PURCHASE_OFFICER, ADMIN |
 | `/purchase-orders/:id` | PO detail with a receive-goods dialog | all (actions: PURCHASE_OFFICER, ADMIN) |
@@ -358,7 +358,7 @@ The six required features are built **separately, one step at a time**.
 
 ### Step 0 — Planning
 - [ ] docs/PLAN.md, DEFINITION_OF_DONE.md, PROGRESS.md, DECISIONS.md, CLAUDE.md
-- [ ] Open questions answered by the owner
+- [x] Open questions answered by the owner (ADR-014, ADR-015)
 
 ### Step 1 — Foundation (no business features)
 - [ ] Root `package.json` with workspaces, `engines.node >=24`, `.nvmrc`, shared scripts (`dev`, `lint`, `typecheck`, `test`, `build`, `format`)

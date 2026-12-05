@@ -4,8 +4,8 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 
 | Step | Assignment requirement | Status |
 |---|---|---|
-| 0. Planning | – | 🔄 awaiting owner approval |
-| 1. Foundation | – | ⏳ |
+| 0. Planning | – | ✅ |
+| 1. Foundation | – | 🔄 |
 | 2. Deployment skeleton | – | ⏳ |
 | 3. Feature 1 | Vendor master | ⏳ |
 | 4. Feature 2 | Item and quantity management | ⏳ |
@@ -25,7 +25,7 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 - [x] docs/PROGRESS.md
 - [x] docs/DECISIONS.md
 - [x] Plan reorganised into one-feature-at-a-time steps (ADR-013)
-- [ ] Open questions answered by the owner
+- [x] Open questions answered by the owner (ADR-014, ADR-015)
 
 ## Step 1 — Foundation
 - [ ] Root workspaces, `engines`, `.nvmrc`, root scripts

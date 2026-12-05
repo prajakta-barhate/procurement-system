@@ -141,7 +141,7 @@ These are short notes on each significant decision and the trade-off it accepts.
 
 **Consequences:**
 - The demo needs a user switch to approve, which is easy with the user switcher.
-- *Pending owner confirmation.*
+- **Superseded by ADR-014** (owner decision, 2026-12-05).
 
 ## ADR-013 — Build one feature at a time as vertical slices
 **Context:** The owner wants each assignment requirement developed and checked separately, step by step, while keeping the long-term plan in view.
@@ -157,3 +157,27 @@ These are short notes on each significant decision and the trade-off it accepts.
 - Every step ends with something demonstrable in the browser, and problems surface early.
 - There are more migrations (one per feature) instead of one up-front schema. That is normal with Prisma.
 - The PR workflow table grows across Steps 5 and 6 instead of being written once.
+
+## ADR-014 — ADMIN may approve and reject (supersedes ADR-012)
+**Context:** The owner answered the open question in ADR-012 and chose a simpler demo over strict segregation of duties.
+
+**Decision:**
+- ADMIN can approve or reject at **both** steps: the manager step (SUBMITTED) and the finance step (MANAGER_APPROVED).
+- The other rules still apply to ADMIN: no one approves a PR they raised, a reject needs a comment, and the ₹50,000 threshold still decides whether a finance step is needed.
+- ADMIN sees every pending PR in the approval inbox, except their own.
+
+**Consequences:**
+- One user can take a PR from SUBMITTED to APPROVED alone, which weakens the control. This is acceptable for a prototype and is listed in the README under assumptions.
+- Tests cover ADMIN at both steps and ADMIN being refused on their own PR.
+
+## ADR-015 — Approved helper packages
+**Context:** CLAUDE.md requires approval for packages that are not already listed. The owner approved these on 2026-12-05, on top of the stack named in CLAUDE.md and PLAN.md.
+
+**Decision:** these may be added without asking again:
+- Dev tooling: `concurrently`, `tsx`, `typescript-eslint`, `eslint-plugin-react-hooks`, `globals`, `prettier`, `husky`, `lint-staged`, `@commitlint/cli`, `@commitlint/config-conventional`.
+- API: `pino-http`, `pino-pretty` (dev only), `@prisma/client` and any Prisma driver adapter the installed Prisma version requires (`@prisma/adapter-pg`, `pg`).
+- Web: `@hookform/resolvers`, `@tailwindcss/vite`, `clsx`, `tailwind-merge`, `class-variance-authority`, `lucide-react`, Radix UI primitives used by shadcn/ui components.
+- Tests: `jsdom`, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`, `supertest` and its types.
+
+**Consequences:**
+- Anything outside this list and the stack in CLAUDE.md still needs the owner's approval first.
