@@ -1,7 +1,8 @@
-import type { VendorInputDraft } from '@procurement/shared';
+import { VENDOR_MANAGER_ROLES, type VendorInputDraft } from '@procurement/shared';
 import { useNavigate } from 'react-router';
+import { NoAccess } from '@/components/access';
+import { PageHeader } from '@/components/page-header';
 import { useCreateVendor } from '../api';
-import { NoAccess } from '../components/no-access';
 import { useVendorPermissions } from '../components/vendor-permissions';
 import { VendorForm } from '../components/vendor-form';
 
@@ -22,11 +23,18 @@ export function VendorCreatePage() {
   const createVendor = useCreateVendor();
   const navigate = useNavigate();
 
-  if (!canEdit) return <NoAccess action="add vendors" />;
+  if (!canEdit)
+    return (
+      <NoAccess
+        action="add vendors"
+        allowedRoles={VENDOR_MANAGER_ROLES}
+        back={{ to: '/vendors', label: 'Back to vendors' }}
+      />
+    );
 
   return (
     <div className="max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Add vendor</h1>
+      <PageHeader title="Add vendor" />
       <VendorForm
         defaultValues={EMPTY_VENDOR}
         submitLabel="Add vendor"

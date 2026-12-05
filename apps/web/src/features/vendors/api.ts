@@ -14,6 +14,8 @@ const vendorPageSchema = paginatedSchema(vendorSchema);
 
 const vendorKeys = {
   all: ['vendors'] as const,
+  lists: ['vendors', 'list'] as const,
+  details: ['vendors', 'detail'] as const,
   list: (userId: string, query: VendorListQuery) => ['vendors', 'list', userId, query] as const,
   detail: (userId: string, id: string) => ['vendors', 'detail', userId, id] as const,
 };
@@ -64,9 +66,15 @@ export function useUpdateVendor(id: string) {
 
 export function useDeleteVendor() {
   const userId = useCurrentUser().currentUser.id;
-  const invalidate = useInvalidateVendors();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (vendor: Vendor) => apiDelete(`/api/vendors/${vendor.id}`, { userId }),
-    onSuccess: invalidate,
+    // Refresh lists now, but do not refetch an open details page: it would flash a 404
+    // for the vendor just deleted before the page navigates away.
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: vendorKeys.lists }),
+        queryClient.invalidateQueries({ queryKey: vendorKeys.details, refetchType: 'none' }),
+      ]),
   });
 }

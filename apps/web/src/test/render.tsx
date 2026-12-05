@@ -2,7 +2,8 @@ import type { Role, UserSummary } from '@procurement/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { type RenderResult, render } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { createMemoryRouter } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
 import { CurrentUserContext } from '@/lib/current-user-context';
 
 export function renderWithQueryClient(ui: ReactNode): RenderResult {
@@ -29,14 +30,17 @@ interface PageOptions {
 /** Renders a page inside the router, query client and a fixed current user. */
 export function renderPage(page: ReactNode, { role, path, route }: PageOptions): RenderResult {
   const user = testUser(role);
+  // A data router, like the app's, so hooks such as useBlocker work in tests.
+  const router = createMemoryRouter(
+    [
+      { path, element: page },
+      { path: '*', element: <p>Navigated away</p> },
+    ],
+    { initialEntries: [route] },
+  );
   return renderWithQueryClient(
     <CurrentUserContext value={{ currentUser: user, users: [user], switchUser: () => undefined }}>
-      <MemoryRouter initialEntries={[route]}>
-        <Routes>
-          <Route path={path} element={page} />
-          <Route path="*" element={<p>Navigated away</p>} />
-        </Routes>
-      </MemoryRouter>
+      <RouterProvider router={router} />
     </CurrentUserContext>,
   );
 }

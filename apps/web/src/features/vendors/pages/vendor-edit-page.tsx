@@ -1,8 +1,9 @@
-import type { Vendor } from '@procurement/shared';
+import { VENDOR_MANAGER_ROLES, type Vendor } from '@procurement/shared';
 import { useNavigate, useParams } from 'react-router';
+import { NoAccess } from '@/components/access';
+import { PageHeader } from '@/components/page-header';
 import { ErrorState, LoadingState } from '@/components/page-states';
 import { useUpdateVendor, useVendor } from '../api';
-import { NoAccess } from '../components/no-access';
 import { useVendorPermissions } from '../components/vendor-permissions';
 import { VendorForm } from '../components/vendor-form';
 
@@ -30,11 +31,18 @@ export function VendorEditPage() {
   const { canEdit } = useVendorPermissions();
   const vendor = useVendor(id);
 
-  if (!canEdit) return <NoAccess action="edit vendors" />;
+  if (!canEdit)
+    return (
+      <NoAccess
+        action="edit vendors"
+        allowedRoles={VENDOR_MANAGER_ROLES}
+        back={{ to: '/vendors', label: 'Back to vendors' }}
+      />
+    );
 
   return (
     <div className="max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Edit vendor</h1>
+      <PageHeader title="Edit vendor" />
       {vendor.isPending && <LoadingState label="Loading vendor…" />}
       {vendor.isError && (
         <ErrorState

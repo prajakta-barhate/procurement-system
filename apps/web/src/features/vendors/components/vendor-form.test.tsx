@@ -59,6 +59,14 @@ describe('VendorForm', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it('links each hint to its field for screen readers', () => {
+    renderForm(() => Promise.resolve());
+
+    expect(screen.getByLabelText('GSTIN')).toHaveAccessibleDescription(
+      '15 characters, e.g. 27AAPFU0939F1ZV',
+    );
+  });
+
   it('submits normalised values', async () => {
     const onSubmit = vi.fn(() => Promise.resolve());
     renderForm(onSubmit);
@@ -105,5 +113,26 @@ describe('VendorForm', () => {
     await user.click(screen.getByRole('button', { name: 'Add vendor' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server.');
+  });
+
+  it('leaves on Cancel when nothing was typed', async () => {
+    renderForm(() => Promise.resolve());
+
+    await userEvent.click(screen.getByRole('link', { name: 'Cancel' }));
+
+    expect(await screen.findByText('Navigated away')).toBeInTheDocument();
+  });
+
+  it('asks before Cancel throws away typed changes', async () => {
+    renderForm(() => Promise.resolve());
+    await userEvent.type(screen.getByLabelText('Vendor name'), 'Kaveri');
+
+    await userEvent.click(screen.getByRole('link', { name: 'Cancel' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Keep editing' }));
+    expect(screen.getByLabelText('Vendor name')).toHaveValue('Kaveri');
+
+    await userEvent.click(screen.getByRole('link', { name: 'Cancel' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Discard changes' }));
+    expect(await screen.findByText('Navigated away')).toBeInTheDocument();
   });
 });

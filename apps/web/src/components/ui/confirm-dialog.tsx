@@ -8,15 +8,28 @@ interface ConfirmDialogProps {
   title: string;
   description: ReactNode;
   confirmLabel: string;
-  pendingLabel: string;
-  isPending: boolean;
+  /** Label of the button that closes the dialog without doing anything. */
+  cancelLabel?: string;
+  /** Set both when the confirm action is async, to disable the button while it runs. */
+  pendingLabel?: string;
+  isPending?: boolean;
   error?: string | undefined;
   onConfirm: () => void;
 }
 
 /** Accessible confirmation (focus trapped, Esc closes) for destructive actions. */
-export function ConfirmDialog(props: ConfirmDialogProps) {
-  const { open, onOpenChange, title, description, confirmLabel, pendingLabel } = props;
+export function ConfirmDialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  confirmLabel,
+  cancelLabel = 'Cancel',
+  pendingLabel,
+  isPending = false,
+  error,
+  onConfirm,
+}: ConfirmDialogProps) {
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialog.Portal>
@@ -26,17 +39,17 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
           <AlertDialog.Description className="text-sm text-slate-600">
             {description}
           </AlertDialog.Description>
-          {props.error && (
+          {error && (
             <p role="alert" className="text-sm text-red-700">
-              {props.error}
+              {error}
             </p>
           )}
           <div className="flex justify-end gap-2">
             <AlertDialog.Cancel asChild>
-              <Button variant="outline">Cancel</Button>
+              <Button variant="outline">{cancelLabel}</Button>
             </AlertDialog.Cancel>
-            <Button variant="danger" disabled={props.isPending} onClick={props.onConfirm}>
-              {props.isPending ? pendingLabel : confirmLabel}
+            <Button variant="danger" disabled={isPending} onClick={onConfirm}>
+              {isPending && pendingLabel ? pendingLabel : confirmLabel}
             </Button>
           </div>
         </AlertDialog.Content>

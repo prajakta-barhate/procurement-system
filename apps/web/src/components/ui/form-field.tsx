@@ -4,11 +4,14 @@ interface FormFieldProps {
   id: string;
   label: string;
   error?: string | undefined;
-  hint?: string;
+  hint?: string | undefined;
   children: ReactNode;
 }
 
-/** Label, control and error message. The control should set aria-describedby={`${id}-error`}. */
+/**
+ * Label, control, hint and error message. The control should set aria-describedby to
+ * `${id}-error` while there is an error, otherwise to `${id}-hint` if there is a hint.
+ */
 export function FormField({ id, label, error, hint, children }: FormFieldProps) {
   return (
     <div className="space-y-1.5">
@@ -16,7 +19,11 @@ export function FormField({ id, label, error, hint, children }: FormFieldProps) 
         {label}
       </label>
       {children}
-      {hint && !error && <p className="text-xs text-slate-500">{hint}</p>}
+      {hint && !error && (
+        <p id={`${id}-hint`} className="text-xs text-slate-500">
+          {hint}
+        </p>
+      )}
       {error && (
         <p id={`${id}-error`} className="text-sm text-red-700">
           {error}

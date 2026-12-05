@@ -4,14 +4,19 @@ import {
   RECORD_STATUS_LABELS,
   type Vendor,
   type VendorSortField,
+  VENDOR_MANAGER_ROLES,
   vendorListQuerySchema,
 } from '@procurement/shared';
-import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { ViewOnlyHint } from '@/components/access';
 import { type Column, DataTable } from '@/components/data-table/data-table';
 import { SearchInput } from '@/components/data-table/search-input';
 import { NavigationNotice } from '@/components/notice';
+import { PageHeader } from '@/components/page-header';
+import { Button } from '@/components/ui/button';
+import { ButtonLink } from '@/components/ui/button-link';
 import { NativeSelect } from '@/components/ui/input';
 import { useListQuery } from '@/hooks/use-list-query';
 import { formatDate } from '@/lib/format';
@@ -19,9 +24,6 @@ import { useVendors } from '../api';
 import { DeleteVendorDialog } from '../components/delete-vendor-dialog';
 import { useVendorPermissions } from '../components/vendor-permissions';
 import { VendorStatusBadge } from '../components/vendor-status-badge';
-
-const linkButton =
-  'inline-flex h-10 items-center gap-2 rounded-md bg-brand px-4 text-sm font-medium text-brand-foreground hover:bg-brand/90';
 
 function useVendorColumns(onDelete: (vendor: Vendor) => void): Column<Vendor, VendorSortField>[] {
   const { canEdit, canDelete } = useVendorPermissions();
@@ -70,25 +72,27 @@ function useVendorColumns(onDelete: (vendor: Vendor) => void): Column<Vendor, Ve
       cell: (v) => (
         <div className="flex justify-end gap-1">
           {canEdit && (
-            <Link
+            <ButtonLink
               to={`/vendors/${v.id}/edit`}
               aria-label={`Edit ${v.name}`}
-              className="inline-flex size-9 items-center justify-center rounded-md hover:bg-slate-100"
+              variant="ghost"
+              size="icon"
             >
               <Pencil aria-hidden className="size-4" />
-            </Link>
+            </ButtonLink>
           )}
           {canDelete && (
-            <button
-              type="button"
+            <Button
               aria-label={`Delete ${v.name}`}
+              variant="ghost"
+              size="icon"
+              className="text-red-700 hover:bg-red-50"
               onClick={() => {
                 onDelete(v);
               }}
-              className="inline-flex size-9 items-center justify-center rounded-md text-red-700 hover:bg-red-50"
             >
               <Trash2 aria-hidden className="size-4" />
-            </button>
+            </Button>
           )}
         </div>
       ),
@@ -107,25 +111,20 @@ export function VendorListPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Vendors</h1>
-          <p className="text-sm text-slate-600">
-            Suppliers you can raise requisitions and orders with.
-          </p>
-        </div>
-        {canCreate ? (
-          <Link to="/vendors/new" className={linkButton}>
-            <Plus aria-hidden className="size-4" />
-            Add vendor
-          </Link>
-        ) : (
-          <p className="flex items-center gap-1.5 text-sm text-slate-600">
-            <Eye aria-hidden className="size-4" />
-            View only. Switch to Purchase officer or Admin to add or edit vendors.
-          </p>
-        )}
-      </div>
+      <PageHeader
+        title="Vendors"
+        description="Suppliers you can raise requisitions and orders with."
+        actions={
+          canCreate ? (
+            <ButtonLink to="/vendors/new">
+              <Plus aria-hidden className="size-4" />
+              Add vendor
+            </ButtonLink>
+          ) : (
+            <ViewOnlyHint action="add or edit vendors" allowedRoles={VENDOR_MANAGER_ROLES} />
+          )
+        }
+      />
 
       <NavigationNotice />
 
@@ -183,11 +182,7 @@ export function VendorListPage() {
                 title: 'No vendors yet',
                 description: 'Vendors you add appear here.',
                 ...(canCreate && {
-                  action: (
-                    <Link to="/vendors/new" className={linkButton}>
-                      Add the first vendor
-                    </Link>
-                  ),
+                  action: <ButtonLink to="/vendors/new">Add the first vendor</ButtonLink>,
                 }),
               }
         }
