@@ -9,7 +9,7 @@ import type { Prisma, Vendor as VendorRow } from '../../generated/prisma/client.
 import { ConflictError, NotFoundError } from '../../lib/errors.js';
 import { withoutUndefined } from '../../lib/objects.js';
 import { pageMeta, toSkipTake } from '../../lib/pagination.js';
-import { fieldErrorDetails, isUniqueViolation } from '../../lib/prisma-errors.js';
+import { fieldErrorDetails, isRecordNotFound, isUniqueViolation } from '../../lib/prisma-errors.js';
 import { prisma } from '../../lib/prisma.js';
 
 function toVendor({ deletedAt, createdAt, updatedAt, ...rest }: VendorRow): Vendor {
@@ -46,11 +46,18 @@ export async function listVendors(query: VendorListQuery): Promise<Paginated<Ven
   return { data: rows.map(toVendor), meta: pageMeta(query, total) };
 }
 
+function vendorNotFound(id: string): NotFoundError {
+  return new NotFoundError(`No vendor with id ${id}`);
+}
+
+/** Only vendors that are not soft-deleted can be read or changed. */
+function activeVendor(id: string) {
+  return { id, deletedAt: null };
+}
+
 async function findActiveRow(id: string): Promise<VendorRow> {
-  const row = await prisma.vendor.findFirst({ where: { id, deletedAt: null } });
-  if (!row) {
-    throw new NotFoundError(`No vendor with id ${id}`);
-  }
+  const row = await prisma.vendor.findFirst({ where: activeVendor(id) });
+  if (!row) throw vendorNotFound(id);
   return row;
 }
 
@@ -63,34 +70,42 @@ function duplicateCode(code: string): ConflictError {
   return new ConflictError(message, fieldErrorDetails('code', message));
 }
 
-async function rethrowDuplicateCode(write: Promise<VendorRow>, code: string | undefined) {
+/** Turns Prisma's unique and missing-row errors into the API's 409 and 404. */
+async function withVendorErrors(
+  write: Promise<VendorRow>,
+  { id, code }: { id?: string; code?: string | undefined },
+): Promise<VendorRow> {
   try {
     return await write;
   } catch (error) {
     if (code !== undefined && isUniqueViolation(error)) throw duplicateCode(code);
+    if (id !== undefined && isRecordNotFound(error)) throw vendorNotFound(id);
     throw error;
   }
 }
 
 export async function createVendor(input: VendorInput): Promise<Vendor> {
-  const row = await rethrowDuplicateCode(prisma.vendor.create({ data: input }), input.code);
+  const row = await withVendorErrors(prisma.vendor.create({ data: input }), { code: input.code });
   return toVendor(row);
 }
 
+// Each write filters out deleted vendors in the same statement, so a vendor deleted
+// concurrently cannot be changed between a check and the write.
 export async function updateVendor(id: string, changes: VendorUpdate): Promise<Vendor> {
-  await findActiveRow(id);
-  const row = await rethrowDuplicateCode(
-    prisma.vendor.update({ where: { id }, data: withoutUndefined(changes) }),
-    changes.code,
+  const row = await withVendorErrors(
+    prisma.vendor.update({ where: activeVendor(id), data: withoutUndefined(changes) }),
+    { id, code: changes.code },
   );
   return toVendor(row);
 }
 
 /** Soft delete: the vendor disappears from lists and lookups but stays for history. */
 export async function deleteVendor(id: string): Promise<void> {
-  await findActiveRow(id);
-  await prisma.vendor.update({
-    where: { id },
-    data: { deletedAt: new Date(), status: 'INACTIVE' },
-  });
+  await withVendorErrors(
+    prisma.vendor.update({
+      where: activeVendor(id),
+      data: { deletedAt: new Date(), status: 'INACTIVE' },
+    }),
+    { id },
+  );
 }
