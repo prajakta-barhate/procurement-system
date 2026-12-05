@@ -17,19 +17,6 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 | 2b. Deploy to Render + Neon  | –                            | ⏳ (after Step 9)        |
 | 10. Documentation            | –                            | ⏳                       |
 
----------------------- | ---------------------------- | ------ |
-| 0. Planning | – | ✅ |
-| 1. Foundation | – | 🔄 |
-| 2. Deployment skeleton | – | ⏳ |
-| 3. Feature 1 | Vendor master | ⏳ |
-| 4. Feature 2 | Item and quantity management | ⏳ |
-| 5. Feature 3 | Purchase requisition | ⏳ |
-| 6. Feature 4 | Approval workflow | ⏳ |
-| 7. Feature 5 | Purchase order generation | ⏳ |
-| 8. Feature 6 | Pending purchase dashboard | ⏳ |
-| 9. Hardening | – | ⏳ |
-| 10. Documentation | – | ⏳ |
-
 ---
 
 ## Step 0 — Planning
