@@ -29,7 +29,17 @@ export const buttonVariants = cva(
 );
 
 export const textLinkVariants = cva(
-  'rounded text-brand underline underline-offset-4 hover:text-brand/80 focus-visible:outline-2 focus-visible:outline-brand',
+  'rounded text-brand underline-offset-4 focus-visible:outline-2 focus-visible:outline-brand',
+  {
+    variants: {
+      variant: {
+        default: 'underline hover:text-brand/80',
+        /** Underlined on hover only, e.g. record names in a table. */
+        subtle: 'font-medium hover:underline',
+      },
+    },
+    defaultVariants: { variant: 'default' },
+  },
 );
 
 export const fieldVariants = cva(
@@ -43,6 +53,7 @@ export const badgeVariants = cva(
       tone: {
         green: 'bg-green-100 text-green-800',
         slate: 'bg-slate-200 text-slate-700',
+        red: 'bg-red-100 text-red-800',
       },
     },
     defaultVariants: { tone: 'slate' },

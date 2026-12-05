@@ -9,7 +9,6 @@ import {
 } from '@procurement/shared';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router';
 import { ViewOnlyHint } from '@/components/access';
 import { type Column, DataTable } from '@/components/data-table/data-table';
 import { SearchInput } from '@/components/data-table/search-input';
@@ -17,6 +16,7 @@ import { NavigationNotice } from '@/components/notice';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
+import { TextLink } from '@/components/ui/text-link';
 import { NativeSelect } from '@/components/ui/input';
 import { useListQuery } from '@/hooks/use-list-query';
 import { formatDate } from '@/lib/format';
@@ -41,9 +41,9 @@ function useVendorColumns(onDelete: (vendor: Vendor) => void): Column<Vendor, Ve
       sortField: 'name',
       cell: (v) => (
         <div>
-          <Link to={`/vendors/${v.id}`} className="font-medium text-brand hover:underline">
+          <TextLink to={`/vendors/${v.id}`} variant="subtle">
             {v.name}
-          </Link>
+          </TextLink>
           <p className="text-slate-500">{v.contactPerson}</p>
         </div>
       ),
