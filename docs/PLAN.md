@@ -170,6 +170,28 @@ erDiagram
 - Soft-deleted rows (`deletedAt` not null) are excluded from lists and lookups.
 - `PurchaseOrder.requisitionId` is unique, so each PR yields at most one PO.
 
+### Seed data
+Demo data, a few hundred rows in total. Every row links to real rows in the tables it references, so every screen and the dashboard agree.
+
+| Table | Rows | Details | Added in |
+|---|---|---|---|
+| Department | 5 | IT, Admin, Operations, Finance, HR | Step 1 |
+| User | 7 | 2 REQUESTER (different departments), 2 APPROVER_MANAGER, 1 APPROVER_FINANCE, 1 PURCHASE_OFFICER, 1 ADMIN | Step 1 |
+| Vendor | 15 | Indian vendors with valid GSTINs, mixed payment terms; 13 ACTIVE, 2 INACTIVE | Step 3 |
+| Item | 30 | About 6 categories, mixed units of measure; 28 ACTIVE, 2 INACTIVE | Step 4 |
+| PurchaseRequisition | 25 | DRAFT 3, SUBMITTED 4, CANCELLED 2 (Step 5); MANAGER_APPROVED 3, APPROVED 3, REJECTED 2 (Step 6); PO_CREATED 8 (Step 7). Totals both above and below ₹50,000, including one of exactly ₹50,000.00 | Steps 5–7 |
+| RequisitionLine | about 80 | 2–5 lines per PR, active items only | Steps 5–7 |
+| ApprovalAction | about 55 | Each PR's history matches its status (e.g. APPROVED over ₹50,000 = submit → manager approve → finance approve). Step 6 also back-fills history for the Step 5 PRs | Steps 6–7 |
+| PurchaseOrder | 8 | One per PO_CREATED PR, active vendors only: ISSUED 3, PARTIALLY_RECEIVED 2, RECEIVED 2, CANCELLED 1 | Step 7 |
+| PurchaseOrderLine | about 25 | Copied from the PR's lines; received quantities match the PO status | Step 7 |
+| DocumentSequence | 2 | PR and PO counters for the current year, set past the seeded numbers | Steps 5 and 7 |
+
+Rules:
+- **Fixed, not random:** the same seed always gives the same rows and totals, so dashboard tests can check known figures.
+- **Idempotent:** running the seed again changes nothing; on a container start it inserts only into an empty DB.
+- **Dates relative to today:** PRs are spread over the last 90 days so ages and date filters show data; open PRs have a future `requiredBy`.
+- **Demo-friendly:** at least one SUBMITTED PR raised by each requester, so a manager always has something in the inbox and self-approval can be shown being refused.
+
 ---
 
 ## 4. Workflows
@@ -346,7 +368,7 @@ The six required features are built **separately, one step at a time**.
 - [ ] Husky + lint-staged pre-commit; commitlint commit-msg hook
 - [ ] `docker-compose.yml`: postgres:16 (dev + test DBs, healthcheck), api (tsx watch), web (vite) with hot reload
 - [ ] API skeleton: env config, pino logger, error handler and `AppError`, `validate()` middleware, `/api/health` checking the DB
-- [ ] Prisma base schema: `Department`, `User` (with `Role`), `DocumentSequence` + first migration; seed departments and one or more users per role
+- [ ] Prisma base schema: `Department`, `User` (with `Role`), `DocumentSequence` + first migration; seed 5 departments and 7 users (see section 3, Seed data)
 - [ ] Mock auth: `currentUser` middleware reading `x-user-id`; `requireRole()` guard
 - [ ] Shared pagination/search/sort helper with sort whitelist
 - [ ] Test setup: test DB migrate, truncate between tests, factories
@@ -363,7 +385,7 @@ The six required features are built **separately, one step at a time**.
 
 ### Step 3 — Feature 1: Vendor master
 - [ ] Shared schemas (GSTIN, phone, email, code format); `VendorStatus` enum
-- [ ] `Vendor` model + migration; seed about 15 Indian vendors with valid GSTINs
+- [ ] `Vendor` model + migration; seed 15 Indian vendors with valid GSTINs (2 inactive)
 - [ ] API: list (search, sort, status filter, pagination), get, create, update, soft delete; unique code → 409; role guards
 - [ ] Supertest tests: CRUD, validation, duplicates, roles, pagination, search, soft delete
 - [ ] Web: vendor list and form pages; RTL test for the form
@@ -371,7 +393,7 @@ The six required features are built **separately, one step at a time**.
 
 ### Step 4 — Feature 2: Item and quantity management
 - [ ] Shared schemas (code, unit of measure, category, quantity precision `NUMERIC(12,3)`); `ItemStatus` enum
-- [ ] `Item` model + migration; seed about 30 items
+- [ ] `Item` model + migration; seed 30 items across about 6 categories (2 inactive)
 - [ ] API: list (search, sort, status and category filters, pagination), get, create, update, soft delete; role guards
 - [ ] Supertest tests: CRUD, validation, duplicates, roles, filters, soft delete
 - [ ] Web: item list and form pages; RTL test for the form
@@ -383,7 +405,7 @@ The six required features are built **separately, one step at a time**.
 - [ ] API: create and edit (lines replaced, server-computed totals), list (Mine, status, department, dates), detail, submit, cancel; inactive vendor or item rejected; required-by not in the past
 - [ ] Supertest tests: totals, validation, ownership, illegal transitions → 409, numbering
 - [ ] Web: PR form with dynamic line items (`useFieldArray`), item picker and live display-only total; PR list and detail; RTL test for the line-item form
-- [ ] Seed PRs in DRAFT, SUBMITTED and CANCELLED
+- [ ] Seed 9 PRs: DRAFT 3, SUBMITTED 4, CANCELLED 2, with their lines
 - **Demo:** as REQUESTER, raise a PR with three items, save it as draft, edit quantities, submit it.
 
 ### Step 6 — Feature 4: Approval workflow
@@ -392,7 +414,7 @@ The six required features are built **separately, one step at a time**.
 - [ ] API: approve, reject, approval inbox with age in days; no self-approval; `allowedActions` on PR detail
 - [ ] Tests for every rule, including the threshold boundary (exactly 50,000 vs 50,000.01)
 - [ ] Web: approval inbox, approve/reject dialogs, approval timeline and action buttons on PR detail; RTL test for the reject dialog
-- [ ] Seed PRs in MANAGER_APPROVED, APPROVED and REJECTED
+- [ ] Seed 8 more PRs: MANAGER_APPROVED 3, APPROVED 3, REJECTED 2; back-fill approval history for all PRs
 - **Demo:** a ₹60,000 PR goes requester → manager → finance → APPROVED; a ₹20,000 PR needs the manager only; a rejected PR is edited and resubmitted.
 
 ### Step 7 — Feature 5: Purchase order generation
@@ -401,7 +423,7 @@ The six required features are built **separately, one step at a time**.
 - [ ] API: generate a PO from an APPROVED PR in one transaction (PR → PO_CREATED), list, detail, receive quantities, cancel
 - [ ] Tests: transaction rollback, numbering sequence, inactive vendor, PR not approved, over-receipt
 - [ ] Web: generate-PO page, PO list, detail, receive dialog, printable view
-- [ ] Seed POs in every status
+- [ ] Seed 8 PO_CREATED PRs with their POs: ISSUED 3, PARTIALLY_RECEIVED 2, RECEIVED 2, CANCELLED 1
 - **Demo:** as PURCHASE_OFFICER, turn an approved PR into a PO, receive part of it, print it.
 
 ### Step 8 — Feature 6: Pending purchase dashboard
