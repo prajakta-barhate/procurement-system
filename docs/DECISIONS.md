@@ -289,3 +289,22 @@ These are short notes on each significant decision and the trade-off it accepts.
 
 - About 540 MB unpacked, of which about 300 MB is the Prisma CLI and its tooling. Alpine saved about 90 MB over Debian slim. Removing the CLI would need a hand-written migration runner or deleting parts of Prisma's own package. Neither is worth the risk for a prototype.
 - CI builds the image on every push, so a change that breaks the image is caught early.
+
+## ADR-020 — Vendor master details (Step 3)
+
+**Context:** Building the first feature fixed several small rules that later features reuse.
+
+**Decision:**
+
+- **Codes are unique forever.** A soft-deleted vendor keeps its code, so a new vendor cannot reuse it (409). This keeps old documents unambiguous.
+- **Deleting** sets `deletedAt` and also marks the vendor INACTIVE. Deleted vendors are hidden from lists and lookups and return 404.
+- **Name sorting ignores case.** The `name` column uses the ICU root collation (`und-x-icu`), so "alpha" sorts before "Bravo" in development, CI and on Neon alike. Prisma ignores column collations, so the migration is hand-written and causes no drift.
+- **GSTINs are checked with their check character**, not just their shape. The algorithm is tested against the GST portal's published sample.
+- **List state lives in the URL** (page, search, sort, status), parsed with the same shared schema as the API, so links and the back button keep the view.
+- **Duplicate errors come back as field errors** (`details.fieldErrors`), the same shape as validation errors, so forms show them on the field.
+- **Role rules are shared constants** (`VENDOR_MANAGER_ROLES`, `VENDOR_DELETE_ROLES`): the API enforces them and the web hides actions with the same lists.
+
+**Consequences:**
+
+- Typing mistakes in GSTINs are caught before saving.
+- Reusing a deleted vendor's code needs a new code. Acceptable for a prototype.

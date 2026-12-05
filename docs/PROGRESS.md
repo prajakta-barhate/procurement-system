@@ -7,7 +7,7 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 | 0. Planning                  | –                            | ✅                       |
 | 1. Foundation                | –                            | ✅ (CI run pending push) |
 | 2a. Production image (local) | –                            | ✅                       |
-| 3. Feature 1                 | Vendor master                | ⏳                       |
+| 3. Feature 1                 | Vendor master                | ✅ (awaiting your demo)  |
 | 4. Feature 2                 | Item and quantity management | ⏳                       |
 | 5. Feature 3                 | Purchase requisition         | ⏳                       |
 | 6. Feature 4                 | Approval workflow            | ⏳                       |
@@ -57,9 +57,11 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 
 ## Step 3 — Feature 1: Vendor master
 
-- [ ] Shared schemas + Vendor model, migration, seed
-- [ ] API + tests
-- [ ] Web list and form + tests
+- [x] Shared schemas (vendor, list query, GSTIN check character) + role rules shared with the web
+- [x] Vendor model, migrations (incl. case-insensitive name sort), seed of 15 vendors (2 inactive)
+- [x] Infrastructure: `validate()`, `requireRole()`, pagination helper, duplicate-code 409 handling
+- [x] API: list (search, sort, status filter, pages), get, create, update, soft delete + 27 integration tests
+- [x] Web: data table, debounced search, URL list state, vendor list / add / edit pages, delete confirmation, role-gated actions + RTL tests
 - [ ] Demo checked by owner
 
 ## Step 4 — Feature 2: Item and quantity management

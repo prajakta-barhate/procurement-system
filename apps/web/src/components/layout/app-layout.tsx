@@ -3,7 +3,10 @@ import { NavLink, Outlet } from 'react-router';
 import { cn } from '@/lib/utils';
 import { UserSwitcher } from './user-switcher';
 
-const NAV_ITEMS = [{ to: '/', label: 'Home' }] as const;
+const NAV_ITEMS = [
+  { to: '/', label: 'Home', end: true },
+  { to: '/vendors', label: 'Vendors', end: false },
+] as const;
 
 export function AppLayout() {
   return (
@@ -20,7 +23,7 @@ export function AppLayout() {
                 <NavLink
                   key={item.to}
                   to={item.to}
-                  end
+                  end={item.end}
                   className={({ isActive }) =>
                     cn(
                       'rounded-md px-3 py-1.5 text-sm',

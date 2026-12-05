@@ -401,12 +401,12 @@ The six required features are built **separately, one step at a time**.
 
 ### Step 3 — Feature 1: Vendor master
 
-- [ ] Shared schemas (GSTIN, phone, email, code format); `VendorStatus` enum
-- [ ] Infrastructure first used here: `validate()` middleware, `requireRole()` guard, shared pagination/search/sort helper with sort whitelist, reusable server-paginated data table, Prisma error mapping (unique → 409)
-- [ ] `Vendor` model + migration; seed 15 Indian vendors with valid GSTINs (2 inactive)
-- [ ] API: list (search, sort, status filter, pagination), get, create, update, soft delete; unique code → 409; role guards
-- [ ] Supertest tests: CRUD, validation, duplicates, roles, pagination, search, soft delete
-- [ ] Web: vendor list and form pages; RTL test for the form
+- [x] Shared schemas (GSTIN, phone, email, code format); `RecordStatus` and `PaymentTerms` enums
+- [x] Infrastructure first used here: `validate()` middleware, `requireRole()` guard, shared pagination/search/sort helper with sort whitelist, reusable server-paginated data table, Prisma error mapping (unique → 409)
+- [x] `Vendor` model + migration; seed 15 Indian vendors with valid GSTINs (2 inactive)
+- [x] API: list (search, sort, status filter, pagination), get, create, update, soft delete; unique code → 409; role guards
+- [x] Supertest tests: CRUD, validation, duplicates, roles, pagination, search, soft delete
+- [x] Web: vendor list and form pages; RTL test for the form
 - **Demo:** as PURCHASE_OFFICER, add, edit, search and deactivate a vendor; as REQUESTER, see the list but no edit buttons.
 
 ### Step 4 — Feature 2: Item and quantity management
