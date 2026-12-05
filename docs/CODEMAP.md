@@ -126,14 +126,19 @@ All reusable styles are [cva](https://cva.style) variants in **`components/ui/va
 
 Patterns to copy from the vendor module: soft delete filtered in the same statement as the write (`activeVendor(id)` in `vendors.service.ts`), list `where` built in one function, `id` as the tie-breaker in `orderBy`.
 
-## 5. Feature checklist
+## 5. Infrastructure (wired once, rarely touched)
 
-Before starting a feature, check sections 2–4 for pieces to reuse. Every feature must also cover:
+| Piece              | File                                                                  | What it does                                                            |
+| ------------------ | --------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| App shell and nav  | `apps/web/src/components/layout/app-layout.tsx`                       | Header, nav links, page container. Add each new feature's nav link here |
+| Demo user switcher | `apps/web/src/components/layout/user-switcher.tsx`                    | Picks the acting demo user                                              |
+| Current user state | `apps/web/src/lib/current-user-provider.tsx`, `lib/user-storage.ts`   | Loads users, remembers the choice in localStorage                       |
+| Query client       | `apps/web/src/lib/query-client.ts`                                    | TanStack Query defaults                                                 |
+| Logging            | `apps/api/src/lib/logger.ts`, `lib/http-logger.ts`                    | pino logger and request logs (no PII)                                   |
+| Errors and 404     | `apps/api/src/middleware/error-handler.ts`, `middleware/not-found.ts` | Builds the error envelope; unknown API routes                           |
+| SPA serving        | `apps/api/src/lib/web-app.ts`                                         | Serves the built web app from the API in production                     |
+| Health             | `packages/shared/src/schemas/health.ts`                               | `/api/health` response                                                  |
 
-- **Every role:** what each role can see, and a read-only view (details page) for roles that cannot edit. Show `ViewOnlyHint` or `NoAccess` rather than hiding things silently.
-- **Lists:** `DataTable` + `useListQuery`, with search, sort, filters and the loading, empty and error states.
-- **Details:** a read-only page reachable from the list.
-- **Forms:** the shared schema, field errors from the server, submit disabled while saving, and `useUnsavedChangesGuard`.
-- **Destructive actions:** `ConfirmDialog`, with the server error shown in the dialog.
-- **After saving:** navigate with a `NavigationNotice`.
-- **No regressions:** run the full test suite, not only the new tests.
+## 6. Feature checklist
+
+Before starting a feature, check sections 2–5 for pieces to reuse. After building it, run the full **[stage checklist](STAGE_CHECKLIST.md)**.

@@ -67,6 +67,7 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 - [x] Shared UI pulled out for reuse (page header, button link, details list, access hints, form alert); catalogued in `docs/CODEMAP.md`
 - [x] All reusable styles are variants in one file (`components/ui/variants.ts`); new `Alert`, `Card`, `TextLink` components; `ConfirmDialog` can confirm in brand colour (for approvals)
 - [x] Test setup fixed: jest-dom matchers are now extended per test file (they went missing once a worker ran more than one file)
+- [x] Stage checklist run (2026-12-05): automated ✅ (`npm run verify`; convention check found and fixed 16 gaps: 2 untested pages, home page styles, a styled link, 11 uncatalogued shared files). Manual 1–8 ✅; role walkthrough checked on the API for all 5 roles; 2 "checked in the browser" items and 9 (hand-over) wait for the owner's demo. N/A: 6 money, transactions and workflow (no money, multi-row writes or workflow in this step)
 - [ ] Demo checked by owner
 
 ## Step 4 — Feature 2: Item and quantity management

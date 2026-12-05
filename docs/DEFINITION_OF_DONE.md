@@ -4,63 +4,9 @@ A task or the project is "done" only when **every** item in the relevant list is
 
 ---
 
-## A. Per-task Definition of Done
+## A. Per-stage Definition of Done
 
-### Build and quality
-
-- [ ] Code compiles with strict TypeScript (`npm run typecheck`).
-- [ ] `npm run lint` and `npm run format:check` are clean.
-- [ ] Code quality:
-  - [ ] No `any` and no unused code or exports.
-  - [ ] No leftover `TODO`/`FIXME`, `console.log` or commented-out code.
-  - [ ] No `eslint-disable` without a one-line justification.
-- [ ] Small, readable functions with clear names; no clever one-liners where a named step is clearer.
-
-### API
-
-- [ ] Every input (body, params, query) is validated with a **shared Zod schema** from `packages/shared`.
-- [ ] Controllers are thin (route → validation → service → Prisma). Business rules live in services.
-- [ ] Authorisation is enforced on the server, never only in the UI.
-- [ ] Errors use the envelope `{ error: { code, message, details } }` with the correct HTTP status. No stack traces or Prisma internals leak.
-- [ ] Every write that touches more than one row or table runs in a single DB transaction.
-- [ ] Every money value is a Decimal, never a JS float. Every total is computed on the server.
-- [ ] List endpoints:
-  - [ ] Paginate on the server.
-  - [ ] Whitelist the `sortBy` fields.
-  - [ ] Avoid N+1 queries (use `include`/`select`).
-- [ ] PR/PO status changes go **only** through the workflow modules.
-- [ ] A schema change ships with its committed Prisma migration.
-- [ ] Logs carry no secrets or PII.
-
-### Tests
-
-- [ ] Business rules are covered by tests, including the **failure paths** (400/401/403/404/409), not only the happy path.
-- [ ] Tests are deterministic and isolated: the DB is truncated between tests, there are no order dependencies and no real clock dependencies (time is injected or frozen).
-- [ ] `npm run test` passes locally.
-
-### Web
-
-- [ ] The UI handles **loading, empty and error** states, and the error state offers a retry.
-- [ ] Forms:
-  - [ ] Validated with the same shared Zod schema.
-  - [ ] Show server validation errors next to the field.
-  - [ ] Disable submit while pending.
-- [ ] Accessible: every input has a label, focus is visible, everything works from the keyboard and dialogs trap focus.
-- [ ] Role-gated actions are hidden for users who cannot perform them, and read-only users get a hint (`ViewOnlyHint`) and a read-only details view.
-- [ ] Every create/edit form asks before unsaved changes are thrown away (`useUnsavedChangesGuard`).
-- [ ] Every destructive action asks for confirmation (`ConfirmDialog`).
-- [ ] Shared pieces from `docs/CODEMAP.md` are reused; nothing in it is duplicated in a feature.
-
-### Reuse and regressions
-
-- [ ] `docs/CODEMAP.md` was checked before building and is updated for any new or changed reusable piece.
-- [ ] The full suite (`npm run test`) passes, not only the new tests, so existing features are unaffected.
-
-### Hygiene
-
-- [ ] No secrets committed: `.env` is ignored and new variables are added to `.env.example` and README.
-- [ ] `docs/PROGRESS.md` is updated, and `docs/DECISIONS.md` too if a decision changed.
-- [ ] At least one Conventional Commit (`feat:`, `fix:`, `test:`, `docs:`, `chore:` …) with a focused scope, and the pre-commit hooks pass.
+The per-stage list lives in **[STAGE_CHECKLIST.md](STAGE_CHECKLIST.md)**: `npm run verify` (automated) plus the manual items (reuse, styles, every role, screens, accessibility, API, self-review, docs, hand-over). Run it after every stage and record the result in `docs/PROGRESS.md`.
 
 ---
 

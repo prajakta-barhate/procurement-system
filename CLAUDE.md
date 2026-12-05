@@ -19,7 +19,7 @@ apps/api/src/{config,lib,middleware}/   apps/api/prisma/   apps/api/test/
 apps/web/src/features/<feature>/  pages/, components/, api.ts
 apps/web/src/components/ui/       shadcn components
 packages/shared/src/              enums, schemas/, workflow/, money
-docs/                             PLAN, DEFINITION_OF_DONE, PROGRESS, DECISIONS
+docs/                             PLAN, STAGE_CHECKLIST, CODEMAP, DEFINITION_OF_DONE, PROGRESS, DECISIONS
 ```
 
 ## Commands (repo root)
@@ -28,7 +28,8 @@ docs/                             PLAN, DEFINITION_OF_DONE, PROGRESS, DECISIONS
 npm install
 docker compose up              # postgres + api + web, hot reload
 npm run dev                    # api + web without Docker (needs DATABASE_URL)
-npm run lint | typecheck | test | build | format
+npm run verify                 # every automated gate of the stage checklist
+npm run lint | typecheck | check:conventions | test | build | format
 npm run db:migrate             # prisma migrate dev
 npm run db:seed                # idempotent seed
 npm run test:e2e               # Playwright smoke
@@ -53,15 +54,14 @@ npm run test:e2e               # Playwright smoke
 
 - Before building anything, read `docs/CODEMAP.md` and reuse what is listed there (page header, data table, search, dialogs, form pieces, unsaved-changes guard, role hints…).
 - Anything a second feature would need goes in a shared folder, not a feature folder. Update `docs/CODEMAP.md` in the same commit.
-- Work through the feature checklist in `docs/CODEMAP.md` section 5 (every role, details page, unsaved changes, confirmations) before calling a feature done.
 - New work must not change existing behaviour: run the full suite, not only new tests.
 
 ## Definition of Done rule
 
-A task is not done until every item in `docs/DEFINITION_OF_DONE.md` (section A) passes.
+A stage is not done until `docs/STAGE_CHECKLIST.md` passes: `npm run verify` (format, lint, typecheck, conventions, full test suite, build) plus every manual item.
 
-- Run lint, typecheck, test and build yourself. Never claim something works without running it.
-- Report which DoD items pass.
+- Run it yourself. Never claim something works without running it.
+- Record the result in `docs/PROGRESS.md` and report which items passed.
 
 ## After each task
 
