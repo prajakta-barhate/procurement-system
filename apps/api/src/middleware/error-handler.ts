@@ -1,6 +1,7 @@
 import type { ErrorResponse } from '@procurement/shared';
 import type { NextFunction, Request, Response } from 'express';
-import { AppError, ValidationError } from '../lib/errors.js';
+import { AppError, ConflictError, ValidationError } from '../lib/errors.js';
+import { isUniqueViolation } from '../lib/prisma-errors.js';
 
 function isMalformedJson(err: unknown): boolean {
   return (
@@ -11,6 +12,9 @@ function isMalformedJson(err: unknown): boolean {
 function toAppError(err: unknown): AppError | undefined {
   if (err instanceof AppError) return err;
   if (isMalformedJson(err)) return new ValidationError('Request body is not valid JSON');
+  // Fallback for unique constraints a service did not translate itself.
+  if (isUniqueViolation(err))
+    return new ConflictError('A record with these details already exists');
   return undefined;
 }
 

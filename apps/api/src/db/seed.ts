@@ -1,6 +1,7 @@
 import { logger } from '../lib/logger.js';
 import { prisma } from '../lib/prisma.js';
 import { DEPARTMENTS, USERS } from './seed-data/foundation.js';
+import { VENDORS } from './seed-data/vendors.js';
 
 // Idempotent: inserts missing seed rows and never changes existing ones, so it is safe on every start.
 async function seedDepartments(): Promise<void> {
@@ -28,10 +29,20 @@ async function seedUsers(): Promise<void> {
   }
 }
 
+async function seedVendors(): Promise<void> {
+  for (const vendor of VENDORS) {
+    await prisma.vendor.upsert({ where: { id: vendor.id }, create: vendor, update: {} });
+  }
+}
+
 async function main(): Promise<void> {
   await seedDepartments();
   await seedUsers();
-  logger.info({ departments: DEPARTMENTS.length, users: USERS.length }, 'Seed complete');
+  await seedVendors();
+  logger.info(
+    { departments: DEPARTMENTS.length, users: USERS.length, vendors: VENDORS.length },
+    'Seed complete',
+  );
 }
 
 try {

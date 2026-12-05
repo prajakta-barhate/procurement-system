@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Role } from '@procurement/shared';
+import type { Role, VendorInput } from '@procurement/shared';
 import { prisma } from '../src/lib/prisma.js';
 
 export function createDepartment(overrides: { code?: string; name?: string } = {}) {
@@ -20,4 +20,27 @@ export async function createUser(overrides: { role?: Role; name?: string } = {})
       departmentId: department.id,
     },
   });
+}
+
+let vendorSequence = 0;
+
+export function vendorInput(overrides: Partial<VendorInput> = {}): VendorInput {
+  vendorSequence += 1;
+  return {
+    code: `TST-${String(vendorSequence).padStart(4, '0')}`,
+    name: `Test Vendor ${vendorSequence}`,
+    contactPerson: 'Test Contact',
+    email: `vendor${vendorSequence}@example.com`,
+    phone: '+91 98765 43210',
+    gstin: '27AAPFU0939F1ZV',
+    address: '1 Test Street, Pune 411001',
+    paymentTerms: 'NET_30',
+    status: 'ACTIVE',
+    ...overrides,
+  };
+}
+
+export function createVendor(overrides: Partial<VendorInput> & { deletedAt?: Date } = {}) {
+  const { deletedAt, ...input } = overrides;
+  return prisma.vendor.create({ data: { ...vendorInput(input), deletedAt: deletedAt ?? null } });
 }
