@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procurement System Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap">
+<style>
+/* VOICE work: a technical reference a reader can scan in a minute
+   IDEA an engineering drawing set: one sheet per view of the same system
+   PICTURE hand-drawn SVG diagrams: architecture, request path, feature flow, status flows, table map
+   COLOUR white ground, steel bands, black ink, alarm red only on the main path
+   TYPE Inter Tight 600 for names and headings, Inter for text
+   LAYOUT title band with summary, then one full-width figure per section; tables in a wrapping grid */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--ink:light-dark(#0d0f11,#e8ecef);--mute:light-dark(#4a535b,#a7b0b8);--steel:light-dark(#d5dbe0,#22272c);--panel:light-dark(#ffffff,#1b1f23);--zone:light-dark(#eef1f3,#20252a);--line:light-dark(#8a949c,#5b646c);--red:light-dark(#d81f14,#ff6a5c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px);margin:0 0 14px}
+h2{font-size:26px;margin:0 0 8px}
+h3{font-size:18px;margin:0 0 8px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--steel)}
+.lede{font-size:17px;max-width:70ch;margin:0}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:20px;font-size:15px}
+.nav a{color:var(--ink);text-decoration-color:var(--line);text-underline-offset:3px}
+.nav a:hover{text-decoration-color:var(--red)}
+section{border-top:1px solid var(--steel)}
+section p{max-width:72ch;margin:0 0 16px;color:var(--mute)}
+figure{margin:0}
+.scroll{overflow-x:auto}
+figure svg{display:block;width:100%;min-width:760px;height:auto;margin:8px 0}
+figcaption{font-size:14px;color:var(--mute);max-width:80ch;margin-top:6px}
+.n{fill:var(--panel);stroke:var(--ink);stroke-width:1.5}
+.n.hot{stroke:var(--red);stroke-width:2.5}
+.zone{fill:var(--zone);stroke:var(--line);stroke-width:1.2;stroke-dasharray:6 5}
+.e{fill:none;stroke:var(--ink);stroke-width:1.5}
+.e.hot{stroke:var(--red);stroke-width:2.2}
+.e.dash{stroke-dasharray:5 4;stroke:var(--line)}
+.mk{fill:var(--ink)}
+.mk.hot{fill:var(--red)}
+.mk.dash{fill:var(--line)}
+.dot{fill:var(--ink)}
+svg text{font-family:Inter,system-ui,sans-serif}
+.t{font:600 15px "Inter Tight",Inter,sans-serif;fill:var(--ink)}
+.s{font-size:12.5px;fill:var(--mute)}
+.l{font-size:12.5px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.l.hot{fill:var(--red)}
+.mid{text-anchor:middle}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px 32px;margin-top:8px}
+.step h3 span{color:var(--mute);font-weight:400}
+.step table{margin-bottom:18px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+caption{text-align:left;font:600 15px "Inter Tight",Inter,sans-serif;padding:0 0 4px}
+th,td{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid var(--steel);vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mute);border-bottom:1.5px solid var(--ink)}
+td:first-child{font-family:ui-monospace,Consolas,monospace;font-size:13px;white-space:nowrap}
+td.k{color:var(--mute);font-size:13px}
+td.k b{color:var(--red);font-weight:600}
+.enums td:last-child{font-family:ui-monospace,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+.src{font-size:14px;color:var(--mute)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:13px}.enums thead{display:none}.enums tr{display:grid;padding-block:8px}.enums td{border:0;padding:2px 0}}
+</style>
+</head>
+<body>
+
+<header class="band top"><div class="wrap">
+<h1>Procurement system: architecture and database</h1>
+<p class="lede">One React app and one Express API ship in a single Docker container. Both use the same Zod schemas from a shared package. PostgreSQL holds ten tables, added one feature step at a time: vendors, items, requisitions, approvals, purchase orders, then the dashboard.</p>
+<nav class="nav">
+<a href="#system">System</a><a href="#request">Request path</a><a href="#features">Feature flow</a><a href="#status">Status flows</a><a href="#tables">Table map</a><a href="#columns">Columns</a>
+</nav>
+</div></header>
+
+<section class="band" id="system"><div class="wrap">
+<h2>The app runs as one container in front of one database</h2>
+<p>The browser loads the React app from the same server it calls for data. Every data call carries the selected demo user in the <code>x-user-id</code> header.</p>
+<figure><div class="scroll">
+<svg viewBox="0 0 1000 500" role="img" aria-label="Browser React app calls the Express API in one Render container; the API uses Prisma to reach PostgreSQL; both the app and the API import the shared package.">
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker>
+<marker id="h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="mk hot" d="M0,0L10,5L0,10z"/></marker>
+<marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk dash" d="M0,0L10,5L0,10z"/></marker>
+</defs>
+<text class="s" x="20" y="100">Browser</text>
+<rect class="n" x="20" y="110" width="210" height="170" rx="8"/>
+<text class="t mid" x="125" y="142">React app</text>
+<text class="s mid" x="125" y="170">Vite · Tailwind · shadcn/ui</text>
+<text class="s mid" x="125" y="192">TanStack Query</text>
+<text class="s mid" x="125" y="214">React Hook Form + Zod</text>
+<text class="s mid" x="125" y="236">React Router</text>
+<text class="s mid" x="125" y="258">demo user switcher</text>
+
+<rect class="zone" x="320" y="40" width="440" height="340" rx="10"/>
+<text class="s" x="336" y="64">Render web service · one Docker container</text>
+<rect class="n" x="350" y="80" width="380" height="70" rx="8"/>
+<text class="t mid" x="540" y="108">Static app files</text>
+<text class="s mid" x="540" y="130">built React app + index.html fallback</text>
+<rect class="n hot" x="350" y="180" width="380" height="172" rx="8"/>
+<text class="t mid" x="540" y="208">Express API · /api/*</text>
+<text class="s mid" x="540" y="234">currentUser → requireRole → validate</text>
+<text class="s mid" x="540" y="256">thin controllers → services with the business rules</text>
+<text class="s mid" x="540" y="278">requisition and purchase-order workflow modules</text>
+<text class="s mid" x="540" y="300">pino logs · one central error handler</text>
+<text class="s mid" x="540" y="332">Prisma client</text>
+
+<path class="n" d="M820,165 a80,15 0 0,0 160,0 a80,15 0 0,0 -160,0 V285 a80,15 0 0,0 160,0 V165"/>
+<text class="t mid" x="900" y="222">PostgreSQL 16</text>
+<text class="s mid" x="900" y="246">Neon in production</text>
+<text class="s mid" x="900" y="266">Docker in development</text>
+
+<line class="e" x1="230" y1="142" x2="348" y2="115" marker-end="url(#a1)"/>
+<text class="l mid" x="285" y="118">loads the app</text>
+<line class="e hot" x1="230" y1="240" x2="348" y2="252" marker-end="url(#h1)"/>
+<text class="l hot mid" x="288" y="232">JSON calls</text>
+<text class="l mid" x="288" y="266">x-user-id</text>
+<line class="e hot" x1="730" y1="262" x2="818" y2="240" marker-end="url(#h1)"/>
+<text class="l hot mid" x="776" y="238">SQL</text>
+
+<rect class="n" x="20" y="420" width="740" height="62" rx="8"/>
+<text class="t mid" x="390" y="446">packages/shared</text>
+<text class="s mid" x="390" y="468">Zod schemas · enums · types · status workflow tables · money helpers</text>
+<line class="e dash" x1="125" y1="420" x2="125" y2="283" marker-end="url(#d1)"/>
+<text class="l" x="135" y="360">imports</text>
+<line class="e dash" x1="540" y1="420" x2="540" y2="355" marker-end="url(#d1)"/>
+<text class="l" x="550" y="400">imports</text>
+</svg>
+</div>
+<figcaption>Red marks the path a data request takes. Validation rules are written once in <code>packages/shared</code>: the form and the API check the same schema.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="request"><div class="wrap">
+<h2>Every API request passes the same eight stops</h2>
+<p>Each check that can fail throws an error with its own code. The central handler turns it into one response shape, so the UI always knows what went wrong.</p>
+<figure><div class="scroll">
+<svg viewBox="0 0 1000 225" role="img" aria-label="Request pipeline: route, currentUser, requireRole, validate, controller, service, Prisma, PostgreSQL; failures from currentUser, requireRole, validate and service go to the central error handler.">
+<defs>
+<marker id="h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="mk hot" d="M0,0L10,5L0,10z"/></marker>
+<marker id="d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk dash" d="M0,0L10,5L0,10z"/></marker>
+</defs>
+<g id="pipe"></g>
+<path class="e dash" d="M190,90 V135 M314,90 V135 M438,90 V135 M686,90 V135 M190,135 H686"/>
+<line class="e dash" x1="438" y1="135" x2="438" y2="158" marker-end="url(#d2)"/>
+<text class="l" x="196" y="118">401</text>
+<text class="l" x="320" y="118">403</text>
+<text class="l" x="444" y="118">400</text>
+<text class="l" x="692" y="118">404 · 409</text>
+<rect class="n" x="188" y="160" width="500" height="52" rx="8"/>
+<text class="t mid" x="438" y="182">Central error handler</text>
+<text class="s mid" x="438" y="202">{ error: { code, message, details } }</text>
+</svg>
+</div>
+<figcaption>401: missing or unknown user. 403: wrong role. 400: input fails the shared schema. 404: record not found. 409: duplicate code, inactive vendor or item, or <code>INVALID_TRANSITION</code> when a status change isn't allowed.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="features"><div class="wrap">
+<h2>The six features form one chain, built left to right</h2>
+<p>Each box is one assignment requirement and one build step. A step starts only when the one before it works.</p>
+<figure><div class="scroll">
+<svg viewBox="0 0 1000 380" role="img" aria-label="Vendor master and items feed purchase requisitions; requisitions are submitted for approval; approved requisitions become purchase orders; rejected ones go back to be edited; the dashboard reads requisitions, approvals and orders.">
+<defs>
+<marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker>
+<marker id="h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="mk hot" d="M0,0L10,5L0,10z"/></marker>
+<marker id="d3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk dash" d="M0,0L10,5L0,10z"/></marker>
+</defs>
+<g id="feat"></g>
+<path class="e" d="M115,40 V16 H905 V88" marker-end="url(#a3)"/>
+<text class="l mid" x="610" y="20">vendor supplies the order</text>
+<line class="e" x1="210" y1="83" x2="308" y2="120" marker-end="url(#a3)"/>
+<text class="l mid" x="258" y="92">vendor</text>
+<line class="e" x1="210" y1="193" x2="308" y2="150" marker-end="url(#a3)"/>
+<text class="l mid" x="258" y="190">items × qty</text>
+<line class="e hot" x1="500" y1="133" x2="568" y2="133" marker-end="url(#h3)"/>
+<text class="l hot mid" x="534" y="124">submit</text>
+<line class="e hot" x1="760" y1="133" x2="828" y2="133" marker-end="url(#h3)"/>
+<text class="l hot mid" x="794" y="124">approved</text>
+<path class="e dash" d="M665,90 C665,40 405,40 405,88" marker-end="url(#d3)"/>
+<text class="l mid" x="535" y="57">rejected → edit, resubmit</text>
+<path class="e dash" d="M405,176 V288 M665,176 V288 M905,176 V288"/>
+<text class="l" x="413" y="238">reads</text>
+<text class="l" x="673" y="238">reads</text>
+<text class="l" x="913" y="238">reads</text>
+</svg>
+</div>
+<figcaption>Items come before requisitions because a requisition is a list of items with quantities. Quantities are received against purchase-order lines in Step 7.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="status"><div class="wrap">
+<h2>Status changes follow two fixed tables</h2>
+<p>A requisition or order can only move along these arrows. Each status change happens in one workflow module and writes a history row. Any other change is refused with 409.</p>
+<figure><div class="scroll">
+<svg viewBox="0 0 1100 300" role="img" aria-label="Requisition status: draft to submitted; manager approval goes straight to approved at 50,000 rupees or less, or to manager-approved then finance approval above it; approved becomes PO created; submitted or manager-approved can be rejected and resubmitted; draft can be cancelled.">
+<defs>
+<marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker>
+<marker id="h4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="mk hot" d="M0,0L10,5L0,10z"/></marker>
+<marker id="d4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk dash" d="M0,0L10,5L0,10z"/></marker>
+</defs>
+<text class="t" x="20" y="22">Purchase requisition</text>
+<circle class="dot" cx="70" cy="40" r="5"/>
+<line class="e" x1="70" y1="45" x2="70" y2="78" marker-end="url(#a4)"/>
+<text class="l" x="80" y="66">create</text>
+<g id="prs"></g>
+<line class="e hot" x1="120" y1="100" x2="208" y2="100" marker-end="url(#h4)"/>
+<text class="l hot mid" x="165" y="91">submit</text>
+<line class="e hot" x1="340" y1="100" x2="478" y2="100" marker-end="url(#h4)"/>
+<text class="l hot mid" x="410" y="91">manager · &gt; ₹50,000</text>
+<line class="e hot" x1="660" y1="100" x2="768" y2="100" marker-end="url(#h4)"/>
+<text class="l hot mid" x="715" y="91">finance</text>
+<line class="e hot" x1="890" y1="100" x2="958" y2="100" marker-end="url(#h4)"/>
+<text class="l hot mid" x="925" y="91">make PO</text>
+<path class="e hot" d="M275,80 C275,36 830,36 830,78" marker-end="url(#h4)"/>
+<text class="l hot mid" x="552" y="52">manager · ≤ ₹50,000</text>
+<line class="e dash" x1="70" y1="120" x2="70" y2="218" marker-end="url(#d4)"/>
+<text class="l" x="80" y="174">cancel</text>
+<line class="e dash" x1="300" y1="120" x2="378" y2="218" marker-end="url(#d4)"/>
+<text class="l" x="344" y="160">reject</text>
+<line class="e dash" x1="540" y1="120" x2="462" y2="218" marker-end="url(#d4)"/>
+<text class="l" x="508" y="174">reject</text>
+<path class="e dash" d="M350,250 C255,250 230,190 238,122" marker-end="url(#d4)"/>
+<text class="l" x="150" y="272">edit, then resubmit</text>
+</svg>
+</div>
+<figcaption>The ₹50,000 limit comes from <code>APPROVAL_FINANCE_THRESHOLD</code>. Exactly ₹50,000.00 needs the manager only. A reject needs a comment, and no one can approve their own requisition.</figcaption>
+</figure>
+
+<figure style="margin-top:28px"><div class="scroll">
+<svg viewBox="0 0 1100 215" role="img" aria-label="Purchase order status: issued from an approved requisition; receiving some quantity makes it partially received, receiving the rest makes it received; an issued order with nothing received can be cancelled.">
+<defs>
+<marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker>
+<marker id="h5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="mk hot" d="M0,0L10,5L0,10z"/></marker>
+<marker id="d5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk dash" d="M0,0L10,5L0,10z"/></marker>
+</defs>
+<text class="t" x="20" y="22">Purchase order</text>
+<circle class="dot" cx="40" cy="90" r="5"/>
+<line class="e" x1="45" y1="90" x2="198" y2="90" marker-end="url(#a5)"/>
+<text class="l mid" x="122" y="81">from approved PR</text>
+<g id="pos"></g>
+<line class="e hot" x1="320" y1="90" x2="458" y2="90" marker-end="url(#h5)"/>
+<text class="l hot mid" x="390" y="81">receive some</text>
+<line class="e hot" x1="680" y1="90" x2="818" y2="90" marker-end="url(#h5)"/>
+<text class="l hot mid" x="750" y="81">receive the rest</text>
+<path class="e" d="M540,70 C540,28 600,28 600,68" marker-end="url(#a5)"/>
+<text class="l mid" x="570" y="30">receive more</text>
+<path class="e" d="M300,110 C360,180 820,180 880,112" marker-end="url(#a5)"/>
+<text class="l mid" x="590" y="170">receive everything at once</text>
+<line class="e dash" x1="230" y1="110" x2="230" y2="158" marker-end="url(#d5)"/>
+<text class="l" x="240" y="140">cancel</text>
+</svg>
+</div>
+<figcaption>Receiving more than the quantity still open is refused. Making a PO is one database transaction: check the PR and vendor, take the next PO number, copy the lines, total them, and mark the PR as PO_CREATED.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="tables"><div class="wrap">
+<h2>Purchase requisition is the hub of the database</h2>
+<p>Ten tables. The step number shows which build step adds each one.</p>
+<figure><div class="scroll">
+<svg viewBox="0 0 1000 565" role="img" aria-label="Table map: PurchaseRequisition references Department, User and Vendor; ApprovalAction and RequisitionLine reference PurchaseRequisition; RequisitionLine and PurchaseOrderLine reference Item; PurchaseOrder references PurchaseRequisition and Vendor; PurchaseOrderLine references PurchaseOrder; User references Department.">
+<defs>
+<marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker>
+<marker id="h6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="mk hot" d="M0,0L10,5L0,10z"/></marker>
+</defs>
+<line class="e" x1="130" y1="177" x2="130" y2="85" marker-end="url(#a6)"/>
+<text class="l" x="140" y="134">departmentId</text>
+<line class="e" x1="410" y1="190" x2="222" y2="72" marker-end="url(#a6)"/>
+<text class="l mid" x="316" y="135">departmentId</text>
+<line class="e" x1="410" y1="200" x2="222" y2="200" marker-end="url(#a6)"/>
+<text class="l mid" x="316" y="193">requesterId</text>
+<line class="e" x1="410" y1="210" x2="222" y2="330" marker-end="url(#a6)"/>
+<text class="l mid" x="316" y="274">preferredVendorId</text>
+<line class="e" x1="500" y1="83" x2="500" y2="175" marker-end="url(#a6)"/>
+<text class="l" x="510" y="134">requisitionId</text>
+<line class="e" x1="500" y1="457" x2="500" y2="225" marker-end="url(#a6)"/>
+<text class="l" x="510" y="420">requisitionId</text>
+<line class="e" x1="410" y1="480" x2="222" y2="480" marker-end="url(#a6)"/>
+<text class="l mid" x="316" y="473">itemId</text>
+<line class="e hot" x1="780" y1="200" x2="592" y2="200" marker-end="url(#h6)"/>
+<text class="l hot mid" x="686" y="192">requisitionId · unique</text>
+<line class="e" x1="780" y1="212" x2="222" y2="342" marker-end="url(#a6)"/>
+<text class="l mid" x="690" y="238">vendorId</text>
+<line class="e" x1="870" y1="457" x2="870" y2="225" marker-end="url(#a6)"/>
+<text class="l" x="880" y="345">purchaseOrderId</text>
+<path class="e" d="M870,503 V545 H130 V505" marker-end="url(#a6)"/>
+<text class="l mid" x="500" y="540">itemId</text>
+<g id="ents"></g>
+</svg>
+</div>
+<figcaption>Each arrow runs from the table that holds the foreign key to the table it points to (many to one). Red marks the one-to-one link: a requisition becomes at most one purchase order. <code>ApprovalAction.actorId</code> and <code>PurchaseOrder.createdById</code> also point to User. Those two lines are left out to keep the drawing readable.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="columns"><div class="wrap">
+<h2>Every table and column, by build step</h2>
+<p>Money is <code>NUMERIC(14,2)</code> and quantities are <code>NUMERIC(12,3)</code>. Both travel as strings in JSON. Vendors and items are soft-deleted with <code>deletedAt</code>.</p>
+<div class="steps" id="steps"></div>
+
+<h3 style="margin-top:20px">Enums</h3>
+<div class="scroll"><table class="enums">
+<thead><tr><th>Enum</th><th>Values</th></tr></thead>
+<tbody>
+<tr><td>Role</td><td>REQUESTER, APPROVER_MANAGER, APPROVER_FINANCE, PURCHASE_OFFICER, ADMIN</td></tr>
+<tr><td>RecordStatus</td><td>ACTIVE, INACTIVE</td></tr>
+<tr><td>PaymentTerms</td><td>ADVANCE, NET_15, NET_30, NET_45, NET_60</td></tr>
+<tr><td>UnitOfMeasure</td><td>NOS, KG, LITRE, METRE, BOX, SET, PACK, REAM</td></tr>
+<tr><td>RequisitionStatus</td><td>DRAFT, SUBMITTED, MANAGER_APPROVED, APPROVED, REJECTED, PO_CREATED, CANCELLED</td></tr>
+<tr><td>ApprovalActionType</td><td>SUBMIT, RESUBMIT, MANAGER_APPROVE, FINANCE_APPROVE, REJECT, CANCEL, PO_CREATE</td></tr>
+<tr><td>PurchaseOrderStatus</td><td>ISSUED, PARTIALLY_RECEIVED, RECEIVED, CANCELLED</td></tr>
+</tbody></table></div>
+<p class="src" style="margin-top:24px">Source: <code>docs/PLAN.md</code> sections 1, 3, 4 and 7. This page shows the plan. The Prisma schema built in each step is the final word.</p>
+</div></section>
+
+<script>
+{
+const box=(x,y,w,h,lines,hot)=>`<rect class="n${hot?' hot':''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>`+
+  lines.map((t,i)=>`<text class="${i?'s':'t'} mid" x="${x+w/2}" y="${y+(lines.length===1?h/2+5:24+i*21)}">${t}</text>`).join('');
+const put=(id,html)=>{document.getElementById(id).innerHTML=html};
+
+const pipe=[['route','/api/…'],['currentUser','x-user-id'],['requireRole','role check'],['validate','shared Zod'],['controller','thin'],['service','business rules'],['Prisma','typed queries'],['PostgreSQL','NUMERIC money']];
+put('pipe',pipe.map(([n,c],i)=>{const x=13+i*124;return box(x,30,106,60,[n,c],i===5)+(i<7?`<line class="e hot" x1="${x+106}" y1="60" x2="${x+122}" y2="60" marker-end="url(#h2)"/>`:'')}).join(''));
+
+put('feat',[
+  [20,40,190,86,['Vendor master','Step 3','purchase officer, admin']],
+  [20,150,190,86,['Items &amp; quantities','Step 4','purchase officer, admin']],
+  [310,90,190,86,['Purchase requisition','Step 5','requester'],1],
+  [570,90,190,86,['Approval workflow','Step 6','manager, finance if &gt; ₹50k'],1],
+  [830,90,150,86,['Purchase order','Step 7','purchase officer'],1],
+  [310,290,670,70,['Pending purchase dashboard · Step 8','awaiting approval · approved but no PO · orders not fully received']]
+].map(b=>box(...b.slice(0,5),b[5])).join(''));
+
+const st=(x,y,w,n,cls)=>`<rect class="n${cls?' '+cls:''}" x="${x}" y="${y}" width="${w}" height="40" rx="20"/><text class="t mid" style="font-size:13px" x="${x+w/2}" y="${y+25}">${n}</text>`;
+put('prs',[[20,80,100,'DRAFT'],[210,80,130,'SUBMITTED'],[480,80,180,'MANAGER_APPROVED'],[770,80,120,'APPROVED'],[960,80,120,'PO_CREATED','hot'],[20,220,100,'CANCELLED'],[350,220,140,'REJECTED']].map(a=>st(...a)).join(''));
+put('pos',[[200,70,120,'ISSUED'],[460,70,220,'PARTIALLY_RECEIVED'],[820,70,120,'RECEIVED','hot'],[170,160,120,'CANCELLED']].map(a=>st(...a)).join(''));
+
+const ents=[['Department',130,60,'Step 1'],['User',130,200,'Step 1'],['Vendor',130,340,'Step 3'],['Item',130,480,'Step 4'],
+  ['ApprovalAction',500,60,'Step 6'],['PurchaseRequisition',500,200,'Step 5',1],['RequisitionLine',500,480,'Step 5'],
+  ['DocumentSequence',870,60,'Step 1 · PR/PO numbers'],['PurchaseOrder',870,200,'Step 7'],['PurchaseOrderLine',870,480,'Step 7']];
+put('ents',ents.map(([n,cx,cy,s,h])=>`<rect class="n${h?' hot':''}" x="${cx-90}" y="${cy-23}" width="180" height="46" rx="6"/><text class="t mid" style="font-size:14px" x="${cx}" y="${cy-3}">${n}</text><text class="s mid" x="${cx}" y="${cy+15}">${s}</text>`).join(''));
+
+const pk='<b>PK</b>',uk='unique';
+const steps=[
+ ['Step 1','Foundation',[
+  ['Department',[['id','uuid',pk],['code','string',uk],['name','string','']]],
+  ['User',[['id','uuid',pk],['name','string',''],['email','string',uk],['role','Role',''],['departmentId','uuid','FK → Department']]],
+  ['DocumentSequence',[['prefix','string',pk],['year','int',pk],['lastValue','int','']]]]],
+ ['Step 3','Vendor master',[
+  ['Vendor',[['id','uuid',pk],['code','string','unique, uppercase'],['name','string',''],['contactPerson','string',''],['email','string',''],['phone','string',''],['gstin','string','GSTIN format'],['address','string',''],['paymentTerms','PaymentTerms',''],['status','RecordStatus',''],['deletedAt','datetime?','soft delete'],['createdAt','datetime',''],['updatedAt','datetime','']]]]],
+ ['Step 4','Item and quantity management',[
+  ['Item',[['id','uuid',pk],['code','string','unique, uppercase'],['name','string',''],['description','string',''],['category','string',''],['unitOfMeasure','UnitOfMeasure',''],['estimatedUnitPrice','decimal','money'],['status','RecordStatus',''],['deletedAt','datetime?','soft delete']]]]],
+ ['Step 5','Purchase requisition',[
+  ['PurchaseRequisition',[['id','uuid',pk],['number','string','unique, PR-YYYY-NNNN'],['requesterId','uuid','FK → User'],['departmentId','uuid','FK → Department'],['requiredBy','date','not in the past'],['justification','string',''],['preferredVendorId','uuid?','FK → Vendor'],['status','RequisitionStatus',''],['totalAmount','decimal','computed on server'],['submittedAt','datetime?',''],['approvedAt','datetime?','']]],
+  ['RequisitionLine',[['id','uuid',pk],['requisitionId','uuid','FK → PurchaseRequisition'],['itemId','uuid','FK → Item'],['quantity','decimal','NUMERIC(12,3)'],['estimatedUnitPrice','decimal','money'],['lineTotal','decimal','computed on server']]]]],
+ ['Step 6','Approval workflow',[
+  ['ApprovalAction',[['id','uuid',pk],['requisitionId','uuid','FK → PurchaseRequisition'],['actorId','uuid','FK → User'],['action','ApprovalActionType',''],['fromStatus','RequisitionStatus',''],['toStatus','RequisitionStatus',''],['comment','string?','required on reject'],['createdAt','datetime','']]]]],
+ ['Step 7','Purchase order generation',[
+  ['PurchaseOrder',[['id','uuid',pk],['number','string','unique, PO-YYYY-NNNN'],['requisitionId','uuid','FK → PurchaseRequisition, unique'],['vendorId','uuid','FK → Vendor'],['createdById','uuid','FK → User'],['status','PurchaseOrderStatus',''],['orderDate','date',''],['expectedDeliveryDate','date?',''],['totalAmount','decimal','computed on server'],['notes','string?','']]],
+  ['PurchaseOrderLine',[['id','uuid',pk],['purchaseOrderId','uuid','FK → PurchaseOrder'],['itemId','uuid','FK → Item'],['quantity','decimal','NUMERIC(12,3)'],['unitPrice','decimal','money'],['lineTotal','decimal','computed on server'],['receivedQuantity','decimal','≤ quantity']]]]]
+];
+put('steps',steps.map(([s,name,tables])=>`<div class="step"><h3>${s} <span>· ${name}</span></h3>`+
+  tables.map(([t,cols])=>`<div class="scroll"><table><caption>${t}</caption><thead><tr><th>Column</th><th>Type</th><th>Key / rule</th></tr></thead><tbody>`+
+    cols.map(([c,ty,k])=>`<tr><td>${c}</td><td>${ty}</td><td class="k">${k}</td></tr>`).join('')+'</tbody></table></div>').join('')+'</div>').join('')+
+  `<div class="step"><h3>Step 8 <span>· Pending purchase dashboard</span></h3><p>No new tables. The dashboard reads requisitions, approval history and purchase orders, filtered by date and department.</p></div>`);
+}
+</script>
+</body>
+</html>

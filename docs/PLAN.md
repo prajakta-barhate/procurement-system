@@ -4,6 +4,8 @@ A working prototype of a procurement system. It covers the vendor master, purcha
 
 Stack: React + Node.js + PostgreSQL, organised as a TypeScript monorepo.
 
+Visual diagrams (architecture, request path, feature flow, status flows, table map, columns): open [architecture.html](architecture.html) in a browser.
+
 ---
 
 ## 1. Architecture overview
