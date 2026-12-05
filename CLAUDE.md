@@ -4,6 +4,7 @@ Procurement Management System is a demonstration prototype. It covers vendors, i
 Optimise for a working, clean, demonstrable app over feature count. The full plan is in `docs/PLAN.md`.
 
 ## Stack
+
 - **Web** (`apps/web`): Vite, React, TypeScript (strict), Tailwind, shadcn/ui, TanStack Query, React Router, React Hook Form + Zod.
 - **API** (`apps/api`): Node 24, Express, TypeScript (strict), Prisma, PostgreSQL 16, Zod, pino.
 - **Shared** (`packages/shared`): Zod schemas, enums, types and workflow tables, used by BOTH web and API.
@@ -11,6 +12,7 @@ Optimise for a working, clean, demonstrable app over feature count. The full pla
 - **Deploy**: a single Docker image (the API serves the SPA) on Render, with Neon Postgres.
 
 ## Layout
+
 ```
 apps/api/src/modules/<feature>/   *.routes.ts → *.controller.ts → *.service.ts
 apps/api/src/{config,lib,middleware}/   apps/api/prisma/   apps/api/test/
@@ -21,6 +23,7 @@ docs/                             PLAN, DEFINITION_OF_DONE, PROGRESS, DECISIONS
 ```
 
 ## Commands (repo root)
+
 ```
 npm install
 docker compose up              # postgres + api + web, hot reload
@@ -32,6 +35,7 @@ npm run test:e2e               # Playwright smoke
 ```
 
 ## Conventions
+
 - Controllers stay thin: route → `validate(schema)` → controller → service → Prisma. Business rules live in services.
 - Validate every input with a schema from `packages/shared`; never duplicate a schema in an app.
 - PR/PO status changes happen ONLY through `requisition-workflow.ts` / `purchase-order-workflow.ts`. An illegal transition returns 409 `INVALID_TRANSITION`.
@@ -46,11 +50,14 @@ npm run test:e2e               # Playwright smoke
 - Ask before adding any dependency not already in `package.json` or approved in docs/DECISIONS.md.
 
 ## Definition of Done rule
+
 A task is not done until every item in `docs/DEFINITION_OF_DONE.md` (section A) passes.
+
 - Run lint, typecheck, test and build yourself. Never claim something works without running it.
 - Report which DoD items pass.
 
 ## After each task
+
 - Update `docs/PROGRESS.md`: tick the task and note anything deferred.
 - Update `docs/DECISIONS.md` if a decision or trade-off changed.
 - Commit (Conventional Commit). End with what was done, how to verify it in under 2 minutes, and the risks.

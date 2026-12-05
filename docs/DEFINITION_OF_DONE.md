@@ -7,6 +7,7 @@ A task or the project is "done" only when **every** item in the relevant list is
 ## A. Per-task Definition of Done
 
 ### Build and quality
+
 - [ ] Code compiles with strict TypeScript (`npm run typecheck`).
 - [ ] `npm run lint` and `npm run format:check` are clean.
 - [ ] Code quality:
@@ -16,6 +17,7 @@ A task or the project is "done" only when **every** item in the relevant list is
 - [ ] Small, readable functions with clear names; no clever one-liners where a named step is clearer.
 
 ### API
+
 - [ ] Every input (body, params, query) is validated with a **shared Zod schema** from `packages/shared`.
 - [ ] Controllers are thin (route → validation → service → Prisma). Business rules live in services.
 - [ ] Authorisation is enforced on the server, never only in the UI.
@@ -31,11 +33,13 @@ A task or the project is "done" only when **every** item in the relevant list is
 - [ ] Logs carry no secrets or PII.
 
 ### Tests
+
 - [ ] Business rules are covered by tests, including the **failure paths** (400/401/403/404/409), not only the happy path.
 - [ ] Tests are deterministic and isolated: the DB is truncated between tests, there are no order dependencies and no real clock dependencies (time is injected or frozen).
 - [ ] `npm run test` passes locally.
 
 ### Web
+
 - [ ] The UI handles **loading, empty and error** states, and the error state offers a retry.
 - [ ] Forms:
   - [ ] Validated with the same shared Zod schema.
@@ -45,6 +49,7 @@ A task or the project is "done" only when **every** item in the relevant list is
 - [ ] Role-gated actions are hidden for users who cannot perform them.
 
 ### Hygiene
+
 - [ ] No secrets committed: `.env` is ignored and new variables are added to `.env.example` and README.
 - [ ] `docs/PROGRESS.md` is updated, and `docs/DECISIONS.md` too if a decision changed.
 - [ ] At least one Conventional Commit (`feat:`, `fix:`, `test:`, `docs:`, `chore:` …) with a focused scope, and the pre-commit hooks pass.
@@ -54,17 +59,20 @@ A task or the project is "done" only when **every** item in the relevant list is
 ## B. Project Definition of Done
 
 ### Runs anywhere
+
 - [ ] From a fresh clone, `cp .env.example .env && docker compose up` gives a working app with seeded data.
 - [ ] The documented no-Docker path (local Postgres + `npm run dev`) works.
 - [ ] Config comes only from env vars, validated with Zod at boot (fail fast with a clear message).
 
 ### Quality gates
+
 - [ ] `npm run lint`, `npm run typecheck`, `npm run test` and `npm run build` all pass from the repo root.
 - [ ] CI (GitHub Actions) is green on `main`: install, lint, typecheck, test against a Postgres service, build.
 - [ ] A coverage report is generated, with API services at least 80% line coverage.
 - [ ] The Playwright happy-path smoke test passes.
 
 ### Functional (verified on the live URL)
+
 - [ ] App deployed on Render + Neon; `/api/health` returns `200` with `db: "up"`.
 - [ ] Full happy path works live:
   1. Create a vendor and items.
@@ -78,6 +86,7 @@ A task or the project is "done" only when **every** item in the relevant list is
 - [ ] The printable PO renders cleanly in the browser's print preview.
 
 ### Production readiness (prototype level)
+
 - [ ] The production image is multi-stage, runs as non-root, has no dev dependencies and has a sensible size.
 - [ ] Render's health check is wired to `/api/health`.
 - [ ] Migrations run automatically on deploy, and the deploy is safe to repeat.
@@ -85,6 +94,7 @@ A task or the project is "done" only when **every** item in the relevant list is
 - [ ] No critical issues in an axe/Lighthouse accessibility check on the main pages.
 
 ### Documentation and history
+
 - [ ] README is complete. It covers:
   - [ ] Live link and cold-start note.
   - [ ] Features, stack and architecture.

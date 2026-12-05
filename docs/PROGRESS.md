@@ -2,23 +2,24 @@
 
 This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built **one at a time**, each as a complete slice (DB → API → UI → tests). Update this file after every task. Status key: ✅ done · 🔄 in progress · ⏳ not started.
 
-| Step | Assignment requirement | Status |
-|---|---|---|
-| 0. Planning | – | ✅ |
-| 1. Foundation | – | 🔄 |
-| 2. Deployment skeleton | – | ⏳ |
-| 3. Feature 1 | Vendor master | ⏳ |
-| 4. Feature 2 | Item and quantity management | ⏳ |
-| 5. Feature 3 | Purchase requisition | ⏳ |
-| 6. Feature 4 | Approval workflow | ⏳ |
-| 7. Feature 5 | Purchase order generation | ⏳ |
-| 8. Feature 6 | Pending purchase dashboard | ⏳ |
-| 9. Hardening | – | ⏳ |
-| 10. Documentation | – | ⏳ |
+| Step                   | Assignment requirement       | Status |
+| ---------------------- | ---------------------------- | ------ |
+| 0. Planning            | –                            | ✅     |
+| 1. Foundation          | –                            | 🔄     |
+| 2. Deployment skeleton | –                            | ⏳     |
+| 3. Feature 1           | Vendor master                | ⏳     |
+| 4. Feature 2           | Item and quantity management | ⏳     |
+| 5. Feature 3           | Purchase requisition         | ⏳     |
+| 6. Feature 4           | Approval workflow            | ⏳     |
+| 7. Feature 5           | Purchase order generation    | ⏳     |
+| 8. Feature 6           | Pending purchase dashboard   | ⏳     |
+| 9. Hardening           | –                            | ⏳     |
+| 10. Documentation      | –                            | ⏳     |
 
 ---
 
 ## Step 0 — Planning
+
 - [x] docs/PLAN.md: architecture, folder structure, ER + state diagrams, endpoints, routes, steps
 - [x] docs/DEFINITION_OF_DONE.md: per-task and project levels
 - [x] CLAUDE.md
@@ -28,6 +29,7 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 - [x] Open questions answered by the owner (ADR-014, ADR-015)
 
 ## Step 1 — Foundation
+
 - [ ] Root workspaces, `engines`, `.nvmrc`, root scripts
 - [ ] `tsconfig.base.json` + per-workspace tsconfigs
 - [ ] ESLint flat config + Prettier
@@ -43,24 +45,28 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 - [ ] GitHub Actions CI
 
 ## Step 2 — Deployment skeleton
+
 - [ ] Multi-stage Dockerfile + .dockerignore
 - [ ] API serves the SPA
 - [ ] render.yaml
 - [ ] Neon + Render steps; live `/api/health` confirmed
 
 ## Step 3 — Feature 1: Vendor master
+
 - [ ] Shared schemas + Vendor model, migration, seed
 - [ ] API + tests
 - [ ] Web list and form + tests
 - [ ] Demo checked by owner
 
 ## Step 4 — Feature 2: Item and quantity management
+
 - [ ] Shared schemas + Item model, migration, seed
 - [ ] API + tests
 - [ ] Web list and form + tests
 - [ ] Demo checked by owner
 
 ## Step 5 — Feature 3: Purchase requisition
+
 - [ ] Shared schemas + workflow table (draft, submit, cancel)
 - [ ] PR models, migration, numbering, seed
 - [ ] API + tests
@@ -68,6 +74,7 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 - [ ] Demo checked by owner
 
 ## Step 6 — Feature 4: Approval workflow
+
 - [ ] Workflow table: approve, reject, resubmit, threshold
 - [ ] ApprovalAction model + history
 - [ ] API: approve, reject, inbox + tests
@@ -75,6 +82,7 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 - [ ] Demo checked by owner
 
 ## Step 7 — Feature 5: Purchase order generation
+
 - [ ] Shared schemas + PO workflow table
 - [ ] PO models, migration, numbering, seed
 - [ ] API: generate, receive, cancel + tests
@@ -82,19 +90,23 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 - [ ] Demo checked by owner
 
 ## Step 8 — Feature 6: Pending purchase dashboard
+
 - [ ] Summary API + filters + tests
 - [ ] Web KPIs, charts, pending tables, filters
 - [ ] Demo checked by owner
 
 ## Step 9 — Hardening
+
 - [ ] Playwright happy-path smoke
 - [ ] Accessibility and empty/error state pass
 - [ ] Seed polish, final deploy, live happy path verified
 
 ## Step 10 — Documentation
+
 - [ ] README complete
 
 ---
 
 ## Notes / deferred
+
 - Local environment (checked 2026-12-05): Node 26.14, npm 11.21, Git, GitHub CLI (logged in) and Docker 29.10 are installed. Docker Desktop must be running before Step 1 can be verified.

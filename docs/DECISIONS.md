@@ -5,148 +5,186 @@ These are short notes on each significant decision and the trade-off it accepts.
 ---
 
 ## ADR-001 — Mock authentication through the `x-user-id` header
+
 **Context:** Real authentication (passwords, sessions, SSO) adds no value to this demonstration prototype, and it would make the live demo harder: demo users would need credentials for five roles.
 
 **Decision:**
+
 - No login. The DB is seeded with users, one or more per role: REQUESTER, APPROVER_MANAGER, APPROVER_FINANCE, PURCHASE_OFFICER, ADMIN.
 - A switcher in the header sets the current user, which is stored in localStorage.
 - The web sends the current user as `x-user-id` on every request.
 - Middleware loads the user and returns 401 if the header is missing or the user is unknown. Every role check happens on the server.
 
 **Consequences:**
+
 - Anyone can impersonate anyone, so this is **not production-safe**.
 - Authorisation logic is real and fully tested, though.
 - Swapping in real auth (e.g. OIDC + JWT) only changes the `currentUser` middleware.
 - This is documented as a deliberate scope decision.
 
 ## ADR-002 — Single-service deployment (the API serves the SPA)
+
 **Context:** The free tiers are limited, and demo users need one URL that just works.
 
 **Decision:**
+
 - One multi-stage Docker image. Express serves `/api/*` and the built React app, with an `index.html` fallback for client routes.
 
 **Consequences:**
+
 - One service, one URL, and no CORS issues in production.
 - The web and API cannot be scaled or deployed independently. That is acceptable for a prototype.
 
 ## ADR-003 — Prisma as the ORM
+
 **Context:** The API needs type-safe DB access, migrations and Decimal support, written quickly and readably.
 
 **Decision:**
+
 - Prisma for the schema, migrations and the client.
 - `$transaction` for multi-step writes.
 - A small amount of raw SQL only where it is clearly better (the sequence upsert, dashboard aggregates).
 
 **Consequences:**
+
 - Generated types and readable migrations.
 - Some aggregate queries are less flexible than raw SQL.
 - The extra `prisma generate` build step is handled in Docker and CI.
 
 ## ADR-004 — Configurable approval threshold
+
 **Context:** PRs with a total of 50,000 INR or less need Manager approval only. Larger PRs need Manager and then Finance.
 
 **Decision:**
+
 - `APPROVAL_FINANCE_THRESHOLD` env var, default `50000`.
 - The rule is "Finance required if `total > threshold`", so exactly 50,000.00 is Manager-only.
 - Evaluated against the **server-computed** total when the manager approves.
 
 **Consequences:**
+
 - The threshold can be tuned without a code change, and the boundary is tested explicitly.
 - The threshold is not stored per PR, so changing it affects PRs still in flight. This is acceptable and documented.
 
 ## ADR-005 — Money as `NUMERIC`, sent as strings
+
 **Context:** Floating-point arithmetic corrupts money values.
 
 **Decision:**
+
 - Money is `NUMERIC(14,2)` and quantities are `NUMERIC(12,3)`.
 - The server does arithmetic with `Prisma.Decimal`, rounding half-up to 2 dp per line.
 - The API sends these values as strings.
 - The web never sums money it will persist. It may show a live estimate while the user edits, but the server's total is authoritative.
 
 **Consequences:**
+
 - Totals are exact. The client parses strings for display only.
 
 ## ADR-006 — Document numbering through a sequence table
+
 **Context:** PR-YYYY-NNNN and PO-YYYY-NNNN must be unique, restart each year and be safe under concurrency.
 
 **Decision:**
+
 - A `DocumentSequence(prefix, year, lastValue)` table.
 - The row is incremented with an atomic upsert (`… ON CONFLICT DO UPDATE SET lastValue = lastValue + 1 RETURNING lastValue`) inside the same transaction that creates the document.
 
 **Consequences:**
+
 - Race-safe, with no gaps when a transaction rolls back.
 - Concurrent creations are briefly serialised on that row. That is fine at this scale.
 
 ## ADR-007 — One PR produces exactly one PO
+
 **Context:** Real systems split PRs across vendors or merge them into one PO. That adds a lot of complexity.
 
 **Decision:**
+
 - A PO is generated from exactly one APPROVED PR, for one vendor.
 - `PurchaseOrder.requisitionId` is unique.
 - Quantities are copied unchanged; only the unit price can be edited.
 
 **Consequences:**
+
 - A simple, demonstrable flow. Splitting and merging are listed as future work.
 
 ## ADR-008 — The workflow is a pure transition table in the shared package
+
 **Context:** Status rules must be enforced in one place, and the UI should only offer the actions that are legal.
 
 **Decision:**
+
 - `packages/shared/src/workflow/` defines `(fromStatus, action) → toStatus` tables for PR and PO, and they are unit-tested exhaustively.
 - The API applies a transition only through its workflow module, which also checks roles, ownership and the threshold, and writes history in the same transaction.
 - The API returns `allowedActions` with each PR so the UI does not re-implement the rules.
 
 **Consequences:**
+
 - A single source of truth. Every illegal transition returns 409 `INVALID_TRANSITION`.
 
 ## ADR-009 — Monorepo with npm workspaces
+
 **Context:** The web and API share validation schemas and types.
 
 **Decision:**
+
 - npm workspaces: `apps/web`, `apps/api`, `packages/shared`.
 - No extra monorepo tool (Nx, Turborepo).
 
 **Consequences:**
+
 - Zero extra tooling and one install.
 - Builds are not cached across tasks. Acceptable at this size.
 
 ## ADR-010 — Render (free) + Neon (free)
+
 **Context:** The app needs to be hosted for free and stay reachable while people try the demo.
 
 **Decision:**
+
 - A Render Docker web service on the free plan, described in `render.yaml`.
 - Neon serverless Postgres on the free plan.
 
 **Consequences:**
+
 - A free Render service sleeps when idle, so the **first request can take about a minute (cold start)**. Neon may also need a moment to wake.
 - This is documented in the README with a "wake it up first" note.
 
 ## ADR-011 — Migrations and seed run at container start
+
 **Context:** The Render free plan has no pre-deploy command.
 
 **Decision:**
+
 - The container entrypoint runs `prisma migrate deploy`, then the seed (which only inserts when the DB is empty), then starts the server.
 
 **Consequences:**
+
 - Deploys are self-contained and safe to repeat.
 - Startup is slightly slower.
 - A failing migration stops the service from booting. That is the safe failure mode.
 
 ## ADR-012 — Segregation of duties for ADMIN
+
 **Context:** If ADMIN could approve, the approval workflow would be weakened.
 
 **Decision:**
+
 - ADMIN manages master data and can raise PRs and POs, but **cannot approve or reject**.
 - Approvals need APPROVER_MANAGER or APPROVER_FINANCE.
 
 **Consequences:**
+
 - The demo needs a user switch to approve, which is easy with the user switcher.
 - **Superseded by ADR-014** (owner decision, 2026-12-05).
 
 ## ADR-013 — Build one feature at a time as vertical slices
+
 **Context:** The owner wants each assignment requirement developed and checked separately, step by step, while keeping the long-term plan in view.
 
 **Decision:**
+
 - After a shared foundation and deployment skeleton, each of the six features is one step: shared schemas → Prisma model and migration → seed → API and tests → UI and tests.
 - Order: vendors → items → requisitions → approvals → purchase orders → dashboard, because each depends on the one before.
 - Each step adds only its own tables and migration. The full data model in PLAN.md section 3 stays the target.
@@ -154,30 +192,37 @@ These are short notes on each significant decision and the trade-off it accepts.
 - This replaces the earlier layer-by-layer phases (all API first, then all UI).
 
 **Consequences:**
+
 - Every step ends with something demonstrable in the browser, and problems surface early.
 - There are more migrations (one per feature) instead of one up-front schema. That is normal with Prisma.
 - The PR workflow table grows across Steps 5 and 6 instead of being written once.
 
 ## ADR-014 — ADMIN may approve and reject (supersedes ADR-012)
+
 **Context:** The owner answered the open question in ADR-012 and chose a simpler demo over strict segregation of duties.
 
 **Decision:**
+
 - ADMIN can approve or reject at **both** steps: the manager step (SUBMITTED) and the finance step (MANAGER_APPROVED).
 - The other rules still apply to ADMIN: no one approves a PR they raised, a reject needs a comment, and the ₹50,000 threshold still decides whether a finance step is needed.
 - ADMIN sees every pending PR in the approval inbox, except their own.
 
 **Consequences:**
+
 - One user can take a PR from SUBMITTED to APPROVED alone, which weakens the control. This is acceptable for a prototype and is listed in the README under assumptions.
 - Tests cover ADMIN at both steps and ADMIN being refused on their own PR.
 
 ## ADR-015 — Approved helper packages
+
 **Context:** CLAUDE.md requires approval for packages that are not already listed. The owner approved these on 2026-12-05, on top of the stack named in CLAUDE.md and PLAN.md.
 
 **Decision:** these may be added without asking again:
+
 - Dev tooling: `concurrently`, `tsx`, `typescript-eslint`, `eslint-plugin-react-hooks`, `globals`, `prettier`, `husky`, `lint-staged`, `@commitlint/cli`, `@commitlint/config-conventional`.
 - API: `pino-http`, `pino-pretty` (dev only), `@prisma/client` and any Prisma driver adapter the installed Prisma version requires (`@prisma/adapter-pg`, `pg`).
 - Web: `@hookform/resolvers`, `@tailwindcss/vite`, `clsx`, `tailwind-merge`, `class-variance-authority`, `lucide-react`, Radix UI primitives used by shadcn/ui components.
 - Tests: `jsdom`, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`, `supertest` and its types.
 
 **Consequences:**
+
 - Anything outside this list and the stack in CLAUDE.md still needs the owner's approval first.

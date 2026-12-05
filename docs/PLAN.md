@@ -30,30 +30,33 @@ flowchart LR
 ```
 
 ### Workspaces
-| Workspace | Purpose |
-|---|---|
-| `apps/web` | Vite + React + TS SPA. Uses Tailwind and shadcn/ui. TanStack Query handles server state and React Hook Form + Zod handles forms. |
-| `apps/api` | Express + TS REST API. Uses Prisma, pino logging and Zod validation. |
+
+| Workspace         | Purpose                                                                                                                                 |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web`        | Vite + React + TS SPA. Uses Tailwind and shadcn/ui. TanStack Query handles server state and React Hook Form + Zod handles forms.        |
+| `apps/api`        | Express + TS REST API. Uses Prisma, pino logging and Zod validation.                                                                    |
 | `packages/shared` | Zod schemas (the single source of truth for request validation), enums, DTO types, money helpers and the PR/PO state-transition tables. |
 
 ### API request pipeline
+
 ```
 route → currentUser (x-user-id) → requireRole(...) → validate(zodSchema) → controller (thin) → service (rules, transactions) → Prisma
                                                                                              ↘ errors → errorHandler → {error:{code,message,details}}
 ```
 
 ### Cross-cutting conventions
+
 - **Error envelope:** `{ "error": { "code": string, "message": string, "details"?: unknown } }`.
 
-  | Code | HTTP |
-  |---|---|
-  | `VALIDATION_ERROR` | 400 |
-  | `UNAUTHENTICATED` | 401 (missing or unknown `x-user-id`) |
-  | `FORBIDDEN` | 403 |
-  | `NOT_FOUND` | 404 |
-  | `CONFLICT` | 409 (unique violation, inactive vendor or item, etc.) |
-  | `INVALID_TRANSITION` | 409 |
-  | `INTERNAL_ERROR` | 500 (no stack trace leaks to the client) |
+  | Code                 | HTTP                                                  |
+  | -------------------- | ----------------------------------------------------- |
+  | `VALIDATION_ERROR`   | 400                                                   |
+  | `UNAUTHENTICATED`    | 401 (missing or unknown `x-user-id`)                  |
+  | `FORBIDDEN`          | 403                                                   |
+  | `NOT_FOUND`          | 404                                                   |
+  | `CONFLICT`           | 409 (unique violation, inactive vendor or item, etc.) |
+  | `INVALID_TRANSITION` | 409                                                   |
+  | `INTERNAL_ERROR`     | 500 (no stack trace leaks to the client)              |
 
 - **List envelope:** `{ "data": T[], "meta": { "page", "pageSize", "total", "totalPages" } }`.
   - Query params: `page` (default 1), `pageSize` (default 20, max 100), `search`, `sortBy` (a whitelist per resource), `sortOrder` (`asc|desc`), plus resource filters.
@@ -154,39 +157,43 @@ erDiagram
 ```
 
 ### Enums
-| Enum | Values |
-|---|---|
-| `Role` | REQUESTER, APPROVER_MANAGER, APPROVER_FINANCE, PURCHASE_OFFICER, ADMIN |
-| `RecordStatus` | ACTIVE, INACTIVE |
-| `PaymentTerms` | ADVANCE, NET_15, NET_30, NET_45, NET_60 |
-| `UnitOfMeasure` | NOS, KG, LITRE, METRE, BOX, SET, PACK, REAM |
-| `RequisitionStatus` | DRAFT, SUBMITTED, MANAGER_APPROVED, APPROVED, REJECTED, PO_CREATED, CANCELLED |
-| `ApprovalActionType` | SUBMIT, RESUBMIT, MANAGER_APPROVE, FINANCE_APPROVE, REJECT, CANCEL, PO_CREATE |
-| `PurchaseOrderStatus` | ISSUED, PARTIALLY_RECEIVED, RECEIVED, CANCELLED |
+
+| Enum                  | Values                                                                        |
+| --------------------- | ----------------------------------------------------------------------------- |
+| `Role`                | REQUESTER, APPROVER_MANAGER, APPROVER_FINANCE, PURCHASE_OFFICER, ADMIN        |
+| `RecordStatus`        | ACTIVE, INACTIVE                                                              |
+| `PaymentTerms`        | ADVANCE, NET_15, NET_30, NET_45, NET_60                                       |
+| `UnitOfMeasure`       | NOS, KG, LITRE, METRE, BOX, SET, PACK, REAM                                   |
+| `RequisitionStatus`   | DRAFT, SUBMITTED, MANAGER_APPROVED, APPROVED, REJECTED, PO_CREATED, CANCELLED |
+| `ApprovalActionType`  | SUBMIT, RESUBMIT, MANAGER_APPROVE, FINANCE_APPROVE, REJECT, CANCEL, PO_CREATE |
+| `PurchaseOrderStatus` | ISSUED, PARTIALLY_RECEIVED, RECEIVED, CANCELLED                               |
 
 ### Key constraints
+
 - Vendor and item `code` are unique; they are stored uppercase.
 - GSTIN must match `^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$`.
 - Soft-deleted rows (`deletedAt` not null) are excluded from lists and lookups.
 - `PurchaseOrder.requisitionId` is unique, so each PR yields at most one PO.
 
 ### Seed data
+
 Demo data, a few hundred rows in total. Every row links to real rows in the tables it references, so every screen and the dashboard agree.
 
-| Table | Rows | Details | Added in |
-|---|---|---|---|
-| Department | 5 | IT, Admin, Operations, Finance, HR | Step 1 |
-| User | 7 | 2 REQUESTER (different departments), 2 APPROVER_MANAGER, 1 APPROVER_FINANCE, 1 PURCHASE_OFFICER, 1 ADMIN | Step 1 |
-| Vendor | 15 | Indian vendors with valid GSTINs, mixed payment terms; 13 ACTIVE, 2 INACTIVE | Step 3 |
-| Item | 30 | About 6 categories, mixed units of measure; 28 ACTIVE, 2 INACTIVE | Step 4 |
-| PurchaseRequisition | 25 | DRAFT 3, SUBMITTED 4, CANCELLED 2 (Step 5); MANAGER_APPROVED 3, APPROVED 3, REJECTED 2 (Step 6); PO_CREATED 8 (Step 7). Totals both above and below ₹50,000, including one of exactly ₹50,000.00 | Steps 5–7 |
-| RequisitionLine | about 80 | 2–5 lines per PR, active items only | Steps 5–7 |
-| ApprovalAction | about 55 | Each PR's history matches its status (e.g. APPROVED over ₹50,000 = submit → manager approve → finance approve). Step 6 also back-fills history for the Step 5 PRs | Steps 6–7 |
-| PurchaseOrder | 8 | One per PO_CREATED PR, active vendors only: ISSUED 3, PARTIALLY_RECEIVED 2, RECEIVED 2, CANCELLED 1 | Step 7 |
-| PurchaseOrderLine | about 25 | Copied from the PR's lines; received quantities match the PO status | Step 7 |
-| DocumentSequence | 2 | PR and PO counters for the current year, set past the seeded numbers | Steps 5 and 7 |
+| Table               | Rows     | Details                                                                                                                                                                                          | Added in      |
+| ------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
+| Department          | 5        | IT, Admin, Operations, Finance, HR                                                                                                                                                               | Step 1        |
+| User                | 7        | 2 REQUESTER (different departments), 2 APPROVER_MANAGER, 1 APPROVER_FINANCE, 1 PURCHASE_OFFICER, 1 ADMIN                                                                                         | Step 1        |
+| Vendor              | 15       | Indian vendors with valid GSTINs, mixed payment terms; 13 ACTIVE, 2 INACTIVE                                                                                                                     | Step 3        |
+| Item                | 30       | About 6 categories, mixed units of measure; 28 ACTIVE, 2 INACTIVE                                                                                                                                | Step 4        |
+| PurchaseRequisition | 25       | DRAFT 3, SUBMITTED 4, CANCELLED 2 (Step 5); MANAGER_APPROVED 3, APPROVED 3, REJECTED 2 (Step 6); PO_CREATED 8 (Step 7). Totals both above and below ₹50,000, including one of exactly ₹50,000.00 | Steps 5–7     |
+| RequisitionLine     | about 80 | 2–5 lines per PR, active items only                                                                                                                                                              | Steps 5–7     |
+| ApprovalAction      | about 55 | Each PR's history matches its status (e.g. APPROVED over ₹50,000 = submit → manager approve → finance approve). Step 6 also back-fills history for the Step 5 PRs                                | Steps 6–7     |
+| PurchaseOrder       | 8        | One per PO_CREATED PR, active vendors only: ISSUED 3, PARTIALLY_RECEIVED 2, RECEIVED 2, CANCELLED 1                                                                                              | Step 7        |
+| PurchaseOrderLine   | about 25 | Copied from the PR's lines; received quantities match the PO status                                                                                                                              | Step 7        |
+| DocumentSequence    | 2        | PR and PO counters for the current year, set past the seeded numbers                                                                                                                             | Steps 5 and 7 |
 
 Rules:
+
 - **Fixed, not random:** the same seed always gives the same rows and totals, so dashboard tests can check known figures.
 - **Idempotent:** running the seed again changes nothing; on a container start it inserts only into an empty DB.
 - **Dates relative to today:** PRs are spread over the last 90 days so ages and date filters show data; open PRs have a future `requiredBy`.
@@ -248,6 +255,7 @@ stateDiagram-v2
 ```
 
 PO generation runs in a single DB transaction:
+
 1. Lock and verify that the PR is APPROVED.
 2. Verify the vendor is ACTIVE.
 3. Allocate the PO number.
@@ -264,40 +272,41 @@ Receiving more than the remaining quantity → 400.
 
 All routes are under `/api`. Every route except `/api/health` requires the `x-user-id` header. "Any" means any seeded user.
 
-| Method | Path | Roles | Request | Response |
-|---|---|---|---|---|
-| GET | `/health` | public | – | `200 {status:"ok", db:"up", version}` (`503` if DB down) |
-| GET | `/users` | public* | – | `200 User[]` (id, name, role, department) — feeds the switcher |
-| GET | `/departments` | any | – | `200 Department[]` |
-| GET | `/vendors` | any | `?page&pageSize&search&sortBy&sortOrder&status` | `200 Paginated<Vendor>` |
-| GET | `/vendors/:id` | any | – | `200 Vendor` / `404` |
-| POST | `/vendors` | ADMIN, PURCHASE_OFFICER | `VendorCreate` | `201 Vendor` / `400` / `409` duplicate code |
-| PATCH | `/vendors/:id` | ADMIN, PURCHASE_OFFICER | `VendorUpdate` (partial, incl. status) | `200 Vendor` |
-| DELETE | `/vendors/:id` | ADMIN | – | `204` (soft delete) |
-| GET | `/items` | any | `?page&pageSize&search&sortBy&sortOrder&status&category` | `200 Paginated<Item>` |
-| GET | `/items/:id` | any | – | `200 Item` |
-| POST | `/items` | ADMIN, PURCHASE_OFFICER | `ItemCreate` | `201 Item` / `409` |
-| PATCH | `/items/:id` | ADMIN, PURCHASE_OFFICER | `ItemUpdate` | `200 Item` |
-| DELETE | `/items/:id` | ADMIN | – | `204` (soft delete) |
-| GET | `/requisitions` | any | `?page&pageSize&search&sortBy&sortOrder&status&departmentId&mine&from&to` | `200 Paginated<RequisitionSummary>` |
-| GET | `/requisitions/:id` | any | – | `200 RequisitionDetail` (lines, history, allowedActions for current user) |
-| POST | `/requisitions` | REQUESTER, ADMIN | `RequisitionInput {departmentId?, requiredBy, justification, preferredVendorId?, lines:[{itemId, quantity, estimatedUnitPrice}]}` | `201 RequisitionDetail` (DRAFT) |
-| PATCH | `/requisitions/:id` | owner (DRAFT/REJECTED) | `RequisitionInput` (lines replaced) | `200` / `409` |
-| POST | `/requisitions/:id/submit` | owner | – | `200` → SUBMITTED / `409` |
-| POST | `/requisitions/:id/cancel` | owner | `{comment?}` | `200` → CANCELLED / `409` |
-| POST | `/requisitions/:id/approve` | APPROVER_MANAGER or APPROVER_FINANCE (per step), or ADMIN | `{comment?}` | `200` → MANAGER_APPROVED/APPROVED / `403` / `409` |
-| POST | `/requisitions/:id/reject` | APPROVER_MANAGER or APPROVER_FINANCE (per step), or ADMIN | `{comment}` (required) | `200` → REJECTED / `400` / `403` / `409` |
-| GET | `/approvals/inbox` | APPROVER_MANAGER, APPROVER_FINANCE, ADMIN | `?page&pageSize&search&sortBy&sortOrder` | `200 Paginated<RequisitionSummary & {ageDays}>` (excludes own PRs) |
-| GET | `/purchase-orders` | any | `?page&pageSize&search&sortBy&sortOrder&status&vendorId&from&to` | `200 Paginated<PurchaseOrderSummary>` |
-| GET | `/purchase-orders/:id` | any | – | `200 PurchaseOrderDetail` (vendor, lines, PR ref) |
-| POST | `/purchase-orders` | PURCHASE_OFFICER, ADMIN | `{requisitionId, vendorId, expectedDeliveryDate?, notes?, lines:[{requisitionLineId, unitPrice}]}` | `201 PurchaseOrderDetail` / `409` (PR not APPROVED, vendor inactive) |
-| POST | `/purchase-orders/:id/receive` | PURCHASE_OFFICER, ADMIN | `{lines:[{lineId, quantity}]}` | `200` (status derived) / `400` over-receipt / `409` |
-| POST | `/purchase-orders/:id/cancel` | PURCHASE_OFFICER, ADMIN | `{reason}` | `200` → CANCELLED / `409` |
-| GET | `/dashboard/summary` | any | `?from&to&departmentId` | `200 DashboardSummary` (see below) |
+| Method | Path                           | Roles                                                     | Request                                                                                                                           | Response                                                                  |
+| ------ | ------------------------------ | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| GET    | `/health`                      | public                                                    | –                                                                                                                                 | `200 {status:"ok", db:"up", version}` (`503` if DB down)                  |
+| GET    | `/users`                       | public*                                                   | –                                                                                                                                 | `200 User[]` (id, name, role, department) — feeds the switcher            |
+| GET    | `/departments`                 | any                                                       | –                                                                                                                                 | `200 Department[]`                                                        |
+| GET    | `/vendors`                     | any                                                       | `?page&pageSize&search&sortBy&sortOrder&status`                                                                                   | `200 Paginated<Vendor>`                                                   |
+| GET    | `/vendors/:id`                 | any                                                       | –                                                                                                                                 | `200 Vendor` / `404`                                                      |
+| POST   | `/vendors`                     | ADMIN, PURCHASE_OFFICER                                   | `VendorCreate`                                                                                                                    | `201 Vendor` / `400` / `409` duplicate code                               |
+| PATCH  | `/vendors/:id`                 | ADMIN, PURCHASE_OFFICER                                   | `VendorUpdate` (partial, incl. status)                                                                                            | `200 Vendor`                                                              |
+| DELETE | `/vendors/:id`                 | ADMIN                                                     | –                                                                                                                                 | `204` (soft delete)                                                       |
+| GET    | `/items`                       | any                                                       | `?page&pageSize&search&sortBy&sortOrder&status&category`                                                                          | `200 Paginated<Item>`                                                     |
+| GET    | `/items/:id`                   | any                                                       | –                                                                                                                                 | `200 Item`                                                                |
+| POST   | `/items`                       | ADMIN, PURCHASE_OFFICER                                   | `ItemCreate`                                                                                                                      | `201 Item` / `409`                                                        |
+| PATCH  | `/items/:id`                   | ADMIN, PURCHASE_OFFICER                                   | `ItemUpdate`                                                                                                                      | `200 Item`                                                                |
+| DELETE | `/items/:id`                   | ADMIN                                                     | –                                                                                                                                 | `204` (soft delete)                                                       |
+| GET    | `/requisitions`                | any                                                       | `?page&pageSize&search&sortBy&sortOrder&status&departmentId&mine&from&to`                                                         | `200 Paginated<RequisitionSummary>`                                       |
+| GET    | `/requisitions/:id`            | any                                                       | –                                                                                                                                 | `200 RequisitionDetail` (lines, history, allowedActions for current user) |
+| POST   | `/requisitions`                | REQUESTER, ADMIN                                          | `RequisitionInput {departmentId?, requiredBy, justification, preferredVendorId?, lines:[{itemId, quantity, estimatedUnitPrice}]}` | `201 RequisitionDetail` (DRAFT)                                           |
+| PATCH  | `/requisitions/:id`            | owner (DRAFT/REJECTED)                                    | `RequisitionInput` (lines replaced)                                                                                               | `200` / `409`                                                             |
+| POST   | `/requisitions/:id/submit`     | owner                                                     | –                                                                                                                                 | `200` → SUBMITTED / `409`                                                 |
+| POST   | `/requisitions/:id/cancel`     | owner                                                     | `{comment?}`                                                                                                                      | `200` → CANCELLED / `409`                                                 |
+| POST   | `/requisitions/:id/approve`    | APPROVER_MANAGER or APPROVER_FINANCE (per step), or ADMIN | `{comment?}`                                                                                                                      | `200` → MANAGER_APPROVED/APPROVED / `403` / `409`                         |
+| POST   | `/requisitions/:id/reject`     | APPROVER_MANAGER or APPROVER_FINANCE (per step), or ADMIN | `{comment}` (required)                                                                                                            | `200` → REJECTED / `400` / `403` / `409`                                  |
+| GET    | `/approvals/inbox`             | APPROVER_MANAGER, APPROVER_FINANCE, ADMIN                 | `?page&pageSize&search&sortBy&sortOrder`                                                                                          | `200 Paginated<RequisitionSummary & {ageDays}>` (excludes own PRs)        |
+| GET    | `/purchase-orders`             | any                                                       | `?page&pageSize&search&sortBy&sortOrder&status&vendorId&from&to`                                                                  | `200 Paginated<PurchaseOrderSummary>`                                     |
+| GET    | `/purchase-orders/:id`         | any                                                       | –                                                                                                                                 | `200 PurchaseOrderDetail` (vendor, lines, PR ref)                         |
+| POST   | `/purchase-orders`             | PURCHASE_OFFICER, ADMIN                                   | `{requisitionId, vendorId, expectedDeliveryDate?, notes?, lines:[{requisitionLineId, unitPrice}]}`                                | `201 PurchaseOrderDetail` / `409` (PR not APPROVED, vendor inactive)      |
+| POST   | `/purchase-orders/:id/receive` | PURCHASE_OFFICER, ADMIN                                   | `{lines:[{lineId, quantity}]}`                                                                                                    | `200` (status derived) / `400` over-receipt / `409`                       |
+| POST   | `/purchase-orders/:id/cancel`  | PURCHASE_OFFICER, ADMIN                                   | `{reason}`                                                                                                                        | `200` → CANCELLED / `409`                                                 |
+| GET    | `/dashboard/summary`           | any                                                       | `?from&to&departmentId`                                                                                                           | `200 DashboardSummary` (see below)                                        |
 
 \* `/users` is public because the switcher needs it before a user has been chosen.
 
 **DashboardSummary**
+
 ```
 {
   prCountsByStatus: Record<RequisitionStatus, number>,
@@ -313,24 +322,25 @@ All routes are under `/api`. Every route except `/api/health` requires the `x-us
 
 ## 6. Frontend pages and routes
 
-| Route | Page | Visible to |
-|---|---|---|
-| `/` | Dashboard: KPI cards, status charts, three pending tables, date range + department filters | all |
-| `/vendors` | Vendor list (search, sort, status filter, pagination) | all (actions: ADMIN, PURCHASE_OFFICER) |
-| `/vendors/new`, `/vendors/:id/edit` | Vendor form | ADMIN, PURCHASE_OFFICER |
-| `/items` | Item list | all (actions: ADMIN, PURCHASE_OFFICER) |
-| `/items/new`, `/items/:id/edit` | Item form | ADMIN, PURCHASE_OFFICER |
-| `/requisitions` | PR list with "Mine" toggle and status/department filters | all |
-| `/requisitions/new`, `/requisitions/:id/edit` | PR form with dynamic line items and a live (display-only) total | REQUESTER, ADMIN (owner) |
-| `/requisitions/:id` | PR detail: lines, approval timeline, action buttons from `allowedActions` | all |
-| `/approvals` | Approval inbox with age in days; approve/reject dialog | APPROVER_MANAGER, APPROVER_FINANCE, ADMIN |
-| `/purchase-orders` | PO list | all |
-| `/purchase-orders/new?requisitionId=` | Generate PO: pick an ACTIVE vendor, edit unit prices | PURCHASE_OFFICER, ADMIN |
-| `/purchase-orders/:id` | PO detail with a receive-goods dialog | all (actions: PURCHASE_OFFICER, ADMIN) |
-| `/purchase-orders/:id/print` | Printable PO (print CSS, no app chrome) | all |
-| `*` | Not found | all |
+| Route                                         | Page                                                                                       | Visible to                                |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| `/`                                           | Dashboard: KPI cards, status charts, three pending tables, date range + department filters | all                                       |
+| `/vendors`                                    | Vendor list (search, sort, status filter, pagination)                                      | all (actions: ADMIN, PURCHASE_OFFICER)    |
+| `/vendors/new`, `/vendors/:id/edit`           | Vendor form                                                                                | ADMIN, PURCHASE_OFFICER                   |
+| `/items`                                      | Item list                                                                                  | all (actions: ADMIN, PURCHASE_OFFICER)    |
+| `/items/new`, `/items/:id/edit`               | Item form                                                                                  | ADMIN, PURCHASE_OFFICER                   |
+| `/requisitions`                               | PR list with "Mine" toggle and status/department filters                                   | all                                       |
+| `/requisitions/new`, `/requisitions/:id/edit` | PR form with dynamic line items and a live (display-only) total                            | REQUESTER, ADMIN (owner)                  |
+| `/requisitions/:id`                           | PR detail: lines, approval timeline, action buttons from `allowedActions`                  | all                                       |
+| `/approvals`                                  | Approval inbox with age in days; approve/reject dialog                                     | APPROVER_MANAGER, APPROVER_FINANCE, ADMIN |
+| `/purchase-orders`                            | PO list                                                                                    | all                                       |
+| `/purchase-orders/new?requisitionId=`         | Generate PO: pick an ACTIVE vendor, edit unit prices                                       | PURCHASE_OFFICER, ADMIN                   |
+| `/purchase-orders/:id`                        | PO detail with a receive-goods dialog                                                      | all (actions: PURCHASE_OFFICER, ADMIN)    |
+| `/purchase-orders/:id/print`                  | Printable PO (print CSS, no app chrome)                                                    | all                                       |
+| `*`                                           | Not found                                                                                  | all                                       |
 
 The header contains the app title, the navigation and a **user switcher** (name · role · department).
+
 - Navigation and actions are hidden by role. This is for convenience only: the server enforces every rule.
 - Every data view has loading (skeleton), empty and error (with retry) states.
 
@@ -339,28 +349,31 @@ The header contains the app title, the navigation and a **user switcher** (name 
 ## 7. Delivery plan: one feature at a time
 
 The six required features are built **separately, one step at a time**.
+
 - Each feature step is a complete vertical slice: shared schemas → Prisma model and migration → seed data → API and tests → UI pages and tests.
 - A step starts only after the previous step meets the Definition of Done and the owner has seen it working.
 - Each step adds only its own tables. The full data model (section 3) is the long-term target, not something built up front.
 
 ### Requirement → step map
 
-| Assignment requirement | Step | Code name | Main tables | API | Screens |
-|---|---|---|---|---|---|
-| Vendor master | 3 | `vendors` | `Vendor` | `/vendors` | `/vendors` |
-| Item and quantity management | 4 | `items` | `Item` (+ quantities on PR and PO lines) | `/items` | `/items` |
-| Purchase requisition | 5 | `requisitions` (PR) | `PurchaseRequisition`, `RequisitionLine` | `/requisitions` | `/requisitions` |
-| Approval workflow | 6 | `approvals` | `ApprovalAction` | `/requisitions/:id/approve`, `/reject`, `/approvals/inbox` | `/approvals` |
-| Purchase order generation | 7 | `purchase-orders` (PO) | `PurchaseOrder`, `PurchaseOrderLine` | `/purchase-orders` | `/purchase-orders` |
-| Pending purchase dashboard | 8 | `dashboard` | (reads the tables above) | `/dashboard/summary` | `/` |
+| Assignment requirement       | Step | Code name              | Main tables                              | API                                                        | Screens            |
+| ---------------------------- | ---- | ---------------------- | ---------------------------------------- | ---------------------------------------------------------- | ------------------ |
+| Vendor master                | 3    | `vendors`              | `Vendor`                                 | `/vendors`                                                 | `/vendors`         |
+| Item and quantity management | 4    | `items`                | `Item` (+ quantities on PR and PO lines) | `/items`                                                   | `/items`           |
+| Purchase requisition         | 5    | `requisitions` (PR)    | `PurchaseRequisition`, `RequisitionLine` | `/requisitions`                                            | `/requisitions`    |
+| Approval workflow            | 6    | `approvals`            | `ApprovalAction`                         | `/requisitions/:id/approve`, `/reject`, `/approvals/inbox` | `/approvals`       |
+| Purchase order generation    | 7    | `purchase-orders` (PO) | `PurchaseOrder`, `PurchaseOrderLine`     | `/purchase-orders`                                         | `/purchase-orders` |
+| Pending purchase dashboard   | 8    | `dashboard`            | (reads the tables above)                 | `/dashboard/summary`                                       | `/`                |
 
 **Why this order:** each feature needs the one before it. A PR needs items to order (and optionally a vendor), approval needs a PR, a PO needs an approved PR, and the dashboard summarises them all. Items come before PRs for that reason, even though the assignment lists PRs first.
 
 ### Step 0 — Planning
+
 - [ ] docs/PLAN.md, DEFINITION_OF_DONE.md, PROGRESS.md, DECISIONS.md, CLAUDE.md
 - [x] Open questions answered by the owner (ADR-014, ADR-015)
 
 ### Step 1 — Foundation (no business features)
+
 - [ ] Root `package.json` with workspaces, `engines.node >=24`, `.nvmrc`, shared scripts (`dev`, `lint`, `typecheck`, `test`, `build`, `format`)
 - [ ] `tsconfig.base.json` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) + per-workspace tsconfigs
 - [ ] ESLint flat config (typescript-eslint type-checked, react-hooks, no `any`) and Prettier
@@ -377,6 +390,7 @@ The six required features are built **separately, one step at a time**.
 - **Demo:** `docker compose up` → the app opens, the user switcher lists seeded users, `/api/health` is OK.
 
 ### Step 2 — Deployment skeleton (gate: live URL before features)
+
 - [ ] Multi-stage production `Dockerfile` (deps → build → slim runtime, non-root) + `.dockerignore`
 - [ ] Express serves the SPA build with an `index.html` fallback
 - [ ] `render.yaml` (Docker, free plan, healthCheckPath, env vars)
@@ -384,6 +398,7 @@ The six required features are built **separately, one step at a time**.
 - **Demo:** the live URL shows the app shell and `/api/health` is OK.
 
 ### Step 3 — Feature 1: Vendor master
+
 - [ ] Shared schemas (GSTIN, phone, email, code format); `VendorStatus` enum
 - [ ] `Vendor` model + migration; seed 15 Indian vendors with valid GSTINs (2 inactive)
 - [ ] API: list (search, sort, status filter, pagination), get, create, update, soft delete; unique code → 409; role guards
@@ -392,6 +407,7 @@ The six required features are built **separately, one step at a time**.
 - **Demo:** as PURCHASE_OFFICER, add, edit, search and deactivate a vendor; as REQUESTER, see the list but no edit buttons.
 
 ### Step 4 — Feature 2: Item and quantity management
+
 - [ ] Shared schemas (code, unit of measure, category, quantity precision `NUMERIC(12,3)`); `ItemStatus` enum
 - [ ] `Item` model + migration; seed 30 items across about 6 categories (2 inactive)
 - [ ] API: list (search, sort, status and category filters, pagination), get, create, update, soft delete; role guards
@@ -400,6 +416,7 @@ The six required features are built **separately, one step at a time**.
 - **Demo:** add, edit, filter and deactivate an item. Quantities are entered against items in Step 5 (PR lines) and received in Step 7 (PO lines).
 
 ### Step 5 — Feature 3: Purchase requisition
+
 - [ ] Shared PR schemas, `RequisitionStatus` enum, the workflow transition table (`DRAFT`, `SUBMITTED`, `CANCELLED` only for now) + unit tests
 - [ ] `PurchaseRequisition`, `RequisitionLine` models + migration; PR-YYYY-NNNN numbering
 - [ ] API: create and edit (lines replaced, server-computed totals), list (Mine, status, department, dates), detail, submit, cancel; inactive vendor or item rejected; required-by not in the past
@@ -409,6 +426,7 @@ The six required features are built **separately, one step at a time**.
 - **Demo:** as REQUESTER, raise a PR with three items, save it as draft, edit quantities, submit it.
 
 ### Step 6 — Feature 4: Approval workflow
+
 - [ ] Extend the transition table: manager approve (threshold), finance approve, reject (comment required), resubmit; unit tests for every legal and illegal transition
 - [ ] `ApprovalAction` model + migration; every transition writes history in the same transaction
 - [ ] API: approve, reject, approval inbox with age in days; no self-approval; `allowedActions` on PR detail
@@ -418,6 +436,7 @@ The six required features are built **separately, one step at a time**.
 - **Demo:** a ₹60,000 PR goes requester → manager → finance → APPROVED; a ₹20,000 PR needs the manager only; a rejected PR is edited and resubmitted.
 
 ### Step 7 — Feature 5: Purchase order generation
+
 - [ ] Shared PO schemas, `PurchaseOrderStatus` enum, PO transition table + unit tests
 - [ ] `PurchaseOrder`, `PurchaseOrderLine` models + migration; PO-YYYY-NNNN numbering
 - [ ] API: generate a PO from an APPROVED PR in one transaction (PR → PO_CREATED), list, detail, receive quantities, cancel
@@ -427,6 +446,7 @@ The six required features are built **separately, one step at a time**.
 - **Demo:** as PURCHASE_OFFICER, turn an approved PR into a PO, receive part of it, print it.
 
 ### Step 8 — Feature 6: Pending purchase dashboard
+
 - [ ] Shared `DashboardSummary` schema
 - [ ] API: `/dashboard/summary` with date and department filters (counts by status, awaiting approval, approved without PO, open POs, pending values)
 - [ ] Tests: dashboard figures against known seed data
@@ -434,9 +454,11 @@ The six required features are built **separately, one step at a time**.
 - **Demo:** the dashboard numbers change as a PR moves through approval and into a PO.
 
 ### Step 9 — Hardening
+
 - [ ] Playwright smoke: create vendor and item → raise PR → manager + finance approve → generate PO → see it on the dashboard
 - [ ] Accessibility pass (labels, focus, contrast, keyboard), empty/error states audit
 - [ ] Seed polish; final deploy; verify the happy path on the live URL
 
 ### Step 10 — Documentation
+
 - [ ] README: live link + cold-start note, screenshots, features, stack, architecture, ER + state diagrams, setup with and without Docker, env vars, scripts, testing, deployment, demo users, assumptions, out of scope, future work
