@@ -19,9 +19,7 @@ export function NoAccess({ action, allowedRoles, back }: NoAccessProps) {
         <ShieldAlert aria-hidden className="size-5 text-slate-500" />
         You can't {action}
       </div>
-      <p className="text-sm text-slate-600">
-        Only {describeRoles(allowedRoles)} can do this. Switch user in the header to try it.
-      </p>
+      <p className="text-sm text-slate-600">Only {describeRoles(allowedRoles)} can do this.</p>
       <TextLink to={back.to} className="text-sm">
         {back.label}
       </TextLink>
@@ -34,7 +32,7 @@ export function ViewOnlyHint({ action, allowedRoles }: Omit<NoAccessProps, 'back
   return (
     <p className="flex items-center gap-1.5 text-sm text-slate-600">
       <Eye aria-hidden className="size-4" />
-      View only. Switch to {describeRoles(allowedRoles)} to {action}.
+      View only. Only {describeRoles(allowedRoles)} can {action}.
     </p>
   );
 }
