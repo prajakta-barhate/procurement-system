@@ -127,7 +127,11 @@ describe('PurchaseOrderDetailPage', () => {
     );
     await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel order' }));
 
-    expect(await screen.findByText(`${order.number} cancelled`)).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        `${order.number} cancelled; ${order.requisition.number} is back to be ordered again`,
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByText(/“Vendor cannot deliver”/)).toBeInTheDocument();
     expect(postedBody(fetchMock)).toEqual({
       url: `/api/purchase-orders/${order.id}/cancel`,

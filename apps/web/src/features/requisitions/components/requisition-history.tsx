@@ -1,5 +1,6 @@
 import {
   APPROVAL_ACTION_LABELS,
+  OPEN_PURCHASE_ORDER_STATUSES,
   ROLE_LABELS,
   type RequisitionDetail,
   type RequisitionStatus,
@@ -17,16 +18,18 @@ const NEXT_STEP: Partial<Record<RequisitionStatus, string>> = {
  * What comes next: the named approvers when it waits for a decision, the delivery while
  * its purchase order is open.
  */
-function nextStep({ status, nextApprovers, purchaseOrder }: RequisitionDetail): string | undefined {
+function nextStep({
+  status,
+  nextApprovers,
+  purchaseOrders,
+}: RequisitionDetail): string | undefined {
   if (nextApprovers && (status === 'SUBMITTED' || status === 'MANAGER_APPROVED')) {
     return `Waiting for ${approvalStepLabel(nextApprovers)} by ${approverNames(nextApprovers)}`;
   }
-  if (
-    purchaseOrder &&
-    (purchaseOrder.status === 'ISSUED' || purchaseOrder.status === 'PARTIALLY_RECEIVED')
-  ) {
-    return `Waiting for delivery on ${purchaseOrder.number}`;
-  }
+  const openOrder = purchaseOrders.find((order) =>
+    OPEN_PURCHASE_ORDER_STATUSES.includes(order.status),
+  );
+  if (openOrder) return `Waiting for delivery on ${openOrder.number}`;
   return NEXT_STEP[status];
 }
 

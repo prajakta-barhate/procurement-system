@@ -287,16 +287,22 @@ function RequisitionDetails({ requisition }: { requisition: RequisitionDetail })
         {requisition.approvedAt && (
           <DetailItem label="Approved">{formatDate(requisition.approvedAt)}</DetailItem>
         )}
-        {requisition.purchaseOrder && (
-          <DetailItem label="Purchase order">
-            <span className="flex flex-wrap items-center gap-2">
-              <OriginLink
-                to={`/purchase-orders/${requisition.purchaseOrder.id}`}
-                backLabel={`Back to ${requisition.number}`}
-              >
-                {requisition.purchaseOrder.number}
-              </OriginLink>
-              <PurchaseOrderStatusBadge status={requisition.purchaseOrder.status} />
+        {requisition.purchaseOrders.length > 0 && (
+          <DetailItem
+            label={requisition.purchaseOrders.length > 1 ? 'Purchase orders' : 'Purchase order'}
+          >
+            <span className="flex flex-col gap-1">
+              {requisition.purchaseOrders.map((order) => (
+                <span key={order.id} className="flex flex-wrap items-center gap-2">
+                  <OriginLink
+                    to={`/purchase-orders/${order.id}`}
+                    backLabel={`Back to ${requisition.number}`}
+                  >
+                    {order.number}
+                  </OriginLink>
+                  <PurchaseOrderStatusBadge status={order.status} />
+                </span>
+              ))}
             </span>
           </DetailItem>
         )}

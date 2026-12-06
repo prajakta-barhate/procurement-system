@@ -127,7 +127,8 @@ function ApprovedRequisitionPicker() {
 
 /** Why a requisition cannot be ordered, with a way on. */
 function NotOrderable({ requisition }: { requisition: RequisitionDetail }) {
-  const order = requisition.purchaseOrder;
+  // Cancelled orders do not count: their requisition went back to be ordered again.
+  const order = requisition.purchaseOrders.findLast((po) => po.status !== 'CANCELLED');
   return (
     <Alert padding="roomy">
       <span className="flex flex-wrap items-center gap-2">

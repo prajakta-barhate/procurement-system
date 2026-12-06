@@ -152,7 +152,9 @@ function OrderDetails({ order }: { order: PurchaseOrderDetail }) {
           setDialog(null);
         }}
         onCancelled={(updated) => {
-          showNotice(`${updated.number} cancelled`);
+          showNotice(
+            `${updated.number} cancelled; ${updated.requisition.number} is back to be ordered again`,
+          );
         }}
       />
     </div>

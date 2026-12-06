@@ -36,6 +36,18 @@ export function useReceivePurchaseOrder() {
   return purchaseOrderApi.useAction('receive');
 }
 
+/** Cancelling an order sends its requisition back to approved, so requisitions refresh too. */
 export function useCancelPurchaseOrder() {
-  return purchaseOrderApi.useAction('cancel');
+  const cancel = purchaseOrderApi.useAction('cancel');
+  const queryClient = useQueryClient();
+  const mutate: typeof cancel.mutate = (variables, options) => {
+    cancel.mutate(variables, {
+      ...options,
+      onSuccess: (...args) => {
+        void queryClient.invalidateQueries({ queryKey: ['requisitions'] });
+        options?.onSuccess?.(...args);
+      },
+    });
+  };
+  return { ...cancel, mutate };
 }

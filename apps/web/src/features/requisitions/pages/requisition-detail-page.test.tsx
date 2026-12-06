@@ -212,11 +212,13 @@ describe('RequisitionDetailPage', () => {
     const pr = testRequisition({
       status: 'PO_CREATED',
       allowedActions: [],
-      purchaseOrder: {
-        id: '0a5e4f0e-0008-4000-8000-000000000001',
-        number: 'PO-2026-0001',
-        status: 'PARTIALLY_RECEIVED',
-      },
+      purchaseOrders: [
+        {
+          id: '0a5e4f0e-0008-4000-8000-000000000001',
+          number: 'PO-2026-0001',
+          status: 'PARTIALLY_RECEIVED',
+        },
+      ],
     });
     mockFetch(() => jsonResponse(pr));
     renderDetail(pr);
@@ -228,5 +230,22 @@ describe('RequisitionDetailPage', () => {
     expect(screen.getByText('Partly received')).toBeInTheDocument();
     expect(screen.getByText('Waiting for delivery on PO-2026-0001')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Create purchase order' })).not.toBeInTheDocument();
+  });
+
+  it('lists a cancelled order beside the one that replaced it', async () => {
+    const pr = testRequisition({
+      status: 'PO_CREATED',
+      allowedActions: [],
+      purchaseOrders: [
+        { id: '0a5e4f0e-0008-4000-8000-000000000001', number: 'PO-2026-0001', status: 'CANCELLED' },
+        { id: '0a5e4f0e-0008-4000-8000-000000000002', number: 'PO-2026-0002', status: 'ISSUED' },
+      ],
+    });
+    mockFetch(() => jsonResponse(pr));
+    renderDetail(pr);
+
+    expect(await screen.findByText('Purchase orders')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'PO-2026-0001' })).toBeInTheDocument();
+    expect(screen.getByText('Waiting for delivery on PO-2026-0002')).toBeInTheDocument();
   });
 });

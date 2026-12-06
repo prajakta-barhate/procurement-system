@@ -49,7 +49,7 @@ export function CancelOrderDialog({ order, open, onClose, onCancelled }: CancelO
         if (!next) close();
       }}
       title={`Cancel ${order.number}?`}
-      description={`Tell ${order.vendor.name} separately. The order is closed for good; its requisition stays ordered.`}
+      description={`Tell ${order.vendor.name} separately. The order is closed for good, and ${order.requisition.number} goes back to approved so it can be ordered again.`}
       confirmLabel="Cancel order"
       cancelLabel="Keep it"
       pendingLabel="Cancelling…"

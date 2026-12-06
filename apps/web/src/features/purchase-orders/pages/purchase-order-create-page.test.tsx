@@ -83,7 +83,7 @@ describe('PurchaseOrderCreatePage', () => {
     const ordered = testRequisition({
       status: 'PO_CREATED',
       allowedActions: [],
-      purchaseOrder: { id: testPurchaseOrder().id, number: 'PO-2026-0001', status: 'ISSUED' },
+      purchaseOrders: [{ id: testPurchaseOrder().id, number: 'PO-2026-0001', status: 'ISSUED' }],
     });
     mockFetch(() => jsonResponse(ordered));
     renderCreate(`/purchase-orders/new?requisitionId=${ordered.id}`);
