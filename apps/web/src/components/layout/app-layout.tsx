@@ -59,37 +59,38 @@ export function AppLayout() {
     <div className="min-h-svh">
       <NavigationProgress />
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-6">
-            <span className="flex items-center gap-2 font-semibold">
+        {/* Name and user controls on top (controls always top right), the menu below. */}
+        <div className="mx-auto max-w-6xl space-y-2 px-4 py-3">
+          <div className="flex items-center justify-between gap-3">
+            <span className="flex shrink-0 items-center gap-2 font-semibold">
               <PackageCheck aria-hidden className="size-5 text-brand" />
               Procurement
             </span>
-            <nav aria-label="Main" className="flex gap-1">
-              {navItems.map((item) => {
-                const isActive = isInSection(sectionPath, item);
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={cn(
-                      'rounded-md px-3 py-1.5 text-sm',
-                      isActive ? 'bg-slate-100 font-medium' : 'text-slate-600 hover:bg-slate-50',
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
+            <div className="flex min-w-0 items-center gap-1.5">
+              <UserSwitcher />
+              <DemoUsersInfo />
+              <UserMenu />
+              <SignOutButton />
+            </div>
           </div>
-          <div className="flex items-center gap-1.5">
-            <UserSwitcher />
-            <DemoUsersInfo />
-            <UserMenu />
-            <SignOutButton />
-          </div>
+          <nav aria-label="Main" className="-mx-3 flex gap-1 overflow-x-auto">
+            {navItems.map((item) => {
+              const isActive = isInSection(sectionPath, item);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={cn(
+                    'shrink-0 rounded-md px-3 py-1.5 text-sm whitespace-nowrap',
+                    isActive ? 'bg-slate-100 font-medium' : 'text-slate-600 hover:bg-slate-50',
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-8">
