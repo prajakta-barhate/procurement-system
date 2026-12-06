@@ -62,7 +62,9 @@ describe('seedDatabase', () => {
     expect(dates).toEqual([...dates].sort((a, b) => a - b));
     for (const order of orders) {
       expect(order.vendor.status, order.number).toBe('ACTIVE');
-      expect(order.requisition.status, order.number).toBe('PO_CREATED');
+      // A cancelled order sent its requisition back to be ordered again.
+      const prStatus = order.status === 'CANCELLED' ? 'APPROVED' : 'PO_CREATED';
+      expect(order.requisition.status, order.number).toBe(prStatus);
       expect(order.totalAmount.equals(order.requisition.totalAmount), order.number).toBe(true);
       const received = order.lines.filter((l) => l.receivedQuantity.equals(l.quantity)).length;
       if (order.status === 'PARTIALLY_RECEIVED') {
@@ -73,6 +75,31 @@ describe('seedDatabase', () => {
         expect(received, order.number).toBe(expected);
       }
     }
+  });
+
+  it('names the cancelled order in its requisition’s history', async () => {
+    await seedDatabase(prisma, NOW);
+
+    const order = await prisma.purchaseOrder.findFirstOrThrow({
+      where: { status: 'CANCELLED' },
+      select: {
+        number: true,
+        cancelReason: true,
+        requisition: {
+          select: {
+            history: {
+              orderBy: { createdAt: 'desc' },
+              take: 1,
+              select: { action: true, comment: true },
+            },
+          },
+        },
+      },
+    });
+    expect(order.requisition.history[0]).toEqual({
+      action: 'PO_CANCEL',
+      comment: `${order.number} cancelled: ${order.cancelReason ?? ''}`,
+    });
   });
 
   it('dates open orders mostly ahead of today, with one overdue', async () => {

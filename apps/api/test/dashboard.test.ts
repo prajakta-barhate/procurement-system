@@ -36,9 +36,9 @@ describe('GET /api/dashboard/summary', () => {
       { status: 'DRAFT', count: 3, totalAmount: '169130.00' },
       { status: 'SUBMITTED', count: 42, totalAmount: '1675081.00' },
       { status: 'MANAGER_APPROVED', count: 15, totalAmount: '1591950.00' },
-      { status: 'APPROVED', count: 3, totalAmount: '132200.00' },
+      { status: 'APPROVED', count: 4, totalAmount: '153800.00' },
       { status: 'REJECTED', count: 2, totalAmount: '79900.00' },
-      { status: 'PO_CREATED', count: 8, totalAmount: '363340.00' },
+      { status: 'PO_CREATED', count: 7, totalAmount: '341740.00' },
       { status: 'CANCELLED', count: 2, totalAmount: '19410.00' },
     ]);
     expect(result.purchaseOrdersByStatus).toEqual([
@@ -63,8 +63,10 @@ describe('GET /api/dashboard/summary', () => {
     const ages = awaitingApproval.oldest.map((pr) => pr.ageDays);
     expect(ages).toEqual([...ages].sort((a, b) => b - a));
 
-    expect(approvedWithoutPo).toMatchObject({ count: 3, totalAmount: '132200.00' });
+    // Includes the requisition whose order was cancelled, back to be ordered again.
+    expect(approvedWithoutPo).toMatchObject({ count: 4, totalAmount: '153800.00' });
     expect(approvedWithoutPo.oldest.map((pr) => pr.status)).toEqual([
+      'APPROVED',
       'APPROVED',
       'APPROVED',
       'APPROVED',

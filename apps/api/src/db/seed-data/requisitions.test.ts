@@ -25,7 +25,7 @@ describe('seed requisitions', () => {
         'REJECTED',
         'PO_CREATED',
       ].map(count),
-    ).toEqual([3, 42, 2, 15, 3, 2, 8]);
+    ).toEqual([3, 42, 2, 15, 4, 2, 7]);
   });
 
   it('gives every ordered requisition an order dated by its PO_CREATE step', () => {
@@ -37,6 +37,20 @@ describe('seed requisitions', () => {
       expect((seed.order?.data.statusChangedAt as Date).getTime()).toBeLessThan(NOW.getTime());
     }
     expect(seeds.filter((seed) => seed.order)).toHaveLength(8);
+  });
+
+  it('sends the requisition of the cancelled order back to approved, when it was cancelled', () => {
+    const cancelled = seeds.filter((seed) => seed.order?.data.status === 'CANCELLED');
+    expect(cancelled).toHaveLength(1);
+    for (const seed of cancelled) {
+      expect(seed.data.status).toBe('APPROVED');
+      expect(seed.history.map((entry) => entry.action).slice(-2)).toEqual([
+        'PO_CREATE',
+        'PO_CANCEL',
+      ]);
+      expect(seed.history.at(-1)?.createdAt).toEqual(seed.order?.data.cancelledAt);
+      expect(seed.data.statusChangedAt).toEqual(seed.order?.data.cancelledAt);
+    }
   });
 
   it('gives the IT and Operations managers and finance about 15 each to decide', () => {

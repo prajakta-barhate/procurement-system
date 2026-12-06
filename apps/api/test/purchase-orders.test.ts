@@ -114,7 +114,7 @@ describe('POST /api/purchase-orders', () => {
       (await request(app).get(`/api/requisitions/${po.requisition.id}`).set(as(requester.id))).body,
     );
     expect(pr.status).toBe('PO_CREATED');
-    expect(pr.purchaseOrder).toEqual({ id: po.id, number: po.number, status: 'ISSUED' });
+    expect(pr.purchaseOrders).toEqual([{ id: po.id, number: po.number, status: 'ISSUED' }]);
     expect(pr.history.at(-1)).toMatchObject({ action: 'PO_CREATE', actor: { name: 'Vikram' } });
   });
 
@@ -263,6 +263,46 @@ describe('cancelling', () => {
       cancelReason: 'Vendor cannot deliver this month',
       allowedActions: [],
     });
+  });
+
+  it('sends the requisition back to approved, so it can be ordered again', async () => {
+    const po = await createOrder();
+    await request(app)
+      .post(`/api/purchase-orders/${po.id}/cancel`)
+      .set(as(officer.id))
+      .send({ reason: 'Vendor cannot deliver this month' })
+      .expect(200);
+
+    const prPath = `/api/requisitions/${po.requisition.id}`;
+    const reopened = requisitionDetailSchema.parse(
+      (await request(app).get(prPath).set(as(officer.id))).body,
+    );
+    expect(reopened).toMatchObject({
+      status: 'APPROVED',
+      allowedActions: ['CREATE_PO'],
+      purchaseOrders: [{ id: po.id, status: 'CANCELLED' }],
+    });
+    expect(reopened.history.at(-1)).toMatchObject({
+      action: 'PO_CANCEL',
+      fromStatus: 'PO_CREATED',
+      toStatus: 'APPROVED',
+      comment: `${po.number} cancelled: Vendor cannot deliver this month`,
+      actor: { name: 'Vikram' },
+    });
+
+    const again = await request(app)
+      .post('/api/purchase-orders')
+      .set(as(officer.id))
+      .send(orderBody(reopened));
+    expect(again.status, JSON.stringify(again.body)).toBe(201);
+    const second = purchaseOrderDetailSchema.parse(again.body);
+    expect(second.number).toBe(`PO-${year}-0002`);
+
+    const ordered = requisitionDetailSchema.parse(
+      (await request(app).get(prPath).set(as(officer.id))).body,
+    );
+    expect(ordered.status).toBe('PO_CREATED');
+    expect(ordered.purchaseOrders.map((order) => order.status)).toEqual(['CANCELLED', 'ISSUED']);
   });
 
   it('refuses once goods have arrived (409) and without a reason (400)', async () => {

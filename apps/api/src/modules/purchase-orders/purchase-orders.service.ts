@@ -238,7 +238,10 @@ export async function receivePurchaseOrder(
   return getPurchaseOrder(id, user);
 }
 
-/** Cancels an order before anything arrives; the reason is kept on the order. */
+/**
+ * Cancels an order before anything arrives, keeping the reason, and sends its requisition
+ * back to approved in the same transaction so it can be ordered again.
+ */
 export async function cancelPurchaseOrder(
   id: string,
   input: PurchaseOrderCancelInput,
@@ -247,6 +250,13 @@ export async function cancelPurchaseOrder(
   await prisma.$transaction(async (tx) => {
     const order = await lockPurchaseOrder(tx, id);
     await transitionPurchaseOrder(tx, order, 'CANCEL', { data: { cancelReason: input.reason } });
+    // The need is still approved: the requisition goes back to be ordered again (ADR-030).
+    await transitionRequisition(tx, {
+      id: order.requisitionId,
+      action: 'REOPEN',
+      user,
+      comment: `${order.number} cancelled: ${input.reason}`,
+    });
   });
   return getPurchaseOrder(id, user);
 }

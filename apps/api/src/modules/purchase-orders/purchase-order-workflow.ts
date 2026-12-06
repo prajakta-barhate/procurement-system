@@ -22,6 +22,7 @@ const ACTION_DONE: Record<PurchaseOrderAction, string> = {
 export interface LockedOrder {
   id: string;
   number: string;
+  requisitionId: string;
   status: PurchaseOrderStatus;
 }
 
@@ -31,7 +32,7 @@ export async function lockPurchaseOrder(
   id: string,
 ): Promise<LockedOrder> {
   const [row] = await tx.$queryRaw<LockedOrder[]>`
-    SELECT "id", "number", "status"::text AS "status"
+    SELECT "id", "number", "requisitionId", "status"::text AS "status"
     FROM "purchase_orders" WHERE "id" = ${id}::uuid FOR UPDATE`;
   if (!row) throw purchaseOrderNotFound(id);
   return row;

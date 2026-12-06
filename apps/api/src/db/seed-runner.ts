@@ -113,12 +113,19 @@ async function addRequisition(
   { data, history, order }: SeedRequisition,
 ) {
   const number = await nextDocumentNumber(tx, 'PR', data.createdAt);
-  await tx.purchaseRequisition.create({ data: { ...data, number, history: { create: history } } });
-  if (order) {
+  const orderNumber = order && (await nextDocumentNumber(tx, 'PO', order.data.orderDate));
+  // A cancelled order's reopening names the order, as the API's does.
+  const entries = history.map((entry) =>
+    entry.action === 'PO_CANCEL' && orderNumber
+      ? { ...entry, comment: `${orderNumber} cancelled: ${order.data.cancelReason ?? ''}` }
+      : entry,
+  );
+  await tx.purchaseRequisition.create({ data: { ...data, number, history: { create: entries } } });
+  if (order && orderNumber) {
     await tx.purchaseOrder.create({
       data: {
         ...order.data,
-        number: await nextDocumentNumber(tx, 'PO', order.data.orderDate),
+        number: orderNumber,
         requisitionId: data.id,
         lines: { create: order.lines },
       },

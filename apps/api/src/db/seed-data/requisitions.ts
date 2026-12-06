@@ -31,7 +31,10 @@ interface RequisitionPlan {
    * SUBMITTED plan the requester has since edited and resubmitted it.
    */
   rejection?: { by: 'MANAGER' | 'FINANCE'; comment: string };
-  /** For PO_CREATED: the order purchasing raised, and how far it has got. */
+  /**
+   * For PO_CREATED: the order purchasing raised, and how far it has got. On an APPROVED
+   * plan: an order that was cancelled, sending the requisition back to be ordered again.
+   */
   order?: OrderPlan;
 }
 
@@ -500,7 +503,7 @@ const ORDER_PLANS: readonly RequisitionPlan[] = [
   },
   {
     requester: 'Arjun Mehta',
-    status: 'PO_CREATED',
+    status: 'APPROVED',
     createdDaysAgo: 35,
     requiredInDays: 9,
     justification: 'UPS units for the control room',
@@ -535,7 +538,8 @@ function userNamed(name: string) {
 }
 
 /** The workflow actions that take a new requisition to the planned status. */
-function actionsFor({ status, rejection }: RequisitionPlan, aboveThreshold: boolean) {
+function actionsFor(plan: RequisitionPlan, aboveThreshold: boolean) {
+  const { status, rejection } = plan;
   const approvals: RequisitionAction[] = aboveThreshold ? ['APPROVE', 'APPROVE'] : ['APPROVE'];
   const rejected: RequisitionAction[] =
     rejection?.by === 'FINANCE' ? ['SUBMIT', 'APPROVE', 'REJECT'] : ['SUBMIT', 'REJECT'];
@@ -544,7 +548,10 @@ function actionsFor({ status, rejection }: RequisitionPlan, aboveThreshold: bool
     SUBMITTED: rejection ? [...rejected, 'SUBMIT'] : ['SUBMIT'],
     CANCELLED: ['CANCEL'],
     MANAGER_APPROVED: ['SUBMIT', 'APPROVE'],
-    APPROVED: ['SUBMIT', ...approvals],
+    // An approved plan with an order had it cancelled, which sent it back to approved.
+    APPROVED: plan.order
+      ? ['SUBMIT', ...approvals, 'CREATE_PO', 'REOPEN']
+      : ['SUBMIT', ...approvals],
     REJECTED: rejected,
     PO_CREATED: ['SUBMIT', ...approvals, 'CREATE_PO'],
   };
@@ -629,7 +636,8 @@ export interface SeedRequisition {
 const RECEIPT_DAYS: Partial<Record<PurchaseOrderStatus, number>> = {
   PARTIALLY_RECEIVED: 3,
   RECEIVED: 5,
-  CANCELLED: 2,
+  // The day after ordering, when the requisition's history records it going back.
+  CANCELLED: 1,
 };
 
 /**
