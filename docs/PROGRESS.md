@@ -81,14 +81,17 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 - [x] Stage checklist run (2026-12-06): automated ✅ (`npm run verify`: 203 tests; convention check caught 16 uncatalogued shared files, now listed). Manual 1–8 ✅: role walkthrough on the live API for all 5 roles; self-review found and fixed category sorting (enum order ≠ label order). 2 "checked in the browser" items and 9 (hand-over) wait for the owner's demo. N/A: transactions and workflow (none in this step)
 - [x] Fixed: the Docker dev container still had the packages from its first start, so the form packages added in Step 3 were missing there (error overlay). Restarted it; new `npm run check:dev` makes the running dev server compile every web module, and is part of the stage checklist
 - Quantities themselves are entered on requisition lines (Step 5) and received on PO lines (Step 7), using the rules added here.
-- [ ] Demo checked by owner
+- [x] Demo checked by owner (2026-12-06, go-ahead for Step 5)
 
 ## Step 5 — Feature 3: Purchase requisition
 
-- [ ] Shared schemas + workflow table (draft, submit, cancel)
-- [ ] PR models, migration, numbering, seed
-- [ ] API + tests
-- [ ] Web form with line items, list, detail + tests
+- [x] Shared: requisition schemas (input, form with per-line unit, summary, detail with `allowedActions`, list query), workflow table (draft → submitted / cancelled, owner-only), IST business dates, `quantitySchema`, exact on-screen estimates (`estimateLineTotal`, `addMoney`)
+- [x] PR models, migration (check constraints on amounts and quantities), yearly PR-YYYY-NNNN numbering from `DocumentSequence`, seed of 9 PRs (DRAFT 3, SUBMITTED 4, CANCELLED 2; one total exactly ₹50,000.00)
+- [x] API: create, list (mine, status, department, raised from/to, search, sort by total), details, edit (lines replaced), submit, cancel; department from the requester; inactive or deleted items and vendors → 409; past date or fractional count → 400 on the field; status changes only through `requisition-workflow.ts` + 21 Supertest tests (concurrent numbering, concurrent submits)
+- [x] Web: list with filters, details with lines and server total, Submit and Cancel through confirmation dialogs, create and edit form with dynamic lines (item picker prefills unit and price, live exact estimate), unsaved-changes guard + 25 RTL tests
+- [x] Reuse: new shared `Table` (DataTable now builds on it), `DateRangeFilter`, `RequisitionStatusBadge`, `mutedTextVariants`, badge tones blue and amber, `FormField labelHidden`, `createRecordApi` list schema and `useAction`, `useActiveItems` / `useActiveVendors`; `useRecordForm` maps nested server errors (`lines.0.quantity`)
+- [x] Performance: pages load on first visit (main bundle 697 → 498 kB, 211 → 154 kB gzipped; the size warning is gone); forms re-render on every keystroke only when a hint depends on the values; line totals re-render per line; requisition lists use one query with line counts (no N+1)
+- [x] Stage checklist run (2026-12-06): automated ✅ (`npm run verify`: 296 tests: shared 94, API 106, web 96; `npm run check:dev`: 71 modules). Manual 1, 3, 4, 6, 7, 8 ✅: live API walkthrough (officer create → 403; another requester sees no actions and submit → 403; owner submit → SUBMITTED; edit after submit → 409 INVALID_TRANSITION). Self-review fixes: no Submit button for a draft without lines; inactive items and vendors kept in the pickers when editing; dates shown in India time. Browser look-and-feel and keyboard pass (2, 5) wait for the owner's demo
 - [ ] Demo checked by owner
 
 ## Step 6 — Feature 4: Approval workflow
@@ -135,3 +138,5 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 
 - Local environment (checked 2026-12-05): Node 26.14, npm 11.21, Git, GitHub CLI (logged in) and Docker 29.10. Docker Desktop must be running for the database and the API tests.
 - Coverage report (project DoD B) is not set up yet; planned for Step 9.
+- Step 5: the requisition department filter lists the departments of the demo users (there is no departments endpoint yet). The item and vendor pickers load up to 100 active records each; a searchable picker is needed beyond that.
+- Step 5: approval history (`ApprovalAction`) and the approver side arrive in Step 6.

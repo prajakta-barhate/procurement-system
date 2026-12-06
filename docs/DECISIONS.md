@@ -337,3 +337,21 @@ These are short notes on each significant decision and the trade-off it accepts.
 - **Second-feature extraction:** what vendors and items share became shared code instead of a copy: `useRecordForm`, `FormActions`, `createRecordApi`, `DeleteRecordDialog`, `RecordStatusBadge`, `RecordActions`, `FilterSelect` on the web; `withWriteErrors`, `activeRecord`, `searchFields` in the API.
 
 **Consequences:** Vendor code was refactored onto the shared pieces with its tests unchanged and passing. Later features (requisitions, orders) start from these pieces.
+
+## ADR-023 — Purchase requisition details (Step 5)
+
+**Context:** Requisitions are the first document with lines, a number and a status workflow. Orders (Step 7) follow the same shape.
+
+**Decision:**
+
+- **Department comes from the requester**, not from the input, so nobody raises a requisition on another department's budget.
+- **Editing replaces all lines** in one transaction (the form always sends every line). Each item may appear once per requisition (unique index); quantities are combined instead.
+- **Drafts are lenient, submit is strict.** A draft may be saved without lines. Submit re-checks everything (at least one line, items and vendor still active, required-by not past), since data can change between saving and submitting.
+- **Numbers** come from `DocumentSequence` (prefix + year in India time) with one `INSERT … ON CONFLICT … RETURNING` inside the creating transaction: concurrent creates get distinct numbers and a failed create uses none.
+- **Status changes** go only through `requisition-workflow.ts`: owner and state-table check, then an update with the old status in the `where`. Of two simultaneous actions one wins and the other gets 409. Only the requester may edit, submit or cancel (also for admins).
+- **Totals** are computed by the API with `Decimal` (half-up per line, then summed). The form shows an exact integer-maths estimate while typing (`estimateLineTotal`); the saved page shows the server's figures.
+- **Submit happens on the details page**, after a confirmation, so the requisition is always seen as saved (server totals) before it goes for approval.
+- **Items or vendors that became inactive** stay in the pickers of an existing draft, labelled inactive, so editing does not silently drop them; submit refuses them.
+- **Pages are loaded on first visit** (React Router `lazy`), because the single bundle passed 500 kB as features grew.
+
+**Consequences:** Purchase orders reuse the document-number helper, the workflow-module pattern, `Table`, `useAction` and the status-badge pattern. The approval steps (Step 6) extend the transition table and add history without changing these rules.
