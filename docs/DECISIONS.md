@@ -415,3 +415,18 @@ These are short notes on each significant decision and the trade-off it accepts.
 - **The printable order is a plain page outside the app layout** printed with the browser, not a generated PDF (no new dependency).
 
 **Consequences:** The dashboard (Step 8) counts open orders with `OPEN_PURCHASE_ORDER_STATUSES` and approved requisitions without an order straight from the requisition status.
+
+## ADR-029 — Pending purchase dashboard (Step 8)
+
+**Context:** Step 8 adds the dashboard. The plan left open who sees it, what the filters mean and how to draw the charts without a chart library.
+
+**Decision:**
+
+- **The dashboard is the start page, for every role.** Its figures are company-wide or per department, nothing personal, and each role gets links to where it acts (approvers to Approvals, purchase officers to New purchase order).
+- **One endpoint returns every figure** (`GET /api/dashboard/summary`), computed in the database with `groupBy` and a few small reads; totals are summed on the server as decimals.
+- **The date filter means "raised" for requisitions and "ordered" for purchase orders**, the same as on their lists, so a figure and the list it links to agree. The department filter applies to orders through their requisition.
+- **"Still to be delivered"** is the remaining quantity × agreed price of each line on open orders, rounded per line.
+- **Charts are plain HTML and CSS bars** (no chart dependency): counts by status in workflow order, one hue, the count at each bar's end, value and share on hover or focus and in each bar's accessible name. The colour passed the dataviz palette check.
+- **The old Home page and its system status card were removed**; `/api/health` stays for monitoring.
+
+**Consequences:** No trend over time (that would need a time-series form); the pending tables show the five oldest and link to the full, filtered lists.

@@ -456,10 +456,10 @@ The six required features are built **separately, one step at a time**.
 
 ### Step 8 — Feature 6: Pending purchase dashboard
 
-- [ ] Shared `DashboardSummary` schema
-- [ ] API: `/dashboard/summary` with date and department filters (counts by status, awaiting approval, approved without PO, open POs, pending values)
-- [ ] Tests: dashboard figures against known seed data
-- [ ] Web: KPI cards, status charts, three pending tables, filters
+- [x] Shared `DashboardSummary` schema
+- [x] API: `/dashboard/summary` with date and department filters (counts by status, awaiting approval, approved without PO, open POs, pending values)
+- [x] Tests: dashboard figures against known seed data
+- [x] Web: KPI cards, status charts, three pending tables, filters
 - **Demo:** the dashboard numbers change as a PR moves through approval and into a PO.
 
 ### Step 9 — Hardening

@@ -126,8 +126,10 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 
 ## Step 8 — Feature 6: Pending purchase dashboard
 
-- [ ] Summary API + filters + tests
-- [ ] Web KPIs, charts, pending tables, filters
+- [x] Shared `dashboardQuerySchema` (from/to, department; end before start refused on `to`) and `dashboardSummarySchema`; `amountSchema` for totals that may be 0.00 + unit tests
+- [x] API: `GET /api/dashboard/summary` for every signed-in role: requisitions and orders by status (every status, zeros included, in workflow order), awaiting approval, approved without an order and open orders (count, value, the 5 oldest), and the value still to be delivered; requisitions filtered by date raised, orders by order date, both by department. `lib/date-range.ts` now shared by the requisition and order lists. 6 Supertest tests against the seed's known figures (57 awaiting = ₹32,67,031.00; 3 approved, not ordered; 5 open orders, ₹1,81,350.00 to deliver), department and date filters, 400, 401
+- [x] Web: the dashboard is the start page ("Dashboard" in the menu replaces Home): four stat tiles (links go to Approvals or New purchase order for those who act, else to the filtered list), requisitions and orders by status as single-hue bars (each bar links to the filtered list; hover or focus shows value and share), three tables of the oldest pending documents (overdue deliveries marked), department and date filters kept in the URL and carried into the links; figures refetched on every visit + RTL tests. Colours checked with the dataviz palette validator (brand blue on white passes)
+- [x] Stage checklist run (2026-12-06): automated ✅ (`npm run verify`: 503 tests: shared 177, API 171, web 155; `npm run check:dev`: 99 modules). Live API as Priya: figures match the dev data (includes the order raised during the Step 7 check), bad range 400, no user 401. Browser look-and-feel, chart hover and keyboard pass wait for the owner's demo
 - [ ] Demo checked by owner
 
 ## Step 9 — Hardening
