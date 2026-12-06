@@ -1,3 +1,4 @@
+import { todayIsoDate } from '@procurement/shared';
 import { describe, expect, it } from 'vitest';
 import { seedDatabase } from '../src/db/seed-runner.js';
 import { prisma } from '../src/lib/prisma.js';
@@ -71,6 +72,25 @@ describe('seedDatabase', () => {
         const expected = order.status === 'RECEIVED' ? order.lines.length : 0;
         expect(received, order.number).toBe(expected);
       }
+    }
+  });
+
+  it('dates open orders mostly ahead of today, with one overdue', async () => {
+    await seedDatabase(prisma, NOW);
+
+    const open = await prisma.purchaseOrder.findMany({
+      where: { status: { in: ['ISSUED', 'PARTIALLY_RECEIVED'] } },
+      select: { number: true, orderDate: true, expectedDeliveryDate: true },
+    });
+    const today = new Date(todayIsoDate(NOW));
+    const overdue = open.filter((o) => o.expectedDeliveryDate && o.expectedDeliveryDate < today);
+    expect(open).toHaveLength(5);
+    expect(overdue).toHaveLength(1);
+    for (const order of open) {
+      expect(order.expectedDeliveryDate, order.number).not.toBeNull();
+      expect(order.expectedDeliveryDate?.getTime(), order.number).toBeGreaterThanOrEqual(
+        order.orderDate.getTime(),
+      );
     }
   });
 

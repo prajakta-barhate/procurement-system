@@ -39,7 +39,11 @@ interface OrderPlan {
   status: PurchaseOrderStatus;
   /** 1-based position in the seed vendor list (an active vendor). */
   vendor: number;
-  deliveryInDays: number;
+  /**
+   * Expected delivery in days from today, so open orders stay mostly due ahead whenever
+   * the seed runs; negative for past deliveries (and the one overdue order).
+   */
+  dueInDays: number;
   cancelReason?: string;
 }
 
@@ -424,7 +428,7 @@ const ORDER_PLANS: readonly RequisitionPlan[] = [
       [1, '1'],
       [4, '1'],
     ],
-    order: { status: 'ISSUED', vendor: 2, deliveryInDays: 7 },
+    order: { status: 'ISSUED', vendor: 2, dueInDays: 7 },
   },
   {
     requester: 'Arjun Mehta',
@@ -433,7 +437,7 @@ const ORDER_PLANS: readonly RequisitionPlan[] = [
     requiredInDays: 12,
     justification: 'Ceiling fans for the loading bay',
     lines: [[19, '10']],
-    order: { status: 'ISSUED', vendor: 5, deliveryInDays: 10 },
+    order: { status: 'ISSUED', vendor: 5, dueInDays: 12 },
   },
   {
     requester: 'Sneha Patil',
@@ -446,7 +450,7 @@ const ORDER_PLANS: readonly RequisitionPlan[] = [
       [7, '6'],
       [10, '40'],
     ],
-    order: { status: 'ISSUED', vendor: 4, deliveryInDays: 5 },
+    order: { status: 'ISSUED', vendor: 4, dueInDays: 5 },
   },
   {
     requester: 'Karan Malhotra',
@@ -458,7 +462,7 @@ const ORDER_PLANS: readonly RequisitionPlan[] = [
       [12, '3'],
       [11, '3'],
     ],
-    order: { status: 'PARTIALLY_RECEIVED', vendor: 3, deliveryInDays: 14 },
+    order: { status: 'PARTIALLY_RECEIVED', vendor: 3, dueInDays: 9 },
   },
   {
     requester: 'Priya Sharma',
@@ -470,7 +474,7 @@ const ORDER_PLANS: readonly RequisitionPlan[] = [
       [2, '4'],
       [3, '4'],
     ],
-    order: { status: 'PARTIALLY_RECEIVED', vendor: 2, deliveryInDays: 12 },
+    order: { status: 'PARTIALLY_RECEIVED', vendor: 2, dueInDays: -2 },
   },
   {
     requester: 'Arjun Mehta',
@@ -483,7 +487,7 @@ const ORDER_PLANS: readonly RequisitionPlan[] = [
       [23, '10'],
       [25, '3'],
     ],
-    order: { status: 'RECEIVED', vendor: 10, deliveryInDays: 20 },
+    order: { status: 'RECEIVED', vendor: 10, dueInDays: -40 },
   },
   {
     requester: 'Sneha Patil',
@@ -492,7 +496,7 @@ const ORDER_PLANS: readonly RequisitionPlan[] = [
     requiredInDays: 1,
     justification: 'Filing cabinets for the records room',
     lines: [[13, '3']],
-    order: { status: 'RECEIVED', vendor: 3, deliveryInDays: 25 },
+    order: { status: 'RECEIVED', vendor: 3, dueInDays: -50 },
   },
   {
     requester: 'Arjun Mehta',
@@ -504,7 +508,7 @@ const ORDER_PLANS: readonly RequisitionPlan[] = [
     order: {
       status: 'CANCELLED',
       vendor: 5,
-      deliveryInDays: 10,
+      dueInDays: -15,
       cancelReason: 'Vendor could not supply before the shutdown; reorder next quarter',
     },
   },
@@ -633,6 +637,7 @@ const RECEIPT_DAYS: Partial<Record<PurchaseOrderStatus, number>> = {
  * has its first line in, a received one everything; prices are the requisition's.
  */
 function buildOrder(
+  now: Date,
   plan: RequisitionPlan,
   n: number,
   lines: readonly {
@@ -648,6 +653,10 @@ function buildOrder(
   const order = plan.order;
   if (!order) return undefined;
   const changedAt = new Date(orderedAt.getTime() + (RECEIPT_DAYS[order.status] ?? 0) * DAY_MS);
+  const orderDate = new Date(todayIsoDate(orderedAt));
+  const due = new Date(todayIsoDate(new Date(now.getTime() + order.dueInDays * DAY_MS)));
+  if (due < orderDate)
+    throw new Error(`Seed order for "${plan.justification}" is due before it is placed`);
   const receivedOf = (position: number, quantity: string) => {
     if (order.status === 'RECEIVED') return quantity;
     return order.status === 'PARTIALLY_RECEIVED' && position === 0 ? quantity : '0';
@@ -658,10 +667,8 @@ function buildOrder(
       vendorId: at(VENDORS, order.vendor, 'vendor').id,
       createdById: userNamed(PURCHASE_OFFICER).id,
       status: order.status,
-      orderDate: new Date(todayIsoDate(orderedAt)),
-      expectedDeliveryDate: new Date(
-        todayIsoDate(new Date(orderedAt.getTime() + order.deliveryInDays * DAY_MS)),
-      ),
+      orderDate,
+      expectedDeliveryDate: due,
       totalAmount: sumAmounts(lines.map((line) => line.lineTotal)),
       notes: null,
       receivedAt: order.status === 'RECEIVED' ? changedAt : null,
@@ -719,7 +726,7 @@ export function buildSeedRequisitions(
     );
 
     const orderedAt = history.find((entry) => entry.action === 'PO_CREATE')?.createdAt;
-    const order = orderedAt ? buildOrder(plan, n, lines, orderedAt) : undefined;
+    const order = orderedAt ? buildOrder(now, plan, n, lines, orderedAt) : undefined;
 
     return {
       history,
