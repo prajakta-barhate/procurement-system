@@ -1,18 +1,25 @@
 import type { ApprovalActionType, RequisitionStatus, Role } from '../enums.js';
-import { FINANCE_APPROVER_ROLES, MANAGER_APPROVER_ROLES, hasRole } from '../permissions.js';
+import {
+  FINANCE_APPROVER_ROLES,
+  MANAGER_APPROVER_ROLES,
+  PURCHASE_ORDER_ROLES,
+  hasRole,
+} from '../permissions.js';
 
 /*
  * The requisition state machine, defined once. The API changes a status only through
  * these rules (apps/api requisition-workflow.ts); the web shows the actions they allow.
- * Purchase order creation (APPROVED → PO_CREATED) is added in Step 7.
  */
 
-/** The workflow endpoints: POST /requisitions/:id/<action in lower case>. */
-export const REQUISITION_ACTIONS = ['SUBMIT', 'CANCEL', 'APPROVE', 'REJECT'] as const;
+/**
+ * The workflow steps. Each is POST /requisitions/:id/<action in lower case>, except
+ * CREATE_PO, which is POST /purchase-orders (it creates the order in the same transaction).
+ */
+export const REQUISITION_ACTIONS = ['SUBMIT', 'CANCEL', 'APPROVE', 'REJECT', 'CREATE_PO'] as const;
 export type RequisitionAction = (typeof REQUISITION_ACTIONS)[number];
 
-/** Who takes a step: the requester, or the approver of that step. */
-export type RequisitionActor = 'OWNER' | 'MANAGER' | 'FINANCE';
+/** Who takes a step: the requester, the approver of that step, or purchasing. */
+export type RequisitionActor = 'OWNER' | 'MANAGER' | 'FINANCE' | 'PURCHASING';
 
 export interface RequisitionTransition {
   to: RequisitionStatus;
@@ -48,6 +55,9 @@ const TRANSITIONS: Partial<
   },
   REJECTED: {
     SUBMIT: { to: 'SUBMITTED', actor: 'OWNER', record: 'RESUBMIT' },
+  },
+  APPROVED: {
+    CREATE_PO: { to: 'PO_CREATED', actor: 'PURCHASING', record: 'PO_CREATE' },
   },
 };
 
@@ -101,6 +111,8 @@ export function actorRefusal(
 ): ActorRefusal | undefined {
   const isOwner = requisition.requesterId === user.id;
   if (actor === 'OWNER') return isOwner ? undefined : 'NOT_OWNER';
+  // Ordering is not a decision about the need, so an admin may order their own requisition.
+  if (actor === 'PURCHASING') return hasRole(user.role, PURCHASE_ORDER_ROLES) ? undefined : 'ROLE';
   // Nobody approves or rejects their own requisition, admins included.
   if (isOwner) return 'OWN_REQUISITION';
   const roles = actor === 'MANAGER' ? MANAGER_APPROVER_ROLES : FINANCE_APPROVER_ROLES;
@@ -147,7 +159,7 @@ export function approvalStepsFor(user: Omit<ActingUser, 'id'>): ApprovalStep[] {
   return steps;
 }
 
-export type ApproverStep = Exclude<RequisitionActor, 'OWNER'>;
+export type ApproverStep = Extract<RequisitionActor, 'MANAGER' | 'FINANCE'>;
 
 /**
  * Who approves a requisition in `status` next: the step it waits at, or, for a draft or a

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   approvalActionTypeSchema,
+  purchaseOrderStatusSchema,
   recordStatusSchema,
   requisitionStatusSchema,
   roleSchema,
@@ -154,6 +155,10 @@ export const requisitionDetailSchema = requisitionSummarySchema.extend({
    */
   nextApprovers: z
     .object({ step: z.enum(['MANAGER', 'FINANCE']), users: z.array(userRefSchema) })
+    .nullable(),
+  /** The order raised from it, once purchasing has ordered it. */
+  purchaseOrder: z
+    .object({ id: z.uuid(), number: z.string(), status: purchaseOrderStatusSchema })
     .nullable(),
 });
 export type RequisitionDetail = z.infer<typeof requisitionDetailSchema>;

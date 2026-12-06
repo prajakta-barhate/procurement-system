@@ -106,6 +106,22 @@ export const REQUISITION_STATUS_LABELS: Record<RequisitionStatus, string> = {
   CANCELLED: 'Cancelled',
 };
 
+export const PURCHASE_ORDER_STATUSES = [
+  'ISSUED',
+  'PARTIALLY_RECEIVED',
+  'RECEIVED',
+  'CANCELLED',
+] as const;
+export const purchaseOrderStatusSchema = z.enum(PURCHASE_ORDER_STATUSES);
+export type PurchaseOrderStatus = z.infer<typeof purchaseOrderStatusSchema>;
+
+export const PURCHASE_ORDER_STATUS_LABELS: Record<PurchaseOrderStatus, string> = {
+  ISSUED: 'Issued',
+  PARTIALLY_RECEIVED: 'Partly received',
+  RECEIVED: 'Received',
+  CANCELLED: 'Cancelled',
+};
+
 /** What a requisition's history records for each status change. */
 export const APPROVAL_ACTION_TYPES = [
   'SUBMIT',

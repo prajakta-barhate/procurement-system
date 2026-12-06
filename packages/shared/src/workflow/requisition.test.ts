@@ -36,6 +36,7 @@ describe('requisition transitions', () => {
     ['MANAGER_APPROVED', 'APPROVE', 'APPROVED', 'APPROVED'],
     ['MANAGER_APPROVED', 'REJECT', 'REJECTED', 'REJECTED'],
     ['REJECTED', 'SUBMIT', 'SUBMITTED', 'SUBMITTED'],
+    ['APPROVED', 'CREATE_PO', 'PO_CREATED', 'PO_CREATED'],
   ];
 
   it.each(LEGAL)('%s + %s → %s (below threshold), %s (above)', (from, action, low, high) => {
@@ -65,6 +66,10 @@ describe('requisition transitions', () => {
       record: 'FINANCE_APPROVE',
     });
     expect(resolveRequisitionTransition('REJECTED', 'SUBMIT', below)?.record).toBe('RESUBMIT');
+    expect(resolveRequisitionTransition('APPROVED', 'CREATE_PO', below)).toMatchObject({
+      actor: 'PURCHASING',
+      record: 'PO_CREATE',
+    });
   });
 
   it('lets the owner edit only drafts and rejected requisitions', () => {
@@ -109,7 +114,11 @@ describe('allowedRequisitionActions', () => {
     ['MANAGER_APPROVED', user('APPROVER_FINANCE'), ['APPROVE', 'REJECT']],
     ['MANAGER_APPROVED', user('APPROVER_MANAGER'), []],
     ['MANAGER_APPROVED', user('ADMIN', OPS), ['APPROVE', 'REJECT']],
-    ['APPROVED', user('ADMIN'), []],
+    ['APPROVED', user('ADMIN'), ['CREATE_PO']],
+    ['APPROVED', user('PURCHASE_OFFICER', OPS), ['CREATE_PO']],
+    ['APPROVED', user('APPROVER_FINANCE'), []],
+    ['APPROVED', owner, []],
+    ['PO_CREATED', user('PURCHASE_OFFICER'), []],
     ['DRAFT', user('ADMIN'), []],
   ] as const)('%s as %j → %j', (status, acting, actions) => {
     expect(allowedRequisitionActions(pr(status), acting)).toEqual(actions);
