@@ -1,6 +1,7 @@
 import type { Item, ItemInput, ItemListQuery, ItemUpdate, Paginated } from '@procurement/shared';
 import type { Prisma, Item as ItemRow } from '../../generated/prisma/client.js';
 import { NotFoundError } from '../../lib/errors.js';
+import { moneyString } from '../../lib/money.js';
 import { withoutUndefined } from '../../lib/objects.js';
 import { pageMeta, toSkipTake } from '../../lib/pagination.js';
 import { fieldConflict, withWriteErrors } from '../../lib/prisma-errors.js';
@@ -11,7 +12,7 @@ import { activeRecord, softDeleteData } from '../../lib/soft-delete.js';
 function toItem({ deletedAt, estimatedUnitPrice, createdAt, updatedAt, ...rest }: ItemRow): Item {
   return {
     ...rest,
-    estimatedUnitPrice: estimatedUnitPrice.toFixed(2),
+    estimatedUnitPrice: moneyString(estimatedUnitPrice),
     createdAt: createdAt.toISOString(),
     updatedAt: updatedAt.toISOString(),
   };

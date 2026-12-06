@@ -51,3 +51,10 @@ export class ConflictError extends AppError {
     super(409, 'CONFLICT', message, details);
   }
 }
+
+/** A status change the workflow does not allow from the current status (409). */
+export class InvalidTransitionError extends AppError {
+  constructor(message: string) {
+    super(409, 'INVALID_TRANSITION', message);
+  }
+}

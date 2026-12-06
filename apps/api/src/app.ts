@@ -5,6 +5,7 @@ import { errorHandler } from './middleware/error-handler.js';
 import { notFound } from './middleware/not-found.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { itemsRouter } from './modules/items/items.routes.js';
+import { requisitionsRouter } from './modules/requisitions/requisitions.routes.js';
 import { usersRouter } from './modules/users/users.routes.js';
 import { vendorsRouter } from './modules/vendors/vendors.routes.js';
 
@@ -24,6 +25,7 @@ export function createApp({ webDistDir }: AppOptions = {}): Express {
   app.use('/api/users', usersRouter);
   app.use('/api/vendors', vendorsRouter);
   app.use('/api/items', itemsRouter);
+  app.use('/api/requisitions', requisitionsRouter);
   app.use('/api', notFound);
 
   if (webDistDir) {

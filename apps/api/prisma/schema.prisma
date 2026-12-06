@@ -18,25 +18,27 @@ enum Role {
 }
 
 model Department {
-  id        String   @id @default(uuid()) @db.Uuid
-  code      String   @unique
-  name      String
-  users     User[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String                @id @default(uuid()) @db.Uuid
+  code         String                @unique
+  name         String
+  users        User[]
+  requisitions PurchaseRequisition[]
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
 
   @@map("departments")
 }
 
 model User {
-  id           String     @id @default(uuid()) @db.Uuid
+  id           String                @id @default(uuid()) @db.Uuid
   name         String
-  email        String     @unique
+  email        String                @unique
   role         Role
-  departmentId String     @db.Uuid
-  department   Department @relation(fields: [departmentId], references: [id])
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  departmentId String                @db.Uuid
+  department   Department            @relation(fields: [departmentId], references: [id])
+  requisitions PurchaseRequisition[]
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
 
   @@index([departmentId])
   @@map("users")
@@ -56,8 +58,8 @@ enum PaymentTerms {
 }
 
 model Vendor {
-  id            String       @id @default(uuid()) @db.Uuid
-  code          String       @unique
+  id            String                @id @default(uuid()) @db.Uuid
+  code          String                @unique
   name          String
   contactPerson String
   email         String
@@ -65,10 +67,11 @@ model Vendor {
   gstin         String
   address       String
   paymentTerms  PaymentTerms
-  status        RecordStatus @default(ACTIVE)
+  requisitions  PurchaseRequisition[]
+  status        RecordStatus          @default(ACTIVE)
   deletedAt     DateTime?
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
 
   @@index([deletedAt, status])
   @@index([name])
@@ -96,19 +99,81 @@ enum ItemCategory {
 }
 
 model Item {
-  id                 String        @id @default(uuid()) @db.Uuid
-  code               String        @unique
+  id                 String            @id @default(uuid()) @db.Uuid
+  code               String            @unique
   name               String
-  description        String        @default("")
+  description        String            @default("")
   category           ItemCategory
   unitOfMeasure      UnitOfMeasure
-  estimatedUnitPrice Decimal       @db.Decimal(12, 2)
-  status             RecordStatus  @default(ACTIVE)
+  estimatedUnitPrice Decimal           @db.Decimal(12, 2)
+  status             RecordStatus      @default(ACTIVE)
+  requisitionLines   RequisitionLine[]
   deletedAt          DateTime?
-  createdAt          DateTime      @default(now())
-  updatedAt          DateTime      @updatedAt
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
 
   @@index([deletedAt, status, category])
   @@index([name])
   @@map("items")
+}
+
+enum RequisitionStatus {
+  DRAFT
+  SUBMITTED
+  MANAGER_APPROVED
+  APPROVED
+  REJECTED
+  PO_CREATED
+  CANCELLED
+}
+
+model PurchaseRequisition {
+  id                String            @id @default(uuid()) @db.Uuid
+  number            String            @unique
+  requesterId       String            @db.Uuid
+  requester         User              @relation(fields: [requesterId], references: [id])
+  departmentId      String            @db.Uuid
+  department        Department        @relation(fields: [departmentId], references: [id])
+  requiredBy        DateTime          @db.Date
+  justification     String
+  preferredVendorId String?           @db.Uuid
+  preferredVendor   Vendor?           @relation(fields: [preferredVendorId], references: [id])
+  status            RequisitionStatus @default(DRAFT)
+  totalAmount       Decimal           @default(0) @db.Decimal(14, 2)
+  lines             RequisitionLine[]
+  submittedAt       DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@index([status, createdAt])
+  @@index([requesterId, createdAt])
+  @@index([departmentId, createdAt])
+  @@index([createdAt])
+  @@map("purchase_requisitions")
+}
+
+model RequisitionLine {
+  id                 String              @id @default(uuid()) @db.Uuid
+  requisitionId      String              @db.Uuid
+  requisition        PurchaseRequisition @relation(fields: [requisitionId], references: [id], onDelete: Cascade)
+  itemId             String              @db.Uuid
+  item               Item                @relation(fields: [itemId], references: [id])
+  position           Int
+  quantity           Decimal             @db.Decimal(12, 3)
+  estimatedUnitPrice Decimal             @db.Decimal(12, 2)
+  lineTotal          Decimal             @db.Decimal(14, 2)
+
+  @@unique([requisitionId, itemId])
+  @@index([itemId])
+  @@map("requisition_lines")
+}
+
+/// One counter per document type and year, e.g. PR 2026 → PR-2026-0007 (ADR-006).
+model DocumentSequence {
+  prefix    String
+  year      Int
+  lastValue Int
+
+  @@id([prefix, year])
+  @@map("document_sequences")
 }
