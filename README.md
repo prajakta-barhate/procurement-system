@@ -79,8 +79,17 @@ This prototype has no real sign-in: the user dropdown at the top is provided onl
 
 The route: Draft → Submitted → (manager) → Approved, or, above ₹50,000, → Manager approved → (finance) → Approved. A rejection at either step returns it to the requester, who edits and resubmits it. Each approve or reject decision gets an `APR-YYYY-NNNN` number.
 
-Once approved, a purchase officer (or an admin) raises a purchase order from it (Purchase orders → New purchase order, or "Create purchase order" on the requisition), records goods as they arrive, and can print the order for the vendor. An order can be cancelled, with a reason, until something arrives.
+Once approved, a purchase officer (or an admin) raises a purchase order from it (Purchase orders → New purchase order, or "Create purchase order" on the requisition), records goods as they arrive, and can print the order for the vendor. An order can be cancelled, with a reason, until something arrives; its requisition then goes back to Approved so it can be ordered again.
 
 The dashboard (the start page) shows what is waiting for approval, for an order and for delivery, with requisitions and orders by status; filter it by department and date.
 
 The seed fills about 15 requisitions waiting for each of the IT managers, the Operations managers and finance, plus a few for Administration and HR. Run `npm run db:seed` at any time: it adds what is missing and never changes or deletes what is there.
+
+## Known limits and next steps
+
+This is a prototype; these are deliberate limits, each a candidate for a next step:
+
+- **Sign-in:** the user dropdown stands in for real sign-in (ADR-001, ADR-027).
+- **Deliveries:** receiving adds to each line's received quantity; there is no record of each delivery (date, delivery note, who received it). A next step is a goods receipt per delivery with its own number.
+- **One order per requisition at a time:** a requisition is ordered whole from one vendor; splitting it across vendors is not supported.
+- **Dashboard:** current position only, no trends over time.

@@ -398,7 +398,7 @@ These are short notes on each significant decision and the trade-off it accepts.
 
 **Context:** The owner asked for a user icon and a sign-out icon, and decided against a sign-in page: the user dropdown in the header stays the only way to pick a demo user.
 
-**Decision:** Signing out is a client-side flag (kept in local storage) that shows a signed-out screen with "Sign in again", which returns as the same user. An ⓘ beside the dropdown explains that it is a prototype provision and that the server still enforces every role rule (ADR-014). The screens do not tell people to switch users.
+**Decision:** Signing out is a client-side flag (kept in local storage) that shows a signed-out screen with "Sign in again", which returns as the same user. An ⓘ beside the dropdown explains that it is a prototype provision and that the server still enforces every role rule (ADR-001). The screens do not tell people to switch users.
 
 **Consequences:** No session or password exists to secure; a real deployment replaces the dropdown, the `x-user-id` header and this flag with company sign-in.
 
@@ -410,7 +410,7 @@ These are short notes on each significant decision and the trade-off it accepts.
 
 - **One order per requisition, covering every line** in the approved quantity. Only the unit price may change (the vendor's quote); the server recomputes every total. Splitting a requisition across vendors is out of scope.
 - **Raising an order is the requisition's `CREATE_PO` move**, made in the same transaction as the order and its number, so a refused order leaves no PO number used and the requisition still APPROVED.
-- **Cancelling an order leaves its requisition PO_CREATED.** The order shows the reason; re-ordering would need a new requisition. This keeps both state machines one-way.
+- **Cancelling an order leaves its requisition PO_CREATED** (superseded by ADR-030). The order shows the reason; re-ordering would need a new requisition. This keeps both state machines one-way.
 - **Receiving locks the order row** (`SELECT … FOR UPDATE`) so two receipts at once can never take a line past its ordered quantity. Each receipt adds to the received quantity; there is no receipt-by-receipt history (only the date it became fully received).
 - **The printable order is a plain page outside the app layout** printed with the browser, not a generated PDF (no new dependency).
 
@@ -430,3 +430,17 @@ These are short notes on each significant decision and the trade-off it accepts.
 - **The old Home page and its system status card were removed**; `/api/health` stays for monitoring.
 
 **Consequences:** No trend over time (that would need a time-series form); the pending tables show the five oldest and link to the full, filtered lists.
+
+## ADR-030 — A cancelled order sends its requisition back to approved
+
+**Context:** ADR-028 left a requisition PO_CREATED when its order was cancelled, so an approved need could never be ordered again without raising and approving a new requisition. That is a dead end in the demo and not how purchasing works.
+
+**Decision:**
+
+- **Cancelling an order moves its requisition PO_CREATED → APPROVED** in the same transaction, through the requisition table's new `REOPEN` step (actor: purchasing). The history records `PO_CANCEL` ("Purchase order cancelled, back to approved") with the order number and the reason.
+- **`REOPEN` is never offered on the requisition page**: it happens only by cancelling the order (`allowedRequisitionActions` lists only the page's actions).
+- **A requisition can have several orders, at most one not cancelled.** The unique keys on `purchase_orders.requisitionId` and `purchase_order_lines.requisitionLineId` became plain indexes. "At most one" is kept by the workflow: an order is raised only from APPROVED, under the requisition's status check, and cancelling is the only way back.
+- **The requisition detail returns `purchaseOrders`** (oldest first) instead of one `purchaseOrder`; the page lists each with its status.
+- **The seed's cancelled order** now leaves its requisition APPROVED, so the dashboard has 4 approved requisitions waiting for an order.
+
+**Consequences:** An existing database needs the migration (and, for the seed's story, a reseed). Approval decisions are not repeated: the need stays approved.

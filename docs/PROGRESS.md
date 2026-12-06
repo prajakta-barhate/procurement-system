@@ -124,6 +124,12 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 - [x] Stage checklist run (2026-12-06): automated ✅ (`npm run verify`: 479 tests: shared 170, API 159, web 150; `npm run check:dev`: 96 modules). Live API as Vikram (purchase officer) and Priya (requester): PR-2026-0014 ordered as PO-2026-0009 (201, total equals the PR's), Priya 403, ordering again 409, over-receipt 400 on `lines.0.quantity`, full receipt → RECEIVED, cancel after a receipt 409, Priya can read the list. Browser look-and-feel, printing and keyboard pass wait for the owner's demo
 - [ ] Demo checked by owner
 
+- [x] Follow-up (2026-12-06, owner's go-ahead on the Step 7 risks):
+  - The order list's vendor filter offers every vendor, inactive ones marked
+  - Seed delivery dates count from today: open orders are due ahead, one is overdue
+  - **A cancelled order sends its requisition back to approved** (ADR-030), so it can be ordered again; the requisition page lists all its orders; migration `20261206170000_allow_reordering_after_cancel`
+  - Delivery-by-delivery history stays out of scope (README, "Known limits and next steps")
+
 ## Step 8 — Feature 6: Pending purchase dashboard
 
 - [x] Shared `dashboardQuerySchema` (from/to, department; end before start refused on `to`) and `dashboardSummarySchema`; `amountSchema` for totals that may be 0.00 + unit tests
