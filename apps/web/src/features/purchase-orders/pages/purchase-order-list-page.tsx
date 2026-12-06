@@ -24,21 +24,26 @@ import { ButtonLink } from '@/components/ui/button-link';
 import { useListQuery } from '@/hooks/use-list-query';
 import { useCurrentUser } from '@/lib/current-user-context';
 import { formatDate, formatMoney } from '@/lib/format';
-import { useActiveVendors } from '@/features/vendors/api';
+import { useAllVendors } from '@/features/vendors/api';
 import { usePurchaseOrders } from '../api';
 
 const BACK_LABEL = 'All purchase orders';
 
 type Filters = Pick<PurchaseOrderListQuery, 'status' | 'vendorId'>;
 
-/** Active vendors by name, for the vendor column filter. */
+/** Every vendor by name for the vendor filter; orders may be with one deactivated since. */
 function useVendorChoices() {
-  const vendors = useActiveVendors();
+  const vendors = useAllVendors();
   return useMemo(() => {
     const rows = vendors.data?.data ?? [];
     return {
       ids: rows.map((vendor) => vendor.id),
-      labels: Object.fromEntries(rows.map((vendor) => [vendor.id, vendor.name])),
+      labels: Object.fromEntries(
+        rows.map((vendor) => [
+          vendor.id,
+          vendor.status === 'ACTIVE' ? vendor.name : `${vendor.name} (inactive)`,
+        ]),
+      ),
     };
   }, [vendors.data]);
 }

@@ -27,3 +27,15 @@ const ACTIVE_VENDORS_QUERY = {
 export function useActiveVendors() {
   return vendorApi.useList(ACTIVE_VENDORS_QUERY);
 }
+
+const ALL_VENDORS_QUERY = {
+  sortBy: 'name',
+  sortOrder: 'asc',
+  page: 1,
+  pageSize: MAX_PAGE_SIZE,
+} as const;
+
+/** Every vendor by name, inactive ones included, for filters over past documents. */
+export function useAllVendors() {
+  return vendorApi.useList(ALL_VENDORS_QUERY);
+}

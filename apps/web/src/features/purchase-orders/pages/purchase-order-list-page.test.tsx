@@ -1,6 +1,8 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { jsonResponse, mockFetch, pageOf } from '@/test/fetch-mock';
+import { jsonResponse, mockFetch, pageOf, urlOf } from '@/test/fetch-mock';
+import { testVendor } from '../../vendors/test-data';
 import { renderPage } from '@/test/render';
 import { testPurchaseOrderSummary } from '../test-data';
 import { PurchaseOrderListPage } from './purchase-order-list-page';
@@ -42,5 +44,30 @@ describe('PurchaseOrderListPage', () => {
 
     expect(await screen.findByText('No purchase orders yet')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'New purchase order' })).not.toBeInTheDocument();
+  });
+
+  it('offers inactive vendors in the vendor filter too', async () => {
+    const active = testVendor();
+    const inactive = testVendor({
+      id: '0a5e4f0e-0003-4000-8000-000000000099',
+      name: 'Old Traders',
+      status: 'INACTIVE',
+    });
+    const fetchMock = mockFetch((url) =>
+      url.startsWith('/api/vendors')
+        ? jsonResponse(pageOf([active, inactive]))
+        : jsonResponse(pageOf([testPurchaseOrderSummary()])),
+    );
+    renderList('PURCHASE_OFFICER');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Filter Vendor' }));
+    expect(
+      await screen.findByRole('checkbox', { name: 'Old Traders (inactive)' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: active.name })).toBeInTheDocument();
+    const vendorCall = fetchMock.mock.calls.find(([input]) =>
+      urlOf(input).startsWith('/api/vendors'),
+    );
+    expect(urlOf(vendorCall?.[0])).not.toContain('status=');
   });
 });
