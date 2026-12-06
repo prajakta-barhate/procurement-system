@@ -54,6 +54,8 @@ export const badgeVariants = cva(
         green: 'bg-green-100 text-green-800',
         slate: 'bg-slate-200 text-slate-700',
         red: 'bg-red-100 text-red-800',
+        blue: 'bg-blue-100 text-blue-800',
+        amber: 'bg-amber-100 text-amber-900',
       },
     },
     defaultVariants: { tone: 'slate' },
@@ -82,4 +84,15 @@ export const cardVariants = cva('rounded-lg border border-slate-200 bg-white', {
     },
   },
   defaultVariants: { padding: 'default' },
+});
+
+/** Secondary text: notes under a section, record codes beside a name. */
+export const mutedTextVariants = cva('text-slate-500', {
+  variants: {
+    size: {
+      sm: 'text-sm',
+      xs: 'text-xs',
+    },
+  },
+  defaultVariants: { size: 'sm' },
 });

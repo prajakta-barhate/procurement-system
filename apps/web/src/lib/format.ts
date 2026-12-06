@@ -1,10 +1,14 @@
+import { BUSINESS_TIME_ZONE } from '@procurement/shared';
+
+// Shown in India time, so a date-only value ("2026-12-16") and a timestamp agree on the day.
 const dateFormatter = new Intl.DateTimeFormat('en-IN', {
   day: 'numeric',
   month: 'short',
   year: 'numeric',
+  timeZone: BUSINESS_TIME_ZONE,
 });
 
-/** "5 Dec 2026" from an ISO date-time string. */
+/** "5 Dec 2026" from an ISO date ("2026-12-05") or date-time string. */
 export function formatDate(iso: string): string {
   return dateFormatter.format(new Date(iso));
 }

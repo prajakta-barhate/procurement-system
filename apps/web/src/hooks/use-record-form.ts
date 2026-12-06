@@ -62,7 +62,9 @@ export function useRecordForm<TDraft extends FieldValues, TOutput>({
   const { isDirty } = form.formState;
   const guard = useUnsavedChangesGuard(isDirty);
 
-  const isFormField = (name: string): name is FieldPath<TDraft> => name in defaultValues;
+  // Server errors name fields by path, e.g. "lines.0.quantity"; keep those the form has.
+  const isFormField = (name: string): name is FieldPath<TDraft> =>
+    form.getValues(name as FieldPath<TDraft>) !== undefined;
 
   const showServerError = (error: unknown) => {
     const fieldErrors = error instanceof ApiError ? error.fieldErrors : {};
@@ -89,8 +91,10 @@ export function useRecordForm<TDraft extends FieldValues, TOutput>({
 
   const errorOf = (name: FieldPath<TDraft>) =>
     form.getFieldState(name, form.formState).error?.message;
+  // Only forms whose hints depend on the values re-render on every keystroke.
+  const hintsFollowValues = typeof hints === 'function';
   // Every field has a default value, so the watched values are complete.
-  const values = useWatch({ control: form.control }) as TDraft;
+  const values = useWatch({ control: form.control, disabled: !hintsFollowValues }) as TDraft;
   const currentHints = typeof hints === 'function' ? hints(values) : hints;
   const hintOf = (name: FieldPath<TDraft>) => currentHints[name];
 

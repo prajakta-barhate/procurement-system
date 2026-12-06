@@ -6,17 +6,27 @@ import { useCurrentUser } from '@/lib/current-user-context';
 
 type ListQuery = Record<string, string | number | undefined>;
 
+interface RecordApiOptions<TSummary> {
+  /** List rows' schema when lists return a summary rather than the full record. */
+  listSchema?: z.ZodType<TSummary>;
+}
+
 /**
- * TanStack Query hooks for a REST resource with list, get, create, update and soft delete,
- * e.g. createRecordApi('vendors', vendorSchema). Keys include the acting user, because
- * what a user may see can differ by role.
+ * TanStack Query hooks for a REST resource with list, get, create, update, soft delete and
+ * workflow actions, e.g. createRecordApi('vendors', vendorSchema). Keys include the acting
+ * user, because what a user may see (and may do) can differ by role.
  */
-export function createRecordApi<TRecord extends { id: string }, TInput, TUpdate>(
-  resource: string,
-  schema: z.ZodType<TRecord>,
-) {
+export function createRecordApi<
+  TRecord extends { id: string },
+  TInput,
+  TUpdate,
+  TSummary extends { id: string } = TRecord,
+>(resource: string, schema: z.ZodType<TRecord>, options: RecordApiOptions<TSummary> = {}) {
   const basePath = `/api/${resource}`;
-  const pageSchema = paginatedSchema(schema);
+  // Without a list schema, TSummary is TRecord (its default), so the record schema fits.
+  const pageSchema = paginatedSchema(
+    options.listSchema ?? (schema as unknown as z.ZodType<TSummary>),
+  );
   const keys = {
     all: [resource] as const,
     lists: [resource, 'list'] as const,
@@ -78,5 +88,22 @@ export function createRecordApi<TRecord extends { id: string }, TInput, TUpdate>
     });
   }
 
-  return { useList, useOne, useCreate, useUpdate, useDelete };
+  /**
+   * A workflow action, POST /:id/<action> (e.g. submit), which returns the updated record.
+   * The record's page shows the new state at once; lists refresh.
+   */
+  function useAction(action: string) {
+    const userId = useCurrentUser().currentUser.id;
+    const queryClient = useQueryClient();
+    return useMutation({
+      mutationFn: (id: string) =>
+        apiWrite('POST', `${basePath}/${id}/${action}`, undefined, schema, { userId }),
+      onSuccess: (record) => {
+        queryClient.setQueryData(keys.detail(userId, record.id), record);
+        return queryClient.invalidateQueries({ queryKey: keys.lists });
+      },
+    });
+  }
+
+  return { useList, useOne, useCreate, useUpdate, useDelete, useAction };
 }
