@@ -49,13 +49,14 @@ The API checks these at start-up and stops with a clear message if one is wrong.
 
 ## Scripts (repo root)
 
-| Command                                         | What it does                                                                                           |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `npm run dev`                                   | API and web with hot reload                                                                            |
-| `npm run verify`                                | Every automated gate: format, lint, typecheck, conventions, tests, build (see docs/STAGE_CHECKLIST.md) |
-| `npm run lint` / `typecheck` / `test` / `build` | Quality gates (CI runs the same)                                                                       |
-| `npm run format`                                | Prettier                                                                                               |
-| `npm run db:migrate` / `db:seed`                | Prisma migrations / idempotent demo data                                                               |
+| Command                                         | What it does                                                                                                                               |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`                                   | API and web with hot reload                                                                                                                |
+| `npm run verify`                                | Every automated gate: format, lint, typecheck, conventions, tests, build (see docs/STAGE_CHECKLIST.md)                                     |
+| `npm run check:dev`                             | With `docker compose up` running: the dev server compiles every web module. After adding a package, run `docker compose restart app` first |
+| `npm run lint` / `typecheck` / `test` / `build` | Quality gates (CI runs the same)                                                                                                           |
+| `npm run format`                                | Prettier                                                                                                                                   |
+| `npm run db:migrate` / `db:seed`                | Prisma migrations / idempotent demo data                                                                                                   |
 
 ## Demo users
 

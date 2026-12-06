@@ -19,6 +19,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:conventions": "node scripts/check-conventions.mjs",
+    "check:dev": "node scripts/check-dev-server.mjs",
     "verify": "npm run format:check && npm run lint && npm run typecheck && npm run check:conventions && npm test && npm run build",
     "db:migrate": "npm run db:migrate -w apps/api",
     "db:seed": "npm run db:seed -w apps/api",

@@ -79,6 +79,7 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 - [x] Reuse: vendor patterns moved to shared pieces used by both features: `useRecordForm`, `FormActions`, `createRecordApi`, `DeleteRecordDialog`, `RecordStatusBadge`, `RecordActions`, `FilterSelect`, `useMasterDataPermissions`; API `withWriteErrors`, `activeRecord`, `searchFields`
 - [x] Convention check now matches full file names and forbids `useForm` in feature code
 - [x] Stage checklist run (2026-12-06): automated ✅ (`npm run verify`: 203 tests; convention check caught 16 uncatalogued shared files, now listed). Manual 1–8 ✅: role walkthrough on the live API for all 5 roles; self-review found and fixed category sorting (enum order ≠ label order). 2 "checked in the browser" items and 9 (hand-over) wait for the owner's demo. N/A: transactions and workflow (none in this step)
+- [x] Fixed: the Docker dev container still had the packages from its first start, so the form packages added in Step 3 were missing there (error overlay). Restarted it; new `npm run check:dev` makes the running dev server compile every web module, and is part of the stage checklist
 - Quantities themselves are entered on requisition lines (Step 5) and received on PO lines (Step 7), using the rules added here.
 - [ ] Demo checked by owner
 

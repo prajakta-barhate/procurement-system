@@ -21,6 +21,8 @@ One command, run from the repo root. It must end with no errors.
 | `test`              | **The full suite** (shared, API against Postgres, web), so existing features are proven unaffected                                                                                                                  |
 | `build`             | Production build of all three packages                                                                                                                                                                              |
 
+Then, with the dev stack running (`docker compose up`), run **`npm run check:dev`**: the running dev server must compile every web module. If `package-lock.json` changed during the stage, first run `docker compose restart app`, because the container installs packages only when it starts.
+
 For steps that touch the image or start-up: also `docker compose -f docker-compose.prod.yml up --build` and open http://localhost:8080.
 
 ## Part 2. Manual: needs judgement

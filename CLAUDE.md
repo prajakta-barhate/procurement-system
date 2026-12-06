@@ -29,6 +29,7 @@ npm install
 docker compose up              # postgres + api + web, hot reload
 npm run dev                    # api + web without Docker (needs DATABASE_URL)
 npm run verify                 # every automated gate of the stage checklist
+npm run check:dev              # running dev server compiles every web module (restart app after new packages)
 npm run lint | typecheck | check:conventions | test | build | format
 npm run db:migrate             # prisma migrate dev
 npm run db:seed                # idempotent seed
