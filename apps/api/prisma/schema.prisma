@@ -74,3 +74,41 @@ model Vendor {
   @@index([name])
   @@map("vendors")
 }
+
+enum UnitOfMeasure {
+  NOS
+  KG
+  LITRE
+  METRE
+  BOX
+  SET
+  PACK
+  REAM
+}
+
+enum ItemCategory {
+  IT_HARDWARE
+  STATIONERY
+  FURNITURE
+  ELECTRICAL
+  HOUSEKEEPING
+  PANTRY
+}
+
+model Item {
+  id                 String        @id @default(uuid()) @db.Uuid
+  code               String        @unique
+  name               String
+  description        String        @default("")
+  category           ItemCategory
+  unitOfMeasure      UnitOfMeasure
+  estimatedUnitPrice Decimal       @db.Decimal(12, 2)
+  status             RecordStatus  @default(ACTIVE)
+  deletedAt          DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@index([deletedAt, status, category])
+  @@index([name])
+  @@map("items")
+}

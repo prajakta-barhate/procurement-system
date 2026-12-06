@@ -1,6 +1,6 @@
 import {
-  VENDOR_DELETE_ROLES,
-  VENDOR_MANAGER_ROLES,
+  MASTER_DATA_DELETE_ROLES,
+  MASTER_DATA_MANAGER_ROLES,
   idParamsSchema,
   vendorInputSchema,
   vendorListQuerySchema,
@@ -20,19 +20,19 @@ vendorsRouter.get('/', validate({ query: vendorListQuerySchema }), controller.li
 vendorsRouter.get('/:id', validate({ params: idParamsSchema }), controller.get);
 vendorsRouter.post(
   '/',
-  requireRole(VENDOR_MANAGER_ROLES),
+  requireRole(MASTER_DATA_MANAGER_ROLES),
   validate({ body: vendorInputSchema }),
   controller.create,
 );
 vendorsRouter.patch(
   '/:id',
-  requireRole(VENDOR_MANAGER_ROLES),
+  requireRole(MASTER_DATA_MANAGER_ROLES),
   validate({ params: idParamsSchema, body: vendorUpdateSchema }),
   controller.update,
 );
 vendorsRouter.delete(
   '/:id',
-  requireRole(VENDOR_DELETE_ROLES),
+  requireRole(MASTER_DATA_DELETE_ROLES),
   validate({ params: idParamsSchema }),
   controller.remove,
 );

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Role, VendorInput } from '@procurement/shared';
+import type { ItemInput, Role, VendorInput } from '@procurement/shared';
 import { prisma } from '../src/lib/prisma.js';
 
 export function createDepartment(overrides: { code?: string; name?: string } = {}) {
@@ -43,4 +43,25 @@ export function vendorInput(overrides: Partial<VendorInput> = {}): VendorInput {
 export function createVendor(overrides: Partial<VendorInput> & { deletedAt?: Date } = {}) {
   const { deletedAt, ...input } = overrides;
   return prisma.vendor.create({ data: { ...vendorInput(input), deletedAt: deletedAt ?? null } });
+}
+
+let itemSequence = 0;
+
+export function itemInput(overrides: Partial<ItemInput> = {}): ItemInput {
+  itemSequence += 1;
+  return {
+    code: `ITM-T${String(itemSequence).padStart(4, '0')}`,
+    name: `Test Item ${itemSequence}`,
+    description: '',
+    category: 'STATIONERY',
+    unitOfMeasure: 'NOS',
+    estimatedUnitPrice: '100.00',
+    status: 'ACTIVE',
+    ...overrides,
+  };
+}
+
+export function createItem(overrides: Partial<ItemInput> & { deletedAt?: Date } = {}) {
+  const { deletedAt, ...input } = overrides;
+  return prisma.item.create({ data: { ...itemInput(input), deletedAt: deletedAt ?? null } });
 }
