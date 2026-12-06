@@ -38,6 +38,7 @@ model User {
   department      Department            @relation(fields: [departmentId], references: [id])
   requisitions    PurchaseRequisition[]
   approvalActions ApprovalAction[]
+  purchaseOrders  PurchaseOrder[]
   createdAt       DateTime              @default(now())
   updatedAt       DateTime              @updatedAt
 
@@ -59,20 +60,21 @@ enum PaymentTerms {
 }
 
 model Vendor {
-  id            String                @id @default(uuid()) @db.Uuid
-  code          String                @unique
-  name          String
-  contactPerson String
-  email         String
-  phone         String
-  gstin         String
-  address       String
-  paymentTerms  PaymentTerms
-  requisitions  PurchaseRequisition[]
-  status        RecordStatus          @default(ACTIVE)
-  deletedAt     DateTime?
-  createdAt     DateTime              @default(now())
-  updatedAt     DateTime              @updatedAt
+  id             String                @id @default(uuid()) @db.Uuid
+  code           String                @unique
+  name           String
+  contactPerson  String
+  email          String
+  phone          String
+  gstin          String
+  address        String
+  paymentTerms   PaymentTerms
+  requisitions   PurchaseRequisition[]
+  purchaseOrders PurchaseOrder[]
+  status         RecordStatus          @default(ACTIVE)
+  deletedAt      DateTime?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
 
   @@index([deletedAt, status])
   @@index([name])
@@ -100,18 +102,19 @@ enum ItemCategory {
 }
 
 model Item {
-  id                 String            @id @default(uuid()) @db.Uuid
-  code               String            @unique
+  id                 String              @id @default(uuid()) @db.Uuid
+  code               String              @unique
   name               String
-  description        String            @default("")
+  description        String              @default("")
   category           ItemCategory
   unitOfMeasure      UnitOfMeasure
-  estimatedUnitPrice Decimal           @db.Decimal(12, 2)
-  status             RecordStatus      @default(ACTIVE)
+  estimatedUnitPrice Decimal             @db.Decimal(12, 2)
+  status             RecordStatus        @default(ACTIVE)
   requisitionLines   RequisitionLine[]
+  purchaseOrderLines PurchaseOrderLine[]
   deletedAt          DateTime?
-  createdAt          DateTime          @default(now())
-  updatedAt          DateTime          @updatedAt
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
 
   @@index([deletedAt, status, category])
   @@index([name])
@@ -143,6 +146,7 @@ model PurchaseRequisition {
   totalAmount       Decimal           @default(0) @db.Decimal(14, 2)
   lines             RequisitionLine[]
   history           ApprovalAction[]
+  purchaseOrder     PurchaseOrder?
   submittedAt       DateTime?
   approvedAt        DateTime?
   /// When the status last changed; the approval inbox shows how long it has waited.
@@ -168,6 +172,8 @@ model RequisitionLine {
   quantity           Decimal             @db.Decimal(12, 3)
   estimatedUnitPrice Decimal             @db.Decimal(12, 2)
   lineTotal          Decimal             @db.Decimal(14, 2)
+
+  purchaseOrderLine PurchaseOrderLine?
 
   @@unique([requisitionId, itemId])
   @@index([itemId])
@@ -212,4 +218,62 @@ model ApprovalAction {
   @@index([requisitionId, createdAt])
   @@index([actorId])
   @@map("approval_actions")
+}
+
+enum PurchaseOrderStatus {
+  ISSUED
+  PARTIALLY_RECEIVED
+  RECEIVED
+  CANCELLED
+}
+
+/// One per approved requisition (requisitionId is unique), created in the same transaction
+/// that moves the requisition to PO_CREATED.
+model PurchaseOrder {
+  id                   String              @id @default(uuid()) @db.Uuid
+  number               String              @unique
+  requisitionId        String              @unique @db.Uuid
+  requisition          PurchaseRequisition @relation(fields: [requisitionId], references: [id])
+  vendorId             String              @db.Uuid
+  vendor               Vendor              @relation(fields: [vendorId], references: [id])
+  createdById          String              @db.Uuid
+  createdBy            User                @relation(fields: [createdById], references: [id])
+  status               PurchaseOrderStatus @default(ISSUED)
+  orderDate            DateTime            @db.Date
+  expectedDeliveryDate DateTime?           @db.Date
+  totalAmount          Decimal             @db.Decimal(14, 2)
+  notes                String?
+  /// When the last outstanding quantity arrived.
+  receivedAt           DateTime?
+  cancelledAt          DateTime?
+  cancelReason         String?
+  statusChangedAt      DateTime            @default(now())
+  lines                PurchaseOrderLine[]
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+
+  @@index([status, orderDate])
+  @@index([vendorId, orderDate])
+  @@index([orderDate])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderLine {
+  id                String          @id @default(uuid()) @db.Uuid
+  purchaseOrderId   String          @db.Uuid
+  purchaseOrder     PurchaseOrder   @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  /// The requisition line it was ordered from.
+  requisitionLineId String          @unique @db.Uuid
+  requisitionLine   RequisitionLine @relation(fields: [requisitionLineId], references: [id])
+  itemId            String          @db.Uuid
+  item              Item            @relation(fields: [itemId], references: [id])
+  position          Int
+  quantity          Decimal         @db.Decimal(12, 3)
+  unitPrice         Decimal         @db.Decimal(12, 2)
+  lineTotal         Decimal         @db.Decimal(14, 2)
+  receivedQuantity  Decimal         @default(0) @db.Decimal(12, 3)
+
+  @@index([purchaseOrderId])
+  @@index([itemId])
+  @@map("purchase_order_lines")
 }

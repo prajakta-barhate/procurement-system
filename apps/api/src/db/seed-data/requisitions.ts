@@ -1,4 +1,5 @@
 import {
+  type PurchaseOrderStatus,
   type RequisitionAction,
   type RequisitionActor,
   type RequisitionStatus,
@@ -30,6 +31,16 @@ interface RequisitionPlan {
    * SUBMITTED plan the requester has since edited and resubmitted it.
    */
   rejection?: { by: 'MANAGER' | 'FINANCE'; comment: string };
+  /** For PO_CREATED: the order purchasing raised, and how far it has got. */
+  order?: OrderPlan;
+}
+
+interface OrderPlan {
+  status: PurchaseOrderStatus;
+  /** 1-based position in the seed vendor list (an active vendor). */
+  vendor: number;
+  deliveryInDays: number;
+  cancelReason?: string;
 }
 
 // 19 hand-written requisitions: DRAFT 3, SUBMITTED 4, CANCELLED 2 (Step 5);
@@ -399,10 +410,113 @@ const QUEUE_PLANS: readonly RequisitionPlan[] = [
   ...queue('Karan Malhotra', 'MANAGER_APPROVED', 3),
 ];
 
-const PLANS: readonly RequisitionPlan[] = [...STORY_PLANS, ...QUEUE_PLANS];
+// Step 7: requisitions that purchasing has ordered, at every order status. Appended last so
+// the earlier plans keep their fixed ids (the seed tops up existing databases).
+const ORDER_PLANS: readonly RequisitionPlan[] = [
+  {
+    requester: 'Priya Sharma',
+    status: 'PO_CREATED',
+    createdDaysAgo: 30,
+    requiredInDays: 8,
+    justification: 'Laptop and dock for the new QA lead',
+    preferredVendor: 2,
+    lines: [
+      [1, '1'],
+      [4, '1'],
+    ],
+    order: { status: 'ISSUED', vendor: 2, deliveryInDays: 7 },
+  },
+  {
+    requester: 'Arjun Mehta',
+    status: 'PO_CREATED',
+    createdDaysAgo: 22,
+    requiredInDays: 12,
+    justification: 'Ceiling fans for the loading bay',
+    lines: [[19, '10']],
+    order: { status: 'ISSUED', vendor: 5, deliveryInDays: 10 },
+  },
+  {
+    requester: 'Sneha Patil',
+    status: 'PO_CREATED',
+    createdDaysAgo: 12,
+    requiredInDays: 6,
+    justification: 'Stationery for the quarter at the head office',
+    lines: [
+      [6, '30'],
+      [7, '6'],
+      [10, '40'],
+    ],
+    order: { status: 'ISSUED', vendor: 4, deliveryInDays: 5 },
+  },
+  {
+    requester: 'Karan Malhotra',
+    status: 'PO_CREATED',
+    createdDaysAgo: 45,
+    requiredInDays: 4,
+    justification: 'Workstation desks and chairs for the HR bay',
+    lines: [
+      [12, '3'],
+      [11, '3'],
+    ],
+    order: { status: 'PARTIALLY_RECEIVED', vendor: 3, deliveryInDays: 14 },
+  },
+  {
+    requester: 'Priya Sharma',
+    status: 'PO_CREATED',
+    createdDaysAgo: 40,
+    requiredInDays: 3,
+    justification: 'Monitors and keyboards for the support desk',
+    lines: [
+      [2, '4'],
+      [3, '4'],
+    ],
+    order: { status: 'PARTIALLY_RECEIVED', vendor: 2, deliveryInDays: 12 },
+  },
+  {
+    requester: 'Arjun Mehta',
+    status: 'PO_CREATED',
+    createdDaysAgo: 60,
+    requiredInDays: 2,
+    justification: 'Housekeeping restock for the plant',
+    lines: [
+      [21, '30'],
+      [23, '10'],
+      [25, '3'],
+    ],
+    order: { status: 'RECEIVED', vendor: 10, deliveryInDays: 20 },
+  },
+  {
+    requester: 'Sneha Patil',
+    status: 'PO_CREATED',
+    createdDaysAgo: 75,
+    requiredInDays: 1,
+    justification: 'Filing cabinets for the records room',
+    lines: [[13, '3']],
+    order: { status: 'RECEIVED', vendor: 3, deliveryInDays: 25 },
+  },
+  {
+    requester: 'Arjun Mehta',
+    status: 'PO_CREATED',
+    createdDaysAgo: 35,
+    requiredInDays: 9,
+    justification: 'UPS units for the control room',
+    lines: [[20, '3']],
+    order: {
+      status: 'CANCELLED',
+      vendor: 5,
+      deliveryInDays: 10,
+      cancelReason: 'Vendor could not supply before the shutdown; reorder next quarter',
+    },
+  },
+];
+
+const PLANS: readonly RequisitionPlan[] = [...STORY_PLANS, ...QUEUE_PLANS, ...ORDER_PLANS];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const id = (n: number) => `0a5e4f0e-0005-4000-8000-${String(n).padStart(12, '0')}`;
+const lineId = (n: number, position: number) =>
+  `0a5e4f0e-0006-4000-8000-${String(n * 100 + position).padStart(12, '0')}`;
+const orderId = (n: number) => `0a5e4f0e-0008-4000-8000-${String(n).padStart(12, '0')}`;
 
 function at<T>(list: readonly T[], position: number, what: string): T {
   const value = list[position - 1];
@@ -428,12 +542,13 @@ function actionsFor({ status, rejection }: RequisitionPlan, aboveThreshold: bool
     MANAGER_APPROVED: ['SUBMIT', 'APPROVE'],
     APPROVED: ['SUBMIT', ...approvals],
     REJECTED: rejected,
-    PO_CREATED: [],
+    PO_CREATED: ['SUBMIT', ...approvals, 'CREATE_PO'],
   };
   return plans[status];
 }
 
 // Decisions are spread across the approvers at each step, in turn.
+const PURCHASE_OFFICER = 'Vikram Singh';
 const FINANCE_APPROVERS = ['Neha Gupta', 'Farhan Qureshi'] as const;
 const MANAGERS_OF: Record<string, readonly string[]> = {
   IT: ['Kavita Rao', 'Sameer Kulkarni'],
@@ -454,6 +569,7 @@ function replayHistory(plan: RequisitionPlan, n: number, createdAt: Date, aboveT
     OWNER: plan.requester,
     MANAGER: inTurn(MANAGERS_OF[requester.departmentCode] ?? [], n),
     FINANCE: inTurn(FINANCE_APPROVERS, n),
+    PURCHASING: PURCHASE_OFFICER,
   };
   let status: RequisitionStatus = 'DRAFT';
   const history = actionsFor(plan, aboveThreshold).map((action, index) => {
@@ -487,6 +603,15 @@ export type SeedHistoryEntry = Omit<Prisma.ApprovalActionUncheckedCreateInput, '
   createdAt: Date;
 };
 
+export interface SeedOrder {
+  /** Everything but the number, which the seed allocates from the PO counter on insert. */
+  data: Omit<Prisma.PurchaseOrderUncheckedCreateInput, 'number' | 'lines' | 'requisitionId'> & {
+    id: string;
+    orderDate: Date;
+  };
+  lines: Omit<Prisma.PurchaseOrderLineUncheckedCreateInput, 'purchaseOrderId'>[];
+}
+
 export interface SeedRequisition {
   /** Everything but the number, which the seed allocates from the PR counter on insert. */
   data: Omit<Prisma.PurchaseRequisitionUncheckedCreateInput, 'number' | 'history'> & {
@@ -494,6 +619,67 @@ export interface SeedRequisition {
     createdAt: Date;
   };
   history: SeedHistoryEntry[];
+  order?: SeedOrder;
+}
+
+const RECEIPT_DAYS: Partial<Record<PurchaseOrderStatus, number>> = {
+  PARTIALLY_RECEIVED: 3,
+  RECEIVED: 5,
+  CANCELLED: 2,
+};
+
+/**
+ * The order for a PO_CREATED plan, dated by its PO_CREATE step: a partly received order
+ * has its first line in, a received one everything; prices are the requisition's.
+ */
+function buildOrder(
+  plan: RequisitionPlan,
+  n: number,
+  lines: readonly {
+    id: string;
+    position: number;
+    itemId: string;
+    quantity: string;
+    estimatedUnitPrice: string;
+    lineTotal: Prisma.Decimal;
+  }[],
+  orderedAt: Date,
+): SeedOrder | undefined {
+  const order = plan.order;
+  if (!order) return undefined;
+  const changedAt = new Date(orderedAt.getTime() + (RECEIPT_DAYS[order.status] ?? 0) * DAY_MS);
+  const receivedOf = (position: number, quantity: string) => {
+    if (order.status === 'RECEIVED') return quantity;
+    return order.status === 'PARTIALLY_RECEIVED' && position === 0 ? quantity : '0';
+  };
+  return {
+    data: {
+      id: orderId(n),
+      vendorId: at(VENDORS, order.vendor, 'vendor').id,
+      createdById: userNamed(PURCHASE_OFFICER).id,
+      status: order.status,
+      orderDate: new Date(todayIsoDate(orderedAt)),
+      expectedDeliveryDate: new Date(
+        todayIsoDate(new Date(orderedAt.getTime() + order.deliveryInDays * DAY_MS)),
+      ),
+      totalAmount: sumAmounts(lines.map((line) => line.lineTotal)),
+      notes: null,
+      receivedAt: order.status === 'RECEIVED' ? changedAt : null,
+      cancelledAt: order.status === 'CANCELLED' ? changedAt : null,
+      cancelReason: order.cancelReason ?? null,
+      statusChangedAt: changedAt,
+      createdAt: orderedAt,
+    },
+    lines: lines.map((line) => ({
+      requisitionLineId: line.id,
+      itemId: line.itemId,
+      position: line.position,
+      quantity: line.quantity,
+      unitPrice: line.estimatedUnitPrice,
+      lineTotal: line.lineTotal,
+      receivedQuantity: receivedOf(line.position, line.quantity),
+    })),
+  };
 }
 
 /**
@@ -515,6 +701,7 @@ export function buildSeedRequisitions(
       const item = at(ITEMS, itemPosition, 'item');
       const estimatedUnitPrice = price ?? item.estimatedUnitPrice;
       return {
+        id: lineId(n, position),
         position,
         itemId: item.id,
         quantity,
@@ -531,8 +718,12 @@ export function buildSeedRequisitions(
       isAboveFinanceThreshold(totalAmount),
     );
 
+    const orderedAt = history.find((entry) => entry.action === 'PO_CREATE')?.createdAt;
+    const order = orderedAt ? buildOrder(plan, n, lines, orderedAt) : undefined;
+
     return {
       history,
+      ...(order && { order }),
       data: {
         id: id(n),
         requesterId: requester.id,

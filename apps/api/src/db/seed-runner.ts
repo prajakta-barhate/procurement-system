@@ -107,9 +107,23 @@ async function seedRequisitions(
   return { added, historyAdded };
 }
 
-async function addRequisition(tx: Prisma.TransactionClient, { data, history }: SeedRequisition) {
+/** Adds a seed requisition and, when purchasing has ordered it, its purchase order. */
+async function addRequisition(
+  tx: Prisma.TransactionClient,
+  { data, history, order }: SeedRequisition,
+) {
   const number = await nextDocumentNumber(tx, 'PR', data.createdAt);
   await tx.purchaseRequisition.create({ data: { ...data, number, history: { create: history } } });
+  if (order) {
+    await tx.purchaseOrder.create({
+      data: {
+        ...order.data,
+        number: await nextDocumentNumber(tx, 'PO', order.data.orderDate),
+        requisitionId: data.id,
+        lines: { create: order.lines },
+      },
+    });
+  }
 }
 
 function needsHistory(

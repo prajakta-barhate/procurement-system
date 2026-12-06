@@ -4,6 +4,7 @@ import { serveWebApp } from './lib/web-app.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { notFound } from './middleware/not-found.js';
 import { approvalsRouter } from './modules/approvals/approvals.routes.js';
+import { purchaseOrdersRouter } from './modules/purchase-orders/purchase-orders.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { itemsRouter } from './modules/items/items.routes.js';
 import { requisitionsRouter } from './modules/requisitions/requisitions.routes.js';
@@ -28,6 +29,7 @@ export function createApp({ webDistDir }: AppOptions = {}): Express {
   app.use('/api/items', itemsRouter);
   app.use('/api/requisitions', requisitionsRouter);
   app.use('/api/approvals', approvalsRouter);
+  app.use('/api/purchase-orders', purchaseOrdersRouter);
   app.use('/api', notFound);
 
   if (webDistDir) {

@@ -28,6 +28,7 @@ const ACTION_WORDS: Record<RequisitionAction, { verb: string; done: string }> = 
   CANCEL: { verb: 'cancel', done: 'cancelled' },
   APPROVE: { verb: 'approve', done: 'approved' },
   REJECT: { verb: 'reject', done: 'rejected' },
+  CREATE_PO: { verb: 'raise a purchase order for', done: 'ordered' },
 };
 
 function refusalMessage(refusal: ActorRefusal, action: RequisitionAction, number: string) {
@@ -38,7 +39,9 @@ function refusalMessage(refusal: ActorRefusal, action: RequisitionAction, number
     case 'OWN_REQUISITION':
       return `You cannot ${verb} your own requisition ${number}`;
     case 'ROLE':
-      return `Your role cannot ${verb} ${number} at this approval step`;
+      return action === 'CREATE_PO'
+        ? `Only a purchase officer or an admin can ${verb} ${number}`
+        : `Your role cannot ${verb} ${number} at this approval step`;
     case 'DEPARTMENT':
       return `Only a manager of ${number}'s department (or an admin) can ${verb} it`;
   }

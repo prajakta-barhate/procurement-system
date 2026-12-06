@@ -22,16 +22,55 @@ describe('seedDatabase', () => {
   it('fills an empty database, numbering requisitions oldest first', async () => {
     const result = await seedDatabase(prisma, NOW);
 
-    expect(result).toMatchObject({ requisitionsAdded: 67, requisitionHistoriesAdded: 0 });
+    expect(result).toMatchObject({ requisitionsAdded: 75, requisitionHistoriesAdded: 0 });
     const rows = await requisitions();
     expect(rows.map((row) => row.number)).toEqual(
-      Array.from({ length: 67 }, (_, i) => `PR-2026-${String(i + 1).padStart(4, '0')}`),
+      Array.from({ length: 75 }, (_, i) => `PR-2026-${String(i + 1).padStart(4, '0')}`),
     );
     const times = rows.map((row) => row.createdAt.getTime());
     expect(times).toEqual([...times].sort((a, b) => a - b));
     for (const row of rows.filter((r) => r.status !== 'DRAFT')) {
       expect(row.history.length, row.number).toBeGreaterThan(0);
       expect(row.statusChangedAt, row.number).toEqual(row.history.at(-1)?.createdAt);
+    }
+  });
+
+  it('adds the ordered requisitions with their purchase orders', async () => {
+    await seedDatabase(prisma, NOW);
+
+    const orders = await prisma.purchaseOrder.findMany({
+      orderBy: { number: 'asc' },
+      select: {
+        number: true,
+        status: true,
+        orderDate: true,
+        totalAmount: true,
+        vendor: { select: { status: true } },
+        requisition: { select: { status: true, totalAmount: true } },
+        lines: { select: { quantity: true, receivedQuantity: true } },
+      },
+    });
+    const count = (status: string) => orders.filter((o) => o.status === status).length;
+    expect(['ISSUED', 'PARTIALLY_RECEIVED', 'RECEIVED', 'CANCELLED'].map(count)).toEqual([
+      3, 2, 2, 1,
+    ]);
+    expect(orders.map((o) => o.number)).toEqual(
+      Array.from({ length: 8 }, (_, i) => `PO-2026-${String(i + 1).padStart(4, '0')}`),
+    );
+    const dates = orders.map((o) => o.orderDate.getTime());
+    expect(dates).toEqual([...dates].sort((a, b) => a - b));
+    for (const order of orders) {
+      expect(order.vendor.status, order.number).toBe('ACTIVE');
+      expect(order.requisition.status, order.number).toBe('PO_CREATED');
+      expect(order.totalAmount.equals(order.requisition.totalAmount), order.number).toBe(true);
+      const received = order.lines.filter((l) => l.receivedQuantity.equals(l.quantity)).length;
+      if (order.status === 'PARTIALLY_RECEIVED') {
+        expect(received, order.number).toBeGreaterThan(0);
+        expect(received, order.number).toBeLessThan(order.lines.length);
+      } else {
+        const expected = order.status === 'RECEIVED' ? order.lines.length : 0;
+        expect(received, order.number).toBe(expected);
+      }
     }
   });
 
@@ -77,7 +116,7 @@ describe('seedDatabase', () => {
     const readded = await prisma.purchaseRequisition.findUniqueOrThrow({
       where: { id: missing?.id ?? '' },
     });
-    expect(readded.number).toBe('PR-2026-0068');
+    expect(readded.number).toBe('PR-2026-0076');
   });
 
   it('backfills history on a seed requisition left without it, keeping its own dates', async () => {

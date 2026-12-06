@@ -63,6 +63,7 @@ const detailSelect = {
       actor: { select: { id: true, name: true, role: true } },
     },
   },
+  purchaseOrder: { select: { id: true, number: true, status: true } },
 } satisfies Prisma.PurchaseRequisitionSelect;
 
 export type SummaryRow = Prisma.PurchaseRequisitionGetPayload<{ select: typeof summarySelect }>;
@@ -119,7 +120,15 @@ export async function toDetail(
   row: DetailRow,
   user: AuthUser,
 ): Promise<RequisitionDetail> {
-  const { requesterId, departmentId, justification, lines, preferredVendor, history } = row;
+  const {
+    requesterId,
+    departmentId,
+    justification,
+    lines,
+    preferredVendor,
+    history,
+    purchaseOrder,
+  } = row;
   return {
     ...toSummary(row),
     justification,
@@ -140,6 +149,7 @@ export async function toDetail(
       createdAt: createdAt.toISOString(),
     })),
     nextApprovers: await findNextApprovers(db, row),
+    purchaseOrder,
   };
 }
 

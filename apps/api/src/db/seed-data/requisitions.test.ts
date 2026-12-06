@@ -13,11 +13,30 @@ const linesOf = (row: (typeof rows)[number]) =>
   (row.lines?.create ?? []) as { itemId: string; quantity: string }[];
 
 describe('seed requisitions', () => {
-  it('has 67 across the statuses of Steps 5 and 6', () => {
+  it('has 75 across the statuses of Steps 5 to 7', () => {
     const count = (status: string) => rows.filter((row) => row.status === status).length;
     expect(
-      ['DRAFT', 'SUBMITTED', 'CANCELLED', 'MANAGER_APPROVED', 'APPROVED', 'REJECTED'].map(count),
-    ).toEqual([3, 42, 2, 15, 3, 2]);
+      [
+        'DRAFT',
+        'SUBMITTED',
+        'CANCELLED',
+        'MANAGER_APPROVED',
+        'APPROVED',
+        'REJECTED',
+        'PO_CREATED',
+      ].map(count),
+    ).toEqual([3, 42, 2, 15, 3, 2, 8]);
+  });
+
+  it('gives every ordered requisition an order dated by its PO_CREATE step', () => {
+    const ordered = seeds.filter((seed) => seed.data.status === 'PO_CREATED');
+    expect(ordered.every((seed) => seed.order)).toBe(true);
+    for (const seed of ordered) {
+      const step = seed.history.find((entry) => entry.action === 'PO_CREATE');
+      expect(seed.order?.data.createdAt, seed.data.id).toEqual(step?.createdAt);
+      expect((seed.order?.data.statusChangedAt as Date).getTime()).toBeLessThan(NOW.getTime());
+    }
+    expect(seeds.filter((seed) => seed.order)).toHaveLength(8);
   });
 
   it('gives the IT and Operations managers and finance about 15 each to decide', () => {
