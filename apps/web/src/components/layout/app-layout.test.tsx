@@ -24,6 +24,12 @@ describe('AppLayout', () => {
   });
 
   it('always shows the main sections', () => {
-    expect(navLinks('REQUESTER')).toEqual(['Home', 'Vendors', 'Items', 'Requisitions']);
+    expect(navLinks('REQUESTER')).toEqual([
+      'Home',
+      'Vendors',
+      'Items',
+      'Requisitions',
+      'Purchase orders',
+    ]);
   });
 });

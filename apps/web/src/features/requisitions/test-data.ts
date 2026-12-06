@@ -36,6 +36,7 @@ export function testRequisition(overrides: Partial<RequisitionDetail> = {}): Req
     approvedAt: null,
     needsFinanceApproval: false,
     history: [],
+    purchaseOrder: null,
     nextApprovers: {
       step: 'MANAGER',
       users: [{ id: '0a5e4f0e-0002-4000-8000-000000000003', name: 'Kavita Rao' }],

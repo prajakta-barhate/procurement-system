@@ -196,4 +196,37 @@ describe('RequisitionDetailPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load this requisition');
   });
+
+  it('offers the purchase officer an order for an approved requisition', async () => {
+    const pr = testRequisition({ status: 'APPROVED', allowedActions: ['CREATE_PO'] });
+    mockFetch(() => jsonResponse(pr));
+    renderDetail(pr);
+
+    expect(await screen.findByRole('link', { name: 'Create purchase order' })).toHaveAttribute(
+      'href',
+      `/purchase-orders/new?requisitionId=${pr.id}`,
+    );
+  });
+
+  it('links to its purchase order and waits for delivery', async () => {
+    const pr = testRequisition({
+      status: 'PO_CREATED',
+      allowedActions: [],
+      purchaseOrder: {
+        id: '0a5e4f0e-0008-4000-8000-000000000001',
+        number: 'PO-2026-0001',
+        status: 'PARTIALLY_RECEIVED',
+      },
+    });
+    mockFetch(() => jsonResponse(pr));
+    renderDetail(pr);
+
+    expect(await screen.findByRole('link', { name: 'PO-2026-0001' })).toHaveAttribute(
+      'href',
+      '/purchase-orders/0a5e4f0e-0008-4000-8000-000000000001',
+    );
+    expect(screen.getByText('Partly received')).toBeInTheDocument();
+    expect(screen.getByText('Waiting for delivery on PO-2026-0001')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Create purchase order' })).not.toBeInTheDocument();
+  });
 });

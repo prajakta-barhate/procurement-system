@@ -95,7 +95,39 @@ export const router = createBrowserRouter([
           'ApprovalInboxPage',
         ),
       },
+      {
+        path: 'purchase-orders',
+        lazy: lazyPage(
+          () => import('@/features/purchase-orders/pages/purchase-order-list-page'),
+          'PurchaseOrderListPage',
+        ),
+      },
+      {
+        path: 'purchase-orders/new',
+        lazy: lazyPage(
+          () => import('@/features/purchase-orders/pages/purchase-order-create-page'),
+          'PurchaseOrderCreatePage',
+        ),
+      },
+      {
+        path: 'purchase-orders/:id',
+        lazy: lazyPage(
+          () => import('@/features/purchase-orders/pages/purchase-order-detail-page'),
+          'PurchaseOrderDetailPage',
+        ),
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
+  },
+  {
+    // Printed without the app's header and menu.
+    path: 'purchase-orders/:id/print',
+    lazy: lazyPage(
+      () => import('@/features/purchase-orders/pages/purchase-order-print-page'),
+      'PurchaseOrderPrintPage',
+    ),
+    hydrateFallbackElement: (
+      <LoadingState label="Loading…" className="mx-auto max-w-4xl px-6 py-8" />
+    ),
   },
 ]);

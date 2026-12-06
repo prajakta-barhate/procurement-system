@@ -13,10 +13,19 @@ const NEXT_STEP: Partial<Record<RequisitionStatus, string>> = {
   REJECTED: 'Waiting for the requester to edit and resubmit',
 };
 
-/** What comes next: the named approvers when it waits for a decision. */
-function nextStep({ status, nextApprovers }: RequisitionDetail): string | undefined {
+/**
+ * What comes next: the named approvers when it waits for a decision, the delivery while
+ * its purchase order is open.
+ */
+function nextStep({ status, nextApprovers, purchaseOrder }: RequisitionDetail): string | undefined {
   if (nextApprovers && (status === 'SUBMITTED' || status === 'MANAGER_APPROVED')) {
     return `Waiting for ${approvalStepLabel(nextApprovers)} by ${approverNames(nextApprovers)}`;
+  }
+  if (
+    purchaseOrder &&
+    (purchaseOrder.status === 'ISSUED' || purchaseOrder.status === 'PARTIALLY_RECEIVED')
+  ) {
+    return `Waiting for delivery on ${purchaseOrder.number}`;
   }
   return NEXT_STEP[status];
 }

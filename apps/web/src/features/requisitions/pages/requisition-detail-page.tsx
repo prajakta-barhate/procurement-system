@@ -1,11 +1,13 @@
 import type { RequisitionDetail } from '@procurement/shared';
-import { Ban, Check, Pencil, Send, X } from 'lucide-react';
+import { Ban, Check, Pencil, Send, ShoppingCart, X } from 'lucide-react';
 import { useState } from 'react';
 import { useParams } from 'react-router';
 import { DetailItem, DetailList } from '@/components/detail-list';
 import { NavigationNotice } from '@/components/notice';
 import { PageHeader } from '@/components/page-header';
 import { ErrorState, LoadingState } from '@/components/page-states';
+import { OriginLink } from '@/components/origin-link';
+import { PurchaseOrderStatusBadge } from '@/components/purchase-order-status-badge';
 import { RecordStatusBadge } from '@/components/record-status-badge';
 import { RequisitionStatusBadge } from '@/components/requisition-status-badge';
 import { Alert } from '@/components/ui/alert';
@@ -232,6 +234,15 @@ function RequisitionDetails({ requisition }: { requisition: RequisitionDetail })
                 Approve
               </Button>
             )}
+            {allowed.has('CREATE_PO') && (
+              <ButtonLink
+                to={`/purchase-orders/new?requisitionId=${requisition.id}`}
+                state={hereState}
+              >
+                <ShoppingCart aria-hidden className="size-4" />
+                Create purchase order
+              </ButtonLink>
+            )}
           </>
         }
       />
@@ -275,6 +286,19 @@ function RequisitionDetails({ requisition }: { requisition: RequisitionDetail })
         )}
         {requisition.approvedAt && (
           <DetailItem label="Approved">{formatDate(requisition.approvedAt)}</DetailItem>
+        )}
+        {requisition.purchaseOrder && (
+          <DetailItem label="Purchase order">
+            <span className="flex flex-wrap items-center gap-2">
+              <OriginLink
+                to={`/purchase-orders/${requisition.purchaseOrder.id}`}
+                backLabel={`Back to ${requisition.number}`}
+              >
+                {requisition.purchaseOrder.number}
+              </OriginLink>
+              <PurchaseOrderStatusBadge status={requisition.purchaseOrder.status} />
+            </span>
+          </DetailItem>
         )}
         <DetailItem label="Justification">
           <span className="whitespace-pre-line">{requisition.justification}</span>

@@ -21,6 +21,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { to: '/items', label: 'Items' },
   { to: '/requisitions', label: 'Requisitions' },
   { to: '/approvals', label: 'Approvals', roles: APPROVER_ROLES },
+  { to: '/purchase-orders', label: 'Purchase orders' },
 ];
 
 /**
