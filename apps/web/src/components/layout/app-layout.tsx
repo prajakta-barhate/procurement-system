@@ -1,14 +1,25 @@
+import { APPROVER_ROLES, type Role, hasRole } from '@procurement/shared';
 import { PackageCheck } from 'lucide-react';
 import { NavLink, Outlet, useNavigation } from 'react-router';
+import { useCurrentUser } from '@/lib/current-user-context';
 import { cn } from '@/lib/utils';
 import { UserSwitcher } from './user-switcher';
 
-const NAV_ITEMS = [
+interface NavItem {
+  to: string;
+  label: string;
+  end?: boolean;
+  /** Shown only to these roles; everyone when absent. */
+  roles?: readonly Role[];
+}
+
+const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', label: 'Home', end: true },
-  { to: '/vendors', label: 'Vendors', end: false },
-  { to: '/items', label: 'Items', end: false },
-  { to: '/requisitions', label: 'Requisitions', end: false },
-] as const;
+  { to: '/vendors', label: 'Vendors' },
+  { to: '/items', label: 'Items' },
+  { to: '/requisitions', label: 'Requisitions' },
+  { to: '/approvals', label: 'Approvals', roles: APPROVER_ROLES },
+];
 
 /** A thin bar while the next page's code loads (pages are loaded on first visit). */
 function NavigationProgress() {
@@ -22,6 +33,9 @@ function NavigationProgress() {
 }
 
 export function AppLayout() {
+  const { role } = useCurrentUser().currentUser;
+  const navItems = NAV_ITEMS.filter((item) => !item.roles || hasRole(role, item.roles));
+
   return (
     <div className="min-h-svh">
       <NavigationProgress />
@@ -33,11 +47,11 @@ export function AppLayout() {
               Procurement
             </span>
             <nav aria-label="Main" className="flex gap-1">
-              {NAV_ITEMS.map((item) => (
+              {navItems.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
-                  end={item.end}
+                  end={item.end ?? false}
                   className={({ isActive }) =>
                     cn(
                       'rounded-md px-3 py-1.5 text-sm',

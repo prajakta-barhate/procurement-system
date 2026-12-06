@@ -1,7 +1,9 @@
 import {
+  type ApprovalInboxQuery,
   type RequisitionDetail,
   type RequisitionInput,
   type RequisitionSummary,
+  approvalInboxItemSchema,
   requisitionDetailSchema,
   requisitionSummarySchema,
 } from '@procurement/shared';
@@ -25,4 +27,17 @@ export function useSubmitRequisition() {
 
 export function useCancelRequisition() {
   return requisitionApi.useAction('cancel');
+}
+
+export function useApproveRequisition() {
+  return requisitionApi.useAction('approve');
+}
+
+export function useRejectRequisition() {
+  return requisitionApi.useAction('reject');
+}
+
+/** Requisitions waiting for the current user's approval; refreshed by every action. */
+export function useApprovalInbox(query: ApprovalInboxQuery) {
+  return requisitionApi.useListAt('/api/approvals/inbox', approvalInboxItemSchema, query);
 }

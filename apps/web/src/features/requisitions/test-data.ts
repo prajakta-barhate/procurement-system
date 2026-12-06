@@ -32,6 +32,10 @@ export function testRequisition(overrides: Partial<RequisitionDetail> = {}): Req
     createdAt: '2026-12-05T10:00:00.000Z',
     updatedAt: '2026-12-05T10:00:00.000Z',
     submittedAt: null,
+    statusChangedAt: '2026-12-05T10:00:00.000Z',
+    approvedAt: null,
+    needsFinanceApproval: false,
+    history: [],
     lines: [
       {
         id: '0a5e4f0e-0006-4000-8000-000000000001',
@@ -72,6 +76,7 @@ export function testRequisitionSummary(
     justification: _justification,
     lines: _lines,
     allowedActions: _actions,
+    history: _history,
     ...summary
   } = testRequisition();
   return { ...summary, ...overrides };

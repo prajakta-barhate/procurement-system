@@ -18,6 +18,8 @@ interface ConfirmDialogProps {
   isPending?: boolean;
   error?: string | undefined;
   onConfirm: () => void;
+  /** Extra content under the description, e.g. a comment field. */
+  children?: ReactNode;
 }
 
 /** Accessible confirmation (focus trapped, Esc closes) for deletes, discards, approvals… */
@@ -33,6 +35,7 @@ export function ConfirmDialog({
   isPending = false,
   error,
   onConfirm,
+  children,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
@@ -43,6 +46,7 @@ export function ConfirmDialog({
           <AlertDialog.Description className="text-sm text-slate-600">
             {description}
           </AlertDialog.Description>
+          {children}
           {error && <Alert>{error}</Alert>}
           <div className="flex justify-end gap-2">
             <AlertDialog.Cancel asChild>

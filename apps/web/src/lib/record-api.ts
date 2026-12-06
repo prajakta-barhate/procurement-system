@@ -96,8 +96,8 @@ export function createRecordApi<
     const userId = useCurrentUser().currentUser.id;
     const queryClient = useQueryClient();
     return useMutation({
-      mutationFn: (id: string) =>
-        apiWrite('POST', `${basePath}/${id}/${action}`, undefined, schema, { userId }),
+      mutationFn: ({ id, body = {} }: { id: string; body?: unknown }) =>
+        apiWrite('POST', `${basePath}/${id}/${action}`, body, schema, { userId }),
       onSuccess: (record) => {
         queryClient.setQueryData(keys.detail(userId, record.id), record);
         return queryClient.invalidateQueries({ queryKey: keys.lists });
@@ -105,5 +105,20 @@ export function createRecordApi<
     });
   }
 
-  return { useList, useOne, useCreate, useUpdate, useDelete, useAction };
+  /**
+   * Another list of this resource at its own path (e.g. an approval inbox). Its cache is
+   * kept with the resource's lists, so every write and action refreshes it too.
+   */
+  function useListAt<TRow>(path: string, rowSchema: z.ZodType<TRow>, query: ListQuery) {
+    const userId = useCurrentUser().currentUser.id;
+    const rowsSchema = paginatedSchema(rowSchema);
+    return useQuery({
+      queryKey: [...keys.lists, path, userId, query],
+      queryFn: ({ signal }) =>
+        apiGet(`${path}${toQueryString(query)}`, rowsSchema, { userId, signal }),
+      placeholderData: keepPreviousData,
+    });
+  }
+
+  return { useList, useOne, useCreate, useUpdate, useDelete, useAction, useListAt };
 }

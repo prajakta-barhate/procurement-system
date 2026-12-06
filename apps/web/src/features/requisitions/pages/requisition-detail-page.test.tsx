@@ -102,6 +102,67 @@ describe('RequisitionDetailPage', () => {
     expect(screen.queryByRole('button', { name: 'Submit for approval' })).not.toBeInTheDocument();
   });
 
+  it('lets an approver approve or reject, and shows the approval route', async () => {
+    const pr = testRequisition({
+      status: 'SUBMITTED',
+      needsFinanceApproval: true,
+      allowedActions: ['APPROVE', 'REJECT'],
+    });
+    mockFetch(() => jsonResponse(pr));
+    renderDetail(pr);
+
+    expect(await screen.findByRole('button', { name: 'Approve' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reject' })).toBeInTheDocument();
+    expect(screen.getByText('Manager, then finance (above the finance limit)')).toBeInTheDocument();
+    expect(screen.getByText('Waiting for manager approval')).toBeInTheDocument();
+  });
+
+  it('shows the history, and why it was rejected, and offers a resubmit', async () => {
+    const actor = (name: string, role: 'REQUESTER' | 'APPROVER_MANAGER') => ({
+      id: '0a5e4f0e-0002-4000-8000-000000000003',
+      name,
+      role,
+    });
+    const pr = testRequisition({
+      status: 'REJECTED',
+      allowedActions: ['EDIT', 'SUBMIT'],
+      history: [
+        {
+          id: '0a5e4f0e-0007-4000-8000-000000000001',
+          action: 'SUBMIT',
+          fromStatus: 'DRAFT',
+          toStatus: 'SUBMITTED',
+          actor: actor('Priya', 'REQUESTER'),
+          comment: null,
+          createdAt: '2026-12-05T05:00:00.000Z',
+        },
+        {
+          id: '0a5e4f0e-0007-4000-8000-000000000002',
+          action: 'REJECT',
+          fromStatus: 'SUBMITTED',
+          toStatus: 'REJECTED',
+          actor: actor('Kavita Rao', 'APPROVER_MANAGER'),
+          comment: 'Too many chairs',
+          createdAt: '2026-12-05T10:15:00.000Z',
+        },
+      ],
+    });
+    mockFetch(() => jsonResponse(pr));
+    renderDetail(pr);
+
+    const history = await screen.findByRole('list', { name: `History of ${pr.number}` });
+    expect(within(history).getByText('Created as a draft')).toBeInTheDocument();
+    expect(within(history).getByText('Submitted for approval')).toBeInTheDocument();
+    expect(
+      within(history).getByText('Kavita Rao (Manager) · 5 Dec 2026, 3:45 pm'),
+    ).toBeInTheDocument();
+    expect(within(history).getByText('“Too many chairs”')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Rejected by Kavita Rao: “Too many chairs”. Edit it and resubmit it for approval.',
+    );
+    expect(screen.getByRole('button', { name: 'Resubmit for approval' })).toBeInTheDocument();
+  });
+
   it('explains when the requisition does not exist', async () => {
     mockFetch(() => jsonResponse({ error: { code: 'NOT_FOUND', message: 'No requisition' } }, 404));
     renderDetail(testRequisition());

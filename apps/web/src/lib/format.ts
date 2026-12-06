@@ -13,6 +13,20 @@ export function formatDate(iso: string): string {
   return dateFormatter.format(new Date(iso));
 }
 
+const dateTimeFormatter = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: BUSINESS_TIME_ZONE,
+});
+
+/** "5 Dec 2026, 3:45 pm" (India time) from an ISO date-time string. */
+export function formatDateTime(iso: string): string {
+  return dateTimeFormatter.format(new Date(iso));
+}
+
 const moneyFormatter = new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: 'INR',

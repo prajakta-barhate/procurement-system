@@ -88,6 +88,13 @@ export const router = createBrowserRouter([
           'RequisitionEditPage',
         ),
       },
+      {
+        path: 'approvals',
+        lazy: lazyPage(
+          () => import('@/features/approvals/pages/approval-inbox-page'),
+          'ApprovalInboxPage',
+        ),
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
