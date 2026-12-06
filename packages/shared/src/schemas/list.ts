@@ -7,14 +7,25 @@ export const MAX_PAGE_SIZE = 100;
 export const sortOrderSchema = z.enum(['asc', 'desc']);
 export type SortOrder = z.infer<typeof sortOrderSchema>;
 
-/** Query string for a server-paginated list. `sortBy` only accepts the given columns. */
-export function listQuerySchema<const T extends readonly [string, ...string[]]>(sortFields: T) {
+interface ListQueryOptions {
+  /** e.g. 'desc' for document lists that show the newest first. */
+  defaultSortOrder?: SortOrder;
+}
+
+/**
+ * Query string for a server-paginated list. `sortBy` only accepts the given columns and
+ * defaults to the first one.
+ */
+export function listQuerySchema<const T extends readonly [string, ...string[]]>(
+  sortFields: T,
+  { defaultSortOrder = 'asc' }: ListQueryOptions = {},
+) {
   return z.object({
     page: z.coerce.number().int().min(1).default(1),
     pageSize: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
     search: z.preprocess(emptyToUndefined, z.string().trim().max(100).optional()),
     sortBy: z.enum(sortFields).default(sortFields[0]),
-    sortOrder: sortOrderSchema.default('asc'),
+    sortOrder: sortOrderSchema.default(defaultSortOrder),
   });
 }
 

@@ -83,3 +83,25 @@ export const ITEM_CATEGORY_LABELS: Record<ItemCategory, string> = {
   HOUSEKEEPING: 'Housekeeping',
   PANTRY: 'Pantry',
 };
+
+export const REQUISITION_STATUSES = [
+  'DRAFT',
+  'SUBMITTED',
+  'MANAGER_APPROVED',
+  'APPROVED',
+  'REJECTED',
+  'PO_CREATED',
+  'CANCELLED',
+] as const;
+export const requisitionStatusSchema = z.enum(REQUISITION_STATUSES);
+export type RequisitionStatus = z.infer<typeof requisitionStatusSchema>;
+
+export const REQUISITION_STATUS_LABELS: Record<RequisitionStatus, string> = {
+  DRAFT: 'Draft',
+  SUBMITTED: 'Submitted',
+  MANAGER_APPROVED: 'Manager approved',
+  APPROVED: 'Approved',
+  REJECTED: 'Rejected',
+  PO_CREATED: 'PO created',
+  CANCELLED: 'Cancelled',
+};
