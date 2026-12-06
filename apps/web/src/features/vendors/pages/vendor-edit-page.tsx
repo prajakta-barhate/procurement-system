@@ -1,4 +1,4 @@
-import { VENDOR_MANAGER_ROLES, type Vendor } from '@procurement/shared';
+import { MASTER_DATA_MANAGER_ROLES, type Vendor } from '@procurement/shared';
 import { useNavigate, useParams } from 'react-router';
 import { NoAccess } from '@/components/access';
 import { PageHeader } from '@/components/page-header';
@@ -35,7 +35,7 @@ export function VendorEditPage() {
     return (
       <NoAccess
         action="edit vendors"
-        allowedRoles={VENDOR_MANAGER_ROLES}
+        allowedRoles={MASTER_DATA_MANAGER_ROLES}
         back={{ to: '/vendors', label: 'Back to vendors' }}
       />
     );

@@ -4,7 +4,7 @@ import {
   RECORD_STATUS_LABELS,
   type Vendor,
   type VendorSortField,
-  VENDOR_MANAGER_ROLES,
+  MASTER_DATA_MANAGER_ROLES,
   vendorListQuerySchema,
 } from '@procurement/shared';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
@@ -120,7 +120,7 @@ export function VendorListPage() {
               Add vendor
             </ButtonLink>
           ) : (
-            <ViewOnlyHint action="add or edit vendors" allowedRoles={VENDOR_MANAGER_ROLES} />
+            <ViewOnlyHint action="add or edit vendors" allowedRoles={MASTER_DATA_MANAGER_ROLES} />
           )
         }
       />

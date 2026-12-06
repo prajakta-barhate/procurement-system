@@ -39,3 +39,47 @@ export const PAYMENT_TERMS_LABELS: Record<PaymentTerms, string> = {
   NET_45: 'Net 45 days',
   NET_60: 'Net 60 days',
 };
+
+export const UNITS_OF_MEASURE = [
+  'NOS',
+  'KG',
+  'LITRE',
+  'METRE',
+  'BOX',
+  'SET',
+  'PACK',
+  'REAM',
+] as const;
+export const unitOfMeasureSchema = z.enum(UNITS_OF_MEASURE);
+export type UnitOfMeasure = z.infer<typeof unitOfMeasureSchema>;
+
+export const UNIT_OF_MEASURE_LABELS: Record<UnitOfMeasure, string> = {
+  NOS: 'Numbers (nos)',
+  KG: 'Kilograms (kg)',
+  LITRE: 'Litres',
+  METRE: 'Metres',
+  BOX: 'Boxes',
+  SET: 'Sets',
+  PACK: 'Packs',
+  REAM: 'Reams',
+};
+
+export const ITEM_CATEGORIES = [
+  'IT_HARDWARE',
+  'STATIONERY',
+  'FURNITURE',
+  'ELECTRICAL',
+  'HOUSEKEEPING',
+  'PANTRY',
+] as const;
+export const itemCategorySchema = z.enum(ITEM_CATEGORIES);
+export type ItemCategory = z.infer<typeof itemCategorySchema>;
+
+export const ITEM_CATEGORY_LABELS: Record<ItemCategory, string> = {
+  IT_HARDWARE: 'IT hardware',
+  STATIONERY: 'Stationery',
+  FURNITURE: 'Furniture',
+  ELECTRICAL: 'Electrical',
+  HOUSEKEEPING: 'Housekeeping',
+  PANTRY: 'Pantry',
+};

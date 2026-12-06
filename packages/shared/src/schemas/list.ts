@@ -1,12 +1,11 @@
 import { z } from 'zod';
+import { emptyToUndefined } from './common.js';
 
 export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 100;
 
 export const sortOrderSchema = z.enum(['asc', 'desc']);
 export type SortOrder = z.infer<typeof sortOrderSchema>;
-
-const emptyToUndefined = (value: unknown) => (value === '' ? undefined : value);
 
 /** Query string for a server-paginated list. `sortBy` only accepts the given columns. */
 export function listQuerySchema<const T extends readonly [string, ...string[]]>(sortFields: T) {

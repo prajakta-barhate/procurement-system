@@ -1,15 +1,8 @@
 import { z } from 'zod';
 import { paymentTermsSchema, recordStatusSchema } from '../enums.js';
 import { isValidGstin } from '../gstin.js';
+import { emptyToUndefined, recordCodeSchema } from './common.js';
 import { listQuerySchema } from './list.js';
-
-const emptyToUndefined = (value: unknown) => (value === '' ? undefined : value);
-
-export const vendorCodeSchema = z
-  .string()
-  .trim()
-  .toUpperCase()
-  .regex(/^[A-Z0-9-]{3,20}$/, '3–20 letters, digits or hyphens');
 
 export const gstinSchema = z
   .string()
@@ -23,7 +16,7 @@ export const phoneSchema = z
   .regex(/^\+?\d[\d\s-]{8,16}\d$/, 'Enter a phone number with 10–15 digits');
 
 const vendorFieldsSchema = z.object({
-  code: vendorCodeSchema,
+  code: recordCodeSchema,
   name: z.string().trim().min(2, 'At least 2 characters').max(120),
   contactPerson: z.string().trim().min(2, 'At least 2 characters').max(80),
   email: z.email('Enter a valid email address').trim().toLowerCase(),
