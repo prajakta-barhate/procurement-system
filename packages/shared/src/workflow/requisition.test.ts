@@ -8,6 +8,7 @@ import {
   actorRefusal,
   allowedRequisitionActions,
   approvalStepsFor,
+  nextApproverStep,
   isRequisitionEditable,
   resolveRequisitionTransition,
 } from './requisition.js';
@@ -124,5 +125,19 @@ describe('approvalStepsFor', () => {
     ['PURCHASE_OFFICER', []],
   ] as const)('%s → %j', (role, steps) => {
     expect(approvalStepsFor({ role, departmentId: IT })).toEqual(steps);
+  });
+});
+
+describe('nextApproverStep', () => {
+  it.each([
+    ['DRAFT', 'MANAGER'],
+    ['SUBMITTED', 'MANAGER'],
+    ['REJECTED', 'MANAGER'],
+    ['MANAGER_APPROVED', 'FINANCE'],
+    ['APPROVED', undefined],
+    ['CANCELLED', undefined],
+    ['PO_CREATED', undefined],
+  ] as const)('%s → %s', (status, step) => {
+    expect(nextApproverStep(status)).toBe(step);
   });
 });

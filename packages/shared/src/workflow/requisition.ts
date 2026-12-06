@@ -147,6 +147,18 @@ export function approvalStepsFor(user: Omit<ActingUser, 'id'>): ApprovalStep[] {
   return steps;
 }
 
+export type ApproverStep = Exclude<RequisitionActor, 'OWNER'>;
+
+/**
+ * Who approves a requisition in `status` next: the step it waits at, or, for a draft or a
+ * rejected one, the step it reaches once (re)submitted. Undefined when no approval is ahead.
+ */
+export function nextApproverStep(status: RequisitionStatus): ApproverStep | undefined {
+  const submitted = TRANSITIONS[status]?.SUBMIT?.to ?? status;
+  const actor = TRANSITIONS[submitted]?.APPROVE?.actor;
+  return actor === 'MANAGER' || actor === 'FINANCE' ? actor : undefined;
+}
+
 /** Everything a user can do to a requisition, as shown on its page. */
 export const REQUISITION_USER_ACTIONS = ['EDIT', ...REQUISITION_ACTIONS] as const;
 export type RequisitionUserAction = (typeof REQUISITION_USER_ACTIONS)[number];

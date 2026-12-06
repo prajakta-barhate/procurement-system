@@ -119,6 +119,13 @@ export const APPROVAL_ACTION_TYPES = [
 export const approvalActionTypeSchema = z.enum(APPROVAL_ACTION_TYPES);
 export type ApprovalActionType = z.infer<typeof approvalActionTypeSchema>;
 
+/** The actions that are approval decisions: each gets its own APR number. */
+export const APPROVAL_DECISIONS: readonly ApprovalActionType[] = [
+  'MANAGER_APPROVE',
+  'FINANCE_APPROVE',
+  'REJECT',
+];
+
 export const APPROVAL_ACTION_LABELS: Record<ApprovalActionType, string> = {
   SUBMIT: 'Submitted for approval',
   RESUBMIT: 'Resubmitted for approval',

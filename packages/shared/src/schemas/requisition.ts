@@ -129,6 +129,8 @@ export type RequisitionLine = z.infer<typeof requisitionLineSchema>;
 /** One status change in a requisition's history. */
 export const approvalActionSchema = z.object({
   id: z.uuid(),
+  /** The decision's own reference, e.g. "APR-2026-0007"; null for submit, cancel and so on. */
+  number: z.string().nullable(),
   action: approvalActionTypeSchema,
   fromStatus: requisitionStatusSchema,
   toStatus: requisitionStatusSchema,
@@ -146,6 +148,13 @@ export const requisitionDetailSchema = requisitionSummarySchema.extend({
   allowedActions: z.array(z.enum(REQUISITION_USER_ACTIONS)),
   /** Status changes, oldest first. */
   history: z.array(approvalActionSchema),
+  /**
+   * Who approves next (or once submitted): the step and the people at it, admins aside.
+   * Null when no approval is ahead.
+   */
+  nextApprovers: z
+    .object({ step: z.enum(['MANAGER', 'FINANCE']), users: z.array(userRefSchema) })
+    .nullable(),
 });
 export type RequisitionDetail = z.infer<typeof requisitionDetailSchema>;
 
@@ -206,3 +215,10 @@ export const approvalInboxQuerySchema = listQuerySchema(APPROVAL_INBOX_SORT_FIEL
   departmentId: multiChoiceSchema(z.uuid()),
 });
 export type ApprovalInboxQuery = z.output<typeof approvalInboxQuerySchema>;
+
+/** The approval rules the server applies, for the guide on the approvals page. */
+export const approvalRulesSchema = z.object({
+  /** Totals above this also need finance approval, after the manager. */
+  financeThreshold: moneySchema,
+});
+export type ApprovalRules = z.infer<typeof approvalRulesSchema>;
