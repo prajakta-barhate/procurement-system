@@ -16,7 +16,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { to: '/', label: 'Home', end: true },
+  { to: '/', label: 'Dashboard', end: true },
   { to: '/vendors', label: 'Vendors' },
   { to: '/items', label: 'Items' },
   { to: '/requisitions', label: 'Requisitions' },

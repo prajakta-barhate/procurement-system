@@ -40,3 +40,15 @@ const moneyFormatter = new Intl.NumberFormat('en-IN', {
 export function formatMoney(amount: string): string {
   return moneyFormatter.format(amount as `${number}`);
 }
+
+const compactMoneyFormatter = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
+
+/** "₹32.7L" from an API money string: for headline figures, beside the exact amount. */
+export function formatCompactMoney(amount: string): string {
+  return compactMoneyFormatter.format(amount as `${number}`);
+}

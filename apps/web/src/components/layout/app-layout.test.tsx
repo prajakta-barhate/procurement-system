@@ -25,7 +25,7 @@ describe('AppLayout', () => {
 
   it('always shows the main sections', () => {
     expect(navLinks('REQUESTER')).toEqual([
-      'Home',
+      'Dashboard',
       'Vendors',
       'Items',
       'Requisitions',

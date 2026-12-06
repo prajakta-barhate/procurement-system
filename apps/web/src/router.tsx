@@ -2,7 +2,6 @@ import type { ComponentType } from 'react';
 import { createBrowserRouter } from 'react-router';
 import { AppLayout } from '@/components/layout/app-layout';
 import { LoadingState } from '@/components/page-states';
-import { HomePage } from '@/features/home/pages/home-page';
 import { NotFoundPage } from './not-found-page';
 
 /**
@@ -21,7 +20,10 @@ export const router = createBrowserRouter([
       <LoadingState label="Loading…" className="mx-auto max-w-6xl px-4 py-8" />
     ),
     children: [
-      { index: true, element: <HomePage /> },
+      {
+        index: true,
+        lazy: lazyPage(() => import('@/features/dashboard/pages/dashboard-page'), 'DashboardPage'),
+      },
       {
         path: 'vendors',
         lazy: lazyPage(() => import('@/features/vendors/pages/vendor-list-page'), 'VendorListPage'),
