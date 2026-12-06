@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router';
 import { NoAccess } from '@/components/access';
 import { PageHeader } from '@/components/page-header';
 import { ErrorState, LoadingState } from '@/components/page-states';
+import { useReturnState } from '@/lib/navigation-origin';
 import { useUpdateVendor, useVendor } from '../api';
 import { VendorForm } from '../components/vendor-form';
 import { useMasterDataPermissions } from '@/hooks/use-master-data-permissions';
@@ -10,6 +11,8 @@ import { useMasterDataPermissions } from '@/hooks/use-master-data-permissions';
 function EditVendor({ vendor }: { vendor: Vendor }) {
   const updateVendor = useUpdateVendor(vendor.id);
   const navigate = useNavigate();
+  const detailPath = `/vendors/${vendor.id}`;
+  const detailState = useReturnState(detailPath);
   const { id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...defaultValues } = vendor;
 
   return (
@@ -17,10 +20,12 @@ function EditVendor({ vendor }: { vendor: Vendor }) {
       defaultValues={defaultValues}
       submitLabel="Save changes"
       pendingLabel="Saving…"
-      cancelTo={`/vendors/${vendor.id}`}
+      cancelTo={detailPath}
       onSubmit={async (values) => {
         const saved = await updateVendor.mutateAsync(values);
-        await navigate(`/vendors/${saved.id}`, { state: { notice: `Vendor ${saved.code} saved` } });
+        await navigate(detailPath, {
+          state: { ...detailState, notice: `Vendor ${saved.code} saved` },
+        });
       }}
     />
   );

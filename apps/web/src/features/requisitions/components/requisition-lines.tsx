@@ -4,22 +4,22 @@ import {
   UNIT_OF_MEASURE_LABELS,
 } from '@procurement/shared';
 import { type Column, Table, tableCellClass } from '@/components/data-table/table';
+import { OriginLink } from '@/components/origin-link';
 import { EmptyState } from '@/components/page-states';
 import { RecordStatusBadge } from '@/components/record-status-badge';
 import { Card } from '@/components/ui/card';
-import { TextLink } from '@/components/ui/text-link';
 import { mutedTextVariants } from '@/components/ui/variants';
 import { formatMoney } from '@/lib/format';
 
-const COLUMNS: Column<RequisitionLine>[] = [
+const lineColumns = (number: string): Column<RequisitionLine>[] => [
   {
     id: 'item',
     header: 'Item',
     cell: (line) => (
       <span className="flex flex-wrap items-center gap-2">
-        <TextLink to={`/items/${line.item.id}`} variant="subtle">
+        <OriginLink to={`/items/${line.item.id}`} backLabel={`Back to ${number}`} variant="subtle">
           {line.item.name}
-        </TextLink>
+        </OriginLink>
         <span className={`font-mono ${mutedTextVariants({ size: 'xs' })}`}>{line.item.code}</span>
         {line.item.status !== 'ACTIVE' && <RecordStatusBadge status={line.item.status} />}
       </span>
@@ -60,7 +60,7 @@ export function RequisitionLines({
       ) : (
         <Table
           caption={`Items on ${requisition.number}`}
-          columns={COLUMNS}
+          columns={lineColumns(requisition.number)}
           rowKey={(line) => line.id}
           rows={requisition.lines}
           footer={

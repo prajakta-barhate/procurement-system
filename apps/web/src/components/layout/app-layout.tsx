@@ -1,7 +1,8 @@
 import { APPROVER_ROLES, type Role, hasRole } from '@procurement/shared';
 import { PackageCheck } from 'lucide-react';
-import { NavLink, Outlet, useNavigation } from 'react-router';
+import { Link, Outlet, useLocation, useNavigation } from 'react-router';
 import { useCurrentUser } from '@/lib/current-user-context';
+import { rootOrigin } from '@/lib/navigation-origin';
 import { cn } from '@/lib/utils';
 import { UserSwitcher } from './user-switcher';
 
@@ -21,6 +22,21 @@ const NAV_ITEMS: readonly NavItem[] = [
   { to: '/approvals', label: 'Approvals', roles: APPROVER_ROLES },
 ];
 
+/**
+ * The section a page belongs to: where the journey started when it was opened from another
+ * section (Approvals → requisition stays under Approvals), else its own path.
+ */
+function useSectionPath(): string {
+  const location = useLocation();
+  const origin = rootOrigin(location.state);
+  return origin ? (origin.to.split('?')[0] ?? origin.to) : location.pathname;
+}
+
+function isInSection(path: string, item: NavItem): boolean {
+  if (item.end) return path === item.to;
+  return path === item.to || path.startsWith(`${item.to}/`);
+}
+
 /** A thin bar while the next page's code loads (pages are loaded on first visit). */
 function NavigationProgress() {
   const isLoading = useNavigation().state === 'loading';
@@ -35,6 +51,7 @@ function NavigationProgress() {
 export function AppLayout() {
   const { role } = useCurrentUser().currentUser;
   const navItems = NAV_ITEMS.filter((item) => !item.roles || hasRole(role, item.roles));
+  const sectionPath = useSectionPath();
 
   return (
     <div className="min-h-svh">
@@ -47,21 +64,22 @@ export function AppLayout() {
               Procurement
             </span>
             <nav aria-label="Main" className="flex gap-1">
-              {navItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end ?? false}
-                  className={({ isActive }) =>
-                    cn(
+              {navItems.map((item) => {
+                const isActive = isInSection(sectionPath, item);
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
                       'rounded-md px-3 py-1.5 text-sm',
                       isActive ? 'bg-slate-100 font-medium' : 'text-slate-600 hover:bg-slate-50',
-                    )
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </nav>
           </div>
           <UserSwitcher />

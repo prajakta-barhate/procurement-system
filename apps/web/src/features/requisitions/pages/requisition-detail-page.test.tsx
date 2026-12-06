@@ -114,7 +114,34 @@ describe('RequisitionDetailPage', () => {
     expect(await screen.findByRole('button', { name: 'Approve' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reject' })).toBeInTheDocument();
     expect(screen.getByText('Manager, then finance (above the finance limit)')).toBeInTheDocument();
-    expect(screen.getByText('Waiting for manager approval')).toBeInTheDocument();
+    expect(screen.getByText('Waiting for manager approval by Kavita Rao')).toBeInTheDocument();
+    expect(
+      screen.getByText('Waiting for your decision (manager approval): approve or reject it above.'),
+    ).toHaveRole('status');
+  });
+
+  it('tells someone who may not decide who will, and how to try it', async () => {
+    const pr = testRequisition({ status: 'MANAGER_APPROVED', allowedActions: [] });
+    mockFetch(() =>
+      jsonResponse({
+        ...pr,
+        nextApprovers: {
+          step: 'FINANCE',
+          users: [
+            { id: '0a5e4f0e-0002-4000-8000-000000000005', name: 'Neha Gupta' },
+            { id: '0a5e4f0e-0002-4000-8000-000000000010', name: 'Farhan Qureshi' },
+          ],
+        },
+      }),
+    );
+    renderDetail(pr);
+
+    expect(
+      await screen.findByText(
+        'Waiting for finance approval by Neha Gupta or Farhan Qureshi. To decide it, switch to one of them with “Acting as” in the header.',
+      ),
+    ).toHaveRole('status');
+    expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument();
   });
 
   it('shows the history, and why it was rejected, and offers a resubmit', async () => {
@@ -129,6 +156,7 @@ describe('RequisitionDetailPage', () => {
       history: [
         {
           id: '0a5e4f0e-0007-4000-8000-000000000001',
+          number: null,
           action: 'SUBMIT',
           fromStatus: 'DRAFT',
           toStatus: 'SUBMITTED',
@@ -138,6 +166,7 @@ describe('RequisitionDetailPage', () => {
         },
         {
           id: '0a5e4f0e-0007-4000-8000-000000000002',
+          number: 'APR-2026-0004',
           action: 'REJECT',
           fromStatus: 'SUBMITTED',
           toStatus: 'REJECTED',
@@ -154,7 +183,7 @@ describe('RequisitionDetailPage', () => {
     expect(within(history).getByText('Created as a draft')).toBeInTheDocument();
     expect(within(history).getByText('Submitted for approval')).toBeInTheDocument();
     expect(
-      within(history).getByText('Kavita Rao (Manager) · 5 Dec 2026, 3:45 pm'),
+      within(history).getByText('APR-2026-0004 · Kavita Rao (Manager) · 5 Dec 2026, 3:45 pm'),
     ).toBeInTheDocument();
     expect(within(history).getByText('“Too many chairs”')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent(

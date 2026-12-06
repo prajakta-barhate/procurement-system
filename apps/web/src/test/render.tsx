@@ -2,7 +2,7 @@ import type { Role, UserSummary } from '@procurement/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { type RenderResult, render } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { createMemoryRouter } from 'react-router';
+import { type RouteObject, createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { CurrentUserContext } from '@/lib/current-user-context';
 
@@ -21,26 +21,40 @@ export function testUser(role: Role): UserSummary {
   };
 }
 
-interface PageOptions {
+interface RouteOptions {
   role: Role;
-  path: string;
   route: string;
+  /** Other demo users, e.g. for the approval guide; the current user is always included. */
+  otherUsers?: UserSummary[];
+}
+
+/** Renders routes (e.g. a layout and several pages) with a fixed current user. */
+export function renderRoutes(
+  routes: RouteObject[],
+  { role, route, otherUsers = [] }: RouteOptions,
+): RenderResult {
+  const user = testUser(role);
+  // A data router, like the app's, so hooks such as useBlocker work in tests.
+  const router = createMemoryRouter(routes, { initialEntries: [route] });
+  return renderWithQueryClient(
+    <CurrentUserContext
+      value={{ currentUser: user, users: [user, ...otherUsers], switchUser: () => undefined }}
+    >
+      <RouterProvider router={router} />
+    </CurrentUserContext>,
+  );
 }
 
 /** Renders a page inside the router, query client and a fixed current user. */
-export function renderPage(page: ReactNode, { role, path, route }: PageOptions): RenderResult {
-  const user = testUser(role);
-  // A data router, like the app's, so hooks such as useBlocker work in tests.
-  const router = createMemoryRouter(
+export function renderPage(
+  page: ReactNode,
+  { path, ...options }: RouteOptions & { path: string },
+): RenderResult {
+  return renderRoutes(
     [
       { path, element: page },
       { path: '*', element: <p>Navigated away</p> },
     ],
-    { initialEntries: [route] },
-  );
-  return renderWithQueryClient(
-    <CurrentUserContext value={{ currentUser: user, users: [user], switchUser: () => undefined }}>
-      <RouterProvider router={router} />
-    </CurrentUserContext>,
+    options,
   );
 }

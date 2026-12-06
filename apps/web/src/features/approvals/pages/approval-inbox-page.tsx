@@ -10,6 +10,7 @@ import {
 } from '@procurement/shared';
 import { Check, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { OriginLink } from '@/components/origin-link';
 import { NoAccess } from '@/components/access';
 import { ClearFiltersButton } from '@/components/data-table/clear-filters-button';
 import { ColumnFilter } from '@/components/data-table/column-filter';
@@ -18,9 +19,10 @@ import { SearchInput } from '@/components/data-table/search-input';
 import { NavigationNotice } from '@/components/notice';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
-import { TextLink } from '@/components/ui/text-link';
 import { useListQuery } from '@/hooks/use-list-query';
 import { useShowNotice } from '@/hooks/use-show-notice';
+import { decisionNotice } from '@/features/requisitions/approvers';
+import { ApprovalGuide } from '../components/approval-guide';
 import { useCurrentUser } from '@/lib/current-user-context';
 import { formatDate, formatMoney } from '@/lib/format';
 import { useApprovalInbox } from '@/features/requisitions/api';
@@ -74,9 +76,14 @@ function useInboxColumns(
       header: 'Number',
       sortField: 'number',
       cell: (pr) => (
-        <TextLink to={`/requisitions/${pr.id}`} variant="subtle" className="whitespace-nowrap">
+        <OriginLink
+          backLabel="Back to approvals"
+          to={`/requisitions/${pr.id}`}
+          variant="subtle"
+          className="whitespace-nowrap"
+        >
           {pr.number}
-        </TextLink>
+        </OriginLink>
       ),
     },
     { id: 'requester', header: 'Requester', cell: (pr) => pr.requester.name },
@@ -187,7 +194,11 @@ function ApprovalInbox() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Approvals" description={scope.description} />
+      <PageHeader
+        title="Approvals"
+        description={scope.description}
+        titleAside={<ApprovalGuide />}
+      />
 
       <NavigationNotice />
 
@@ -245,13 +256,7 @@ function ApprovalInbox() {
             setPending(null);
           }}
           onDecided={(updated, decision) => {
-            showNotice(
-              decision === 'REJECT'
-                ? `${updated.number} rejected and returned to ${updated.requester.name}`
-                : updated.status === 'MANAGER_APPROVED'
-                  ? `${updated.number} approved; it now goes to finance`
-                  : `${updated.number} approved`,
-            );
+            showNotice(decisionNotice(decision, updated));
           }}
         />
       )}

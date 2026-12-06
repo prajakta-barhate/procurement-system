@@ -4,7 +4,11 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, mockFetch, pageOf, urlOf } from '@/test/fetch-mock';
 import { renderPage } from '@/test/render';
-import { testRequisition, testRequisitionSummary } from '@/features/requisitions/test-data';
+import {
+  testHistoryEntry,
+  testRequisition,
+  testRequisitionSummary,
+} from '@/features/requisitions/test-data';
 import { ApprovalInboxPage } from './approval-inbox-page';
 
 function inboxItem(overrides: Partial<ApprovalInboxItem> = {}): ApprovalInboxItem {
@@ -42,7 +46,12 @@ describe('ApprovalInboxPage', () => {
 
   it('approves from the row and confirms on the page', async () => {
     const row = inboxItem();
-    const approved = testRequisition({ status: 'APPROVED', allowedActions: [] });
+    const approved = testRequisition({
+      status: 'APPROVED',
+      allowedActions: [],
+      history: [testHistoryEntry()],
+      nextApprovers: null,
+    });
     mockFetch((_url, init) =>
       init?.method === 'POST' ? jsonResponse(approved) : jsonResponse(pageOf([row])),
     );
@@ -52,7 +61,9 @@ describe('ApprovalInboxPage', () => {
     const dialog = await screen.findByRole('alertdialog');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Approve' }));
 
-    expect(await screen.findByText(`${approved.number} approved`)).toBeInTheDocument();
+    expect(
+      await screen.findByText(`${approved.number} approved (APR-2026-0009)`),
+    ).toBeInTheDocument();
   });
 
   it('offers step and department filters only to those who see several', async () => {

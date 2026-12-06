@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { z } from 'zod';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { originState } from '@/lib/navigation-origin';
 
 const noticeStateSchema = z.object({ notice: z.string() });
 
@@ -14,7 +15,10 @@ export function NavigationNotice() {
   if (!parsed.success) return null;
 
   const dismiss = () => {
-    void navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+    void navigate(`${location.pathname}${location.search}`, {
+      replace: true,
+      state: originState(location.state) ?? null,
+    });
   };
 
   return (

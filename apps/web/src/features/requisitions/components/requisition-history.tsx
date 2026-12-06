@@ -6,13 +6,20 @@ import {
 } from '@procurement/shared';
 import { Timeline, type TimelineEntry } from '@/components/timeline';
 import { formatDateTime } from '@/lib/format';
+import { approvalStepLabel, approverNames } from '../approvers';
 
 const NEXT_STEP: Partial<Record<RequisitionStatus, string>> = {
-  SUBMITTED: 'Waiting for manager approval',
-  MANAGER_APPROVED: 'Waiting for finance approval',
   APPROVED: 'Ready for a purchase order',
   REJECTED: 'Waiting for the requester to edit and resubmit',
 };
+
+/** What comes next: the named approvers when it waits for a decision. */
+function nextStep({ status, nextApprovers }: RequisitionDetail): string | undefined {
+  if (nextApprovers && (status === 'SUBMITTED' || status === 'MANAGER_APPROVED')) {
+    return `Waiting for ${approvalStepLabel(nextApprovers)} by ${approverNames(nextApprovers)}`;
+  }
+  return NEXT_STEP[status];
+}
 
 /** Created, then every status change with who, when and why, then what comes next. */
 export function RequisitionHistory({ requisition }: { requisition: RequisitionDetail }) {
@@ -24,10 +31,16 @@ export function RequisitionHistory({ requisition }: { requisition: RequisitionDe
   const changes = requisition.history.map((entry): TimelineEntry => ({
     id: entry.id,
     title: APPROVAL_ACTION_LABELS[entry.action],
-    meta: `${entry.actor.name} (${ROLE_LABELS[entry.actor.role]}) · ${formatDateTime(entry.createdAt)}`,
+    meta: [
+      entry.number,
+      `${entry.actor.name} (${ROLE_LABELS[entry.actor.role]})`,
+      formatDateTime(entry.createdAt),
+    ]
+      .filter(Boolean)
+      .join(' · '),
     detail: entry.comment ? `“${entry.comment}”` : undefined,
   }));
-  const next = NEXT_STEP[requisition.status];
+  const next = nextStep(requisition);
   const upcoming: TimelineEntry[] = next ? [{ id: 'next', title: next, upcoming: true }] : [];
 
   return (

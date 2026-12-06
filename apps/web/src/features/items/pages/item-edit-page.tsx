@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router';
 import { NoAccess } from '@/components/access';
 import { PageHeader } from '@/components/page-header';
 import { ErrorState, LoadingState } from '@/components/page-states';
+import { useReturnState } from '@/lib/navigation-origin';
 import { useMasterDataPermissions } from '@/hooks/use-master-data-permissions';
 import { useItem, useUpdateItem } from '../api';
 import { ItemForm } from '../components/item-form';
@@ -10,6 +11,8 @@ import { ItemForm } from '../components/item-form';
 function EditItem({ item }: { item: Item }) {
   const updateItem = useUpdateItem(item.id);
   const navigate = useNavigate();
+  const detailPath = `/items/${item.id}`;
+  const detailState = useReturnState(detailPath);
   const { id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...defaultValues } = item;
 
   return (
@@ -17,10 +20,12 @@ function EditItem({ item }: { item: Item }) {
       defaultValues={defaultValues}
       submitLabel="Save changes"
       pendingLabel="Saving…"
-      cancelTo={`/items/${item.id}`}
+      cancelTo={detailPath}
       onSubmit={async (values) => {
         const saved = await updateItem.mutateAsync(values);
-        await navigate(`/items/${saved.id}`, { state: { notice: `Item ${saved.code} saved` } });
+        await navigate(detailPath, {
+          state: { ...detailState, notice: `Item ${saved.code} saved` },
+        });
       }}
     />
   );
@@ -30,6 +35,8 @@ export function ItemEditPage() {
   const { id = '' } = useParams();
   const { canEdit } = useMasterDataPermissions();
   const item = useItem(id);
+  const detailPath = `/items/${id}`;
+  const detailState = useReturnState(detailPath);
 
   if (!canEdit) {
     return (
@@ -43,7 +50,10 @@ export function ItemEditPage() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <PageHeader title="Edit item" back={{ to: `/items/${id}`, label: 'Back to item' }} />
+      <PageHeader
+        title="Edit item"
+        back={{ to: detailPath, label: 'Back to item', state: detailState }}
+      />
       {item.isPending && <LoadingState label="Loading item…" />}
       {item.isError && (
         <ErrorState

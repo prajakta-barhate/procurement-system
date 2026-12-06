@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/page-header';
 import { ErrorState, LoadingState } from '@/components/page-states';
 import { Alert } from '@/components/ui/alert';
 import { TextLink } from '@/components/ui/text-link';
+import { useReturnState } from '@/lib/navigation-origin';
 import { useRequisition, useUpdateRequisition } from '../api';
 import { RequisitionForm } from '../components/requisition-form';
 
@@ -11,6 +12,7 @@ function EditRequisition({ requisition }: { requisition: RequisitionDetail }) {
   const updateRequisition = useUpdateRequisition(requisition.id);
   const navigate = useNavigate();
   const detailsPath = `/requisitions/${requisition.id}`;
+  const detailState = useReturnState(detailsPath);
 
   if (!requisition.allowedActions.includes('EDIT')) {
     return (
@@ -19,7 +21,9 @@ function EditRequisition({ requisition }: { requisition: RequisitionDetail }) {
           {requisition.number} is {REQUISITION_STATUS_LABELS[requisition.status].toLowerCase()}.
           Only its requester can change it, and only while it is a draft.
         </p>
-        <TextLink to={detailsPath}>Back to {requisition.number}</TextLink>
+        <TextLink to={detailsPath} state={detailState}>
+          Back to {requisition.number}
+        </TextLink>
       </Alert>
     );
   }
@@ -32,8 +36,8 @@ function EditRequisition({ requisition }: { requisition: RequisitionDetail }) {
       cancelTo={detailsPath}
       onSubmit={async (values) => {
         const saved = await updateRequisition.mutateAsync(values);
-        await navigate(`/requisitions/${saved.id}`, {
-          state: { notice: `${saved.number} saved` },
+        await navigate(detailsPath, {
+          state: { ...detailState, notice: `${saved.number} saved` },
         });
       }}
     />
@@ -43,12 +47,14 @@ function EditRequisition({ requisition }: { requisition: RequisitionDetail }) {
 export function RequisitionEditPage() {
   const { id = '' } = useParams();
   const requisition = useRequisition(id);
+  const detailPath = `/requisitions/${id}`;
+  const detailState = useReturnState(detailPath);
 
   return (
     <div className="max-w-5xl space-y-6">
       <PageHeader
         title={requisition.data ? `Edit ${requisition.data.number}` : 'Edit requisition'}
-        back={{ to: `/requisitions/${id}`, label: 'Back to requisition' }}
+        back={{ to: detailPath, label: 'Back to requisition', state: detailState }}
       />
       {requisition.isPending && <LoadingState label="Loading requisition…" />}
       {requisition.isError && (

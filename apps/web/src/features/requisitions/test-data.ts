@@ -1,4 +1,4 @@
-import type { RequisitionDetail, RequisitionSummary } from '@procurement/shared';
+import type { ApprovalAction, RequisitionDetail, RequisitionSummary } from '@procurement/shared';
 import { testUser } from '@/test/render';
 import { testItem } from '../items/test-data';
 import { testVendor } from '../vendors/test-data';
@@ -36,6 +36,10 @@ export function testRequisition(overrides: Partial<RequisitionDetail> = {}): Req
     approvedAt: null,
     needsFinanceApproval: false,
     history: [],
+    nextApprovers: {
+      step: 'MANAGER',
+      users: [{ id: '0a5e4f0e-0002-4000-8000-000000000003', name: 'Kavita Rao' }],
+    },
     lines: [
       {
         id: '0a5e4f0e-0006-4000-8000-000000000001',
@@ -80,4 +84,23 @@ export function testRequisitionSummary(
     ...summary
   } = testRequisition();
   return { ...summary, ...overrides };
+}
+
+/** A history entry: by default the IT manager's approval. */
+export function testHistoryEntry(overrides: Partial<ApprovalAction> = {}): ApprovalAction {
+  return {
+    id: '0a5e4f0e-0007-4000-8000-000000000009',
+    number: 'APR-2026-0009',
+    action: 'MANAGER_APPROVE',
+    fromStatus: 'SUBMITTED',
+    toStatus: 'APPROVED',
+    actor: {
+      id: '0a5e4f0e-0002-4000-8000-000000000003',
+      name: 'Kavita Rao',
+      role: 'APPROVER_MANAGER',
+    },
+    comment: null,
+    createdAt: '2026-12-05T10:15:00.000Z',
+    ...overrides,
+  };
 }

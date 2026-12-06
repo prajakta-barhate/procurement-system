@@ -15,11 +15,13 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useShowNotice } from '@/hooks/use-show-notice';
 import { type Decision, DecisionDialog } from '@/features/approvals/components/decision-dialog';
 import { formatDate, formatMoney } from '@/lib/format';
+import { useBackLink, useLinkHereState } from '@/lib/navigation-origin';
 import { useCancelRequisition, useRequisition, useSubmitRequisition } from '../api';
+import { approvalStepLabel, approverNames, decisionNotice } from '../approvers';
 import { RequisitionHistory } from '../components/requisition-history';
 import { RequisitionLines } from '../components/requisition-lines';
 
-const BACK = { to: '/requisitions', label: 'All requisitions' };
+const ALL_REQUISITIONS = { to: '/requisitions', label: 'All requisitions' };
 
 type OwnerAction = 'SUBMIT' | 'CANCEL';
 
@@ -35,7 +37,11 @@ interface OwnerActionCopy {
 }
 
 /** Wording for the owner's actions; submitting again after a rejection is a resubmit. */
-function ownerActionCopy(action: OwnerAction, resubmit: boolean): OwnerActionCopy {
+function ownerActionCopy(
+  action: OwnerAction,
+  { status, nextApprovers }: RequisitionDetail,
+): OwnerActionCopy {
+  const resubmit = status === 'REJECTED';
   if (action === 'CANCEL') {
     return {
       verb: 'Cancel',
@@ -51,19 +57,15 @@ function ownerActionCopy(action: OwnerAction, resubmit: boolean): OwnerActionCop
   return {
     verb: resubmit ? 'Resubmit' : 'Submit',
     button: resubmit ? 'Resubmit for approval' : 'Submit for approval',
-    description: 'It goes for approval and can no longer be changed.',
+    description: nextApprovers
+      ? `It goes to ${approverNames(nextApprovers)} for ${approvalStepLabel(nextApprovers)} and can no longer be changed.`
+      : 'It goes for approval and can no longer be changed.',
     confirm: resubmit ? 'Resubmit' : 'Submit',
     pending: 'Submitting…',
     cancelLabel: 'Not yet',
     variant: 'default',
     done: resubmit ? 'resubmitted for approval' : 'submitted for approval',
   };
-}
-
-/** What the notice says after a decision, including where the requisition goes next. */
-function decisionNotice(decision: Decision, updated: RequisitionDetail): string {
-  if (decision === 'REJECT') return 'rejected and returned to the requester';
-  return updated.status === 'MANAGER_APPROVED' ? 'approved; it now goes to finance' : 'approved';
 }
 
 function useShowUpdated() {
@@ -86,7 +88,7 @@ function OwnerActionDialog({
   const cancel = useCancelRequisition();
   const showUpdated = useShowUpdated();
   const mutation = action === 'CANCEL' ? cancel : submit;
-  const copy = ownerActionCopy(action ?? 'SUBMIT', requisition.status === 'REJECTED');
+  const copy = ownerActionCopy(action ?? 'SUBMIT', requisition);
 
   return (
     <ConfirmDialog
@@ -120,6 +122,29 @@ function OwnerActionDialog({
   );
 }
 
+/**
+ * Who decides now: the current user when they may, else the named approvers, with a hint to
+ * switch to one of them (demo users).
+ */
+function DecisionHint({ requisition }: { requisition: RequisitionDetail }) {
+  const { status, nextApprovers, allowedActions } = requisition;
+  if (!nextApprovers || (status !== 'SUBMITTED' && status !== 'MANAGER_APPROVED')) return null;
+  const step = approvalStepLabel(nextApprovers);
+  if (allowedActions.includes('APPROVE')) {
+    return (
+      <Alert tone="info" padding="roomy">
+        Waiting for your decision ({step}): approve or reject it above.
+      </Alert>
+    );
+  }
+  return (
+    <Alert tone="info" padding="roomy">
+      Waiting for {step} by {approverNames(nextApprovers)}. To decide it, switch to one of them with
+      “Acting as” in the header.
+    </Alert>
+  );
+}
+
 /** Why it was rejected, from the latest rejection in the history. */
 function RejectionNotice({ requisition }: { requisition: RequisitionDetail }) {
   const rejection = requisition.history.findLast((entry) => entry.action === 'REJECT');
@@ -137,17 +162,19 @@ function RejectionNotice({ requisition }: { requisition: RequisitionDetail }) {
 function RequisitionDetails({ requisition }: { requisition: RequisitionDetail }) {
   const [ownerAction, setOwnerAction] = useState<OwnerAction | null>(null);
   const [decision, setDecision] = useState<Decision | null>(null);
-  const showUpdated = useShowUpdated();
+  const showNotice = useShowNotice();
+  const back = useBackLink(ALL_REQUISITIONS);
+  const hereState = useLinkHereState(`Back to ${requisition.number}`);
   const allowed = new Set(requisition.allowedActions);
   // The API refuses to submit an empty requisition, so the button is not offered.
   const canSubmit = allowed.has('SUBMIT') && requisition.lines.length > 0;
-  const submitCopy = ownerActionCopy('SUBMIT', requisition.status === 'REJECTED');
+  const submitCopy = ownerActionCopy('SUBMIT', requisition);
   const vendor = requisition.preferredVendor;
 
   return (
     <div className="space-y-6">
       <PageHeader
-        back={BACK}
+        back={back}
         title={requisition.number}
         description={
           <span className="flex items-center gap-2">
@@ -158,7 +185,11 @@ function RequisitionDetails({ requisition }: { requisition: RequisitionDetail })
         actions={
           <>
             {allowed.has('EDIT') && (
-              <ButtonLink to={`/requisitions/${requisition.id}/edit`} variant="outline">
+              <ButtonLink
+                to={`/requisitions/${requisition.id}/edit`}
+                state={hereState}
+                variant="outline"
+              >
                 <Pencil aria-hidden className="size-4" />
                 Edit
               </ButtonLink>
@@ -210,6 +241,7 @@ function RequisitionDetails({ requisition }: { requisition: RequisitionDetail })
       />
 
       <RejectionNotice requisition={requisition} />
+      <DecisionHint requisition={requisition} />
 
       <DetailList>
         <DetailItem label="Required by">{formatDate(requisition.requiredBy)}</DetailItem>
@@ -219,6 +251,18 @@ function RequisitionDetails({ requisition }: { requisition: RequisitionDetail })
             ? 'Manager, then finance (above the finance limit)'
             : 'Manager'}
         </DetailItem>
+        {requisition.nextApprovers && (
+          <DetailItem
+            label={
+              ['DRAFT', 'REJECTED'].includes(requisition.status)
+                ? 'Goes to, once submitted'
+                : 'Waiting for'
+            }
+          >
+            {approverNames(requisition.nextApprovers)} (
+            {approvalStepLabel(requisition.nextApprovers)})
+          </DetailItem>
+        )}
         <DetailItem label="Preferred vendor">
           {vendor ? (
             <span className="flex flex-wrap items-center gap-2">
@@ -276,7 +320,7 @@ function RequisitionDetails({ requisition }: { requisition: RequisitionDetail })
           setDecision(null);
         }}
         onDecided={(updated, decided) => {
-          showUpdated(updated, decisionNotice(decided, updated));
+          showNotice(decisionNotice(decided, updated));
         }}
       />
     </div>
@@ -286,11 +330,12 @@ function RequisitionDetails({ requisition }: { requisition: RequisitionDetail })
 export function RequisitionDetailPage() {
   const { id = '' } = useParams();
   const requisition = useRequisition(id);
+  const back = useBackLink(ALL_REQUISITIONS);
 
   return (
     <div className="max-w-4xl space-y-4">
       <NavigationNotice />
-      {!requisition.data && <PageHeader back={BACK} title="Requisition" />}
+      {!requisition.data && <PageHeader back={back} title="Requisition" />}
       {requisition.isPending && <LoadingState label="Loading requisition…" />}
       {requisition.isError && (
         <ErrorState

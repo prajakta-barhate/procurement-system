@@ -10,6 +10,7 @@ import {
 } from '@procurement/shared';
 import { Plus } from 'lucide-react';
 import { useMemo } from 'react';
+import { OriginLink } from '@/components/origin-link';
 import { ViewOnlyHint } from '@/components/access';
 import { type Column, DataTable } from '@/components/data-table/data-table';
 import { DateRangeFilter } from '@/components/data-table/date-range-filter';
@@ -20,7 +21,6 @@ import { NavigationNotice } from '@/components/notice';
 import { PageHeader } from '@/components/page-header';
 import { RequisitionStatusBadge } from '@/components/requisition-status-badge';
 import { ButtonLink } from '@/components/ui/button-link';
-import { TextLink } from '@/components/ui/text-link';
 import { useListQuery } from '@/hooks/use-list-query';
 import { useCurrentUser } from '@/lib/current-user-context';
 import { formatDate, formatMoney } from '@/lib/format';
@@ -67,9 +67,14 @@ function useRequisitionColumns(
       header: 'Number',
       sortField: 'number',
       cell: (pr) => (
-        <TextLink to={`/requisitions/${pr.id}`} variant="subtle" className="whitespace-nowrap">
+        <OriginLink
+          backLabel="All requisitions"
+          to={`/requisitions/${pr.id}`}
+          variant="subtle"
+          className="whitespace-nowrap"
+        >
           {pr.number}
-        </TextLink>
+        </OriginLink>
       ),
     },
     {

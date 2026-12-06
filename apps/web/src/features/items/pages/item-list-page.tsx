@@ -12,6 +12,7 @@ import {
 } from '@procurement/shared';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
+import { OriginLink } from '@/components/origin-link';
 import { ViewOnlyHint } from '@/components/access';
 import { type Column, DataTable } from '@/components/data-table/data-table';
 import { ClearFiltersButton } from '@/components/data-table/clear-filters-button';
@@ -23,7 +24,6 @@ import { NavigationNotice } from '@/components/notice';
 import { PageHeader } from '@/components/page-header';
 import { RecordStatusBadge } from '@/components/record-status-badge';
 import { ButtonLink } from '@/components/ui/button-link';
-import { TextLink } from '@/components/ui/text-link';
 import { useListQuery } from '@/hooks/use-list-query';
 import { useMasterDataPermissions } from '@/hooks/use-master-data-permissions';
 import { formatDate, formatMoney } from '@/lib/format';
@@ -53,9 +53,9 @@ function useItemColumns(
       header: 'Item',
       sortField: 'name',
       cell: (item) => (
-        <TextLink to={`/items/${item.id}`} variant="subtle">
+        <OriginLink backLabel="All items" to={`/items/${item.id}`} variant="subtle">
           {item.name}
-        </TextLink>
+        </OriginLink>
       ),
     },
     {

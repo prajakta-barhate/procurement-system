@@ -14,20 +14,25 @@ import { useDeleteVendor, useVendor } from '../api';
 import { useMasterDataPermissions } from '@/hooks/use-master-data-permissions';
 import { RecordStatusBadge } from '@/components/record-status-badge';
 import { DeleteRecordDialog } from '@/components/delete-record-dialog';
+import { useBackLink, useLinkHereState } from '@/lib/navigation-origin';
 
 const DELETE_DESCRIPTION =
   'The vendor disappears from lists and can no longer be used. Past records that mention it are kept.';
+
+const ALL_VENDORS = { to: '/vendors', label: 'All vendors' };
 
 function VendorDetails({ vendor }: { vendor: Vendor }) {
   const { canEdit, canDelete } = useMasterDataPermissions();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const deletion = useDeleteVendor();
   const navigate = useNavigate();
+  const back = useBackLink(ALL_VENDORS);
+  const hereState = useLinkHereState(`Back to ${vendor.name}`);
 
   return (
     <div className="space-y-6">
       <PageHeader
-        back={{ to: '/vendors', label: 'All vendors' }}
+        back={back}
         title={vendor.name}
         description={
           <span className="flex items-center gap-2">
@@ -38,7 +43,7 @@ function VendorDetails({ vendor }: { vendor: Vendor }) {
         actions={
           <>
             {canEdit && (
-              <ButtonLink to={`/vendors/${vendor.id}/edit`} variant="outline">
+              <ButtonLink to={`/vendors/${vendor.id}/edit`} state={hereState} variant="outline">
                 <Pencil aria-hidden className="size-4" />
                 Edit
               </ButtonLink>
@@ -96,13 +101,12 @@ function VendorDetails({ vendor }: { vendor: Vendor }) {
 export function VendorDetailPage() {
   const { id = '' } = useParams();
   const vendor = useVendor(id);
+  const back = useBackLink(ALL_VENDORS);
 
   return (
     <div className="max-w-3xl space-y-4">
       <NavigationNotice />
-      {!vendor.data && (
-        <PageHeader back={{ to: '/vendors', label: 'All vendors' }} title="Vendor" />
-      )}
+      {!vendor.data && <PageHeader back={back} title="Vendor" />}
       {vendor.isPending && <LoadingState label="Loading vendor…" />}
       {vendor.isError && (
         <ErrorState

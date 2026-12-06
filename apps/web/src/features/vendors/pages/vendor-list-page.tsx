@@ -11,6 +11,7 @@ import {
 } from '@procurement/shared';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
+import { OriginLink } from '@/components/origin-link';
 import { ViewOnlyHint } from '@/components/access';
 import { type Column, DataTable } from '@/components/data-table/data-table';
 import { ClearFiltersButton } from '@/components/data-table/clear-filters-button';
@@ -20,7 +21,6 @@ import { SearchInput } from '@/components/data-table/search-input';
 import { NavigationNotice } from '@/components/notice';
 import { PageHeader } from '@/components/page-header';
 import { ButtonLink } from '@/components/ui/button-link';
-import { TextLink } from '@/components/ui/text-link';
 import { mutedTextVariants } from '@/components/ui/variants';
 import { useListQuery } from '@/hooks/use-list-query';
 import { formatDate } from '@/lib/format';
@@ -54,9 +54,9 @@ function useVendorColumns(
       sortField: 'name',
       cell: (v) => (
         <div>
-          <TextLink to={`/vendors/${v.id}`} variant="subtle">
+          <OriginLink backLabel="All vendors" to={`/vendors/${v.id}`} variant="subtle">
             {v.name}
-          </TextLink>
+          </OriginLink>
           <p className={mutedTextVariants()}>{v.contactPerson}</p>
         </div>
       ),

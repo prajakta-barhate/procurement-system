@@ -18,8 +18,9 @@ import { ButtonLink } from '@/components/ui/button-link';
 import { useMasterDataPermissions } from '@/hooks/use-master-data-permissions';
 import { formatDate, formatMoney } from '@/lib/format';
 import { useDeleteItem, useItem } from '../api';
+import { useBackLink, useLinkHereState } from '@/lib/navigation-origin';
 
-const BACK = { to: '/items', label: 'All items' };
+const ALL_ITEMS = { to: '/items', label: 'All items' };
 const DELETE_DESCRIPTION =
   'The item disappears from lists and can no longer be requested. Past requisitions and orders keep it.';
 
@@ -28,11 +29,13 @@ function ItemDetails({ item }: { item: Item }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const deletion = useDeleteItem();
   const navigate = useNavigate();
+  const back = useBackLink(ALL_ITEMS);
+  const hereState = useLinkHereState(`Back to ${item.name}`);
 
   return (
     <div className="space-y-6">
       <PageHeader
-        back={BACK}
+        back={back}
         title={item.name}
         description={
           <span className="flex items-center gap-2">
@@ -43,7 +46,7 @@ function ItemDetails({ item }: { item: Item }) {
         actions={
           <>
             {canEdit && (
-              <ButtonLink to={`/items/${item.id}/edit`} variant="outline">
+              <ButtonLink to={`/items/${item.id}/edit`} state={hereState} variant="outline">
                 <Pencil aria-hidden className="size-4" />
                 Edit
               </ButtonLink>
@@ -96,11 +99,12 @@ function ItemDetails({ item }: { item: Item }) {
 export function ItemDetailPage() {
   const { id = '' } = useParams();
   const item = useItem(id);
+  const back = useBackLink(ALL_ITEMS);
 
   return (
     <div className="max-w-3xl space-y-4">
       <NavigationNotice />
-      {!item.data && <PageHeader back={BACK} title="Item" />}
+      {!item.data && <PageHeader back={back} title="Item" />}
       {item.isPending && <LoadingState label="Loading item…" />}
       {item.isError && (
         <ErrorState
