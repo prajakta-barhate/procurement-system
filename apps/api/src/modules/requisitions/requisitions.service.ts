@@ -7,9 +7,9 @@ import {
   type RequisitionInput,
   type RequisitionListQuery,
   type RequisitionSummary,
-  startOfBusinessDay,
 } from '@procurement/shared';
 import type { Prisma } from '../../generated/prisma/client.js';
+import { timestampBetween } from '../../lib/date-range.js';
 import { nextDocumentNumber } from '../../lib/document-number.js';
 import { ConflictError, ForbiddenError, InvalidTransitionError } from '../../lib/errors.js';
 import { lineTotal, quantityString, sumAmounts } from '../../lib/money.js';
@@ -31,21 +31,14 @@ import { type TransitionRequest, transitionRequisition } from './requisition-wor
 
 export const REQUISITION_PREFIX = 'PR';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
 function listWhere(query: RequisitionListQuery): Prisma.PurchaseRequisitionWhereInput {
   const { search, status, departmentId, requesterId, from, to } = query;
+  const raised = timestampBetween(from, to);
   return {
     ...(status && { status: { in: status } }),
     ...(departmentId && { departmentId: { in: departmentId } }),
     ...(requesterId && { requesterId: { in: requesterId } }),
-    ...((from ?? to) && {
-      createdAt: {
-        ...(from && { gte: startOfBusinessDay(from) }),
-        // "to" is inclusive: everything before the next day starts.
-        ...(to && { lt: new Date(startOfBusinessDay(to).getTime() + DAY_MS) }),
-      },
-    }),
+    ...(raised && { createdAt: raised }),
     ...requisitionSearch(search),
   };
 }

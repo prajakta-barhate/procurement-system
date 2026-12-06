@@ -11,6 +11,7 @@ import {
   todayIsoDate,
 } from '@procurement/shared';
 import { Prisma } from '../../generated/prisma/client.js';
+import { dateBetween } from '../../lib/date-range.js';
 import { nextDocumentNumber } from '../../lib/document-number.js';
 import { ConflictError, NotFoundError, ValidationError } from '../../lib/errors.js';
 import { lineTotal, quantityString, sumAmounts } from '../../lib/money.js';
@@ -41,12 +42,11 @@ function invalid(message: string, fieldErrors: FieldErrors): ValidationError {
 
 function listWhere(query: PurchaseOrderListQuery): Prisma.PurchaseOrderWhereInput {
   const { search, status, vendorId, from, to } = query;
+  const ordered = dateBetween(from, to);
   return {
     ...(status && { status: { in: status } }),
     ...(vendorId && { vendorId: { in: vendorId } }),
-    ...((from ?? to) && {
-      orderDate: { ...(from && { gte: new Date(from) }), ...(to && { lte: new Date(to) }) },
-    }),
+    ...(ordered && { orderDate: ordered }),
     ...purchaseOrderSearch(search),
   };
 }
