@@ -67,7 +67,7 @@ For steps that touch the image or start-up: also `docker compose -f docker-compo
 
 ### 7. Self-review
 
-- [ ] Read the whole diff as a reviewer would: names, small functions, no dead code, comments explain why.
+- [ ] Read the whole diff as if someone else wrote it: names, small functions, no dead code, comments explain why.
 - [ ] No `eslint-disable` without a one-line reason. Tests are deterministic (DB truncated per test, no real clock, no order dependence).
 - [ ] Looked for edge cases: empty values, deleted or inactive records, concurrent edits, very long text.
 - [ ] Fixed what was found, or listed it under risks.
