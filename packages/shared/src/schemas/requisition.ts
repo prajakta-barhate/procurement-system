@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { recordStatusSchema, requisitionStatusSchema, unitOfMeasureSchema } from '../enums.js';
+import {
+  approvalActionTypeSchema,
+  recordStatusSchema,
+  requisitionStatusSchema,
+  roleSchema,
+  unitOfMeasureSchema,
+} from '../enums.js';
 import { isoDateSchema } from '../dates.js';
 import { moneySchema } from '../money.js';
 import { quantityFitsUnit, quantitySchema } from '../quantity.js';
@@ -103,6 +109,9 @@ export const requisitionSummarySchema = z.object({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   submittedAt: z.iso.datetime().nullable(),
+  /** When the status last changed: how long it has waited in its current state. */
+  statusChangedAt: z.iso.datetime(),
+  approvedAt: z.iso.datetime().nullable(),
 });
 export type RequisitionSummary = z.infer<typeof requisitionSummarySchema>;
 
@@ -115,12 +124,28 @@ export const requisitionLineSchema = z.object({
 });
 export type RequisitionLine = z.infer<typeof requisitionLineSchema>;
 
+/** One status change in a requisition's history. */
+export const approvalActionSchema = z.object({
+  id: z.uuid(),
+  action: approvalActionTypeSchema,
+  fromStatus: requisitionStatusSchema,
+  toStatus: requisitionStatusSchema,
+  actor: userRefSchema.extend({ role: roleSchema }),
+  comment: z.string().nullable(),
+  createdAt: z.iso.datetime(),
+});
+export type ApprovalAction = z.infer<typeof approvalActionSchema>;
+
 export const requisitionDetailSchema = requisitionSummarySchema.extend({
   justification: z.string(),
   preferredVendor: vendorRefSchema.extend({ status: recordStatusSchema }).nullable(),
   lines: z.array(requisitionLineSchema),
   /** What the current user may do now. */
   allowedActions: z.array(z.enum(REQUISITION_USER_ACTIONS)),
+  /** The total is above the finance threshold: finance approves after the manager. */
+  needsFinanceApproval: z.boolean(),
+  /** Status changes, oldest first. */
+  history: z.array(approvalActionSchema),
 });
 export type RequisitionDetail = z.infer<typeof requisitionDetailSchema>;
 
@@ -145,3 +170,39 @@ export const requisitionListQuerySchema = listQuerySchema(REQUISITION_SORT_FIELD
   to: z.preprocess(emptyToUndefined, isoDateSchema.optional()),
 });
 export type RequisitionListQuery = z.output<typeof requisitionListQuerySchema>;
+
+const commentSchema = z.string().trim().max(1000, 'At most 1000 characters');
+
+/** Approving: a comment is optional. */
+export const approveInputSchema = z.object({
+  comment: commentSchema.optional().transform((value) => value || undefined),
+});
+export type ApproveInput = z.output<typeof approveInputSchema>;
+
+/** Rejecting: the requester needs to know why. */
+export const rejectInputSchema = z.object({
+  comment: commentSchema.min(5, 'Tell the requester why, in at least 5 characters'),
+});
+export type RejectInput = z.output<typeof rejectInputSchema>;
+
+/** A requisition waiting for the current user, with how long it has waited. */
+export const approvalInboxItemSchema = requisitionSummarySchema.extend({
+  /** Whole days (India) since it reached its current status. */
+  ageDays: z.number().int().min(0),
+});
+export type ApprovalInboxItem = z.infer<typeof approvalInboxItemSchema>;
+
+/** Oldest waiting first by default. */
+export const APPROVAL_INBOX_SORT_FIELDS = [
+  'statusChangedAt',
+  'totalAmount',
+  'requiredBy',
+  'number',
+] as const;
+export type ApprovalInboxSortField = (typeof APPROVAL_INBOX_SORT_FIELDS)[number];
+
+export const approvalInboxQuerySchema = listQuerySchema(APPROVAL_INBOX_SORT_FIELDS).extend({
+  status: multiChoiceSchema(requisitionStatusSchema),
+  departmentId: multiChoiceSchema(z.uuid()),
+});
+export type ApprovalInboxQuery = z.output<typeof approvalInboxQuerySchema>;

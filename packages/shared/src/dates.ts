@@ -22,3 +22,13 @@ export function startOfBusinessDay(isoDate: string): Date {
 
 /** A calendar date as YYYY-MM-DD. */
 export const isoDateSchema = z.iso.date({ error: 'Enter a date' });
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Whole calendar days in India from `from` to `to`, e.g. 23:00 to 01:00 the next day is 1.
+ * Used for "waiting for N days".
+ */
+export function businessDaysBetween(from: Date, to: Date): number {
+  return Math.round((Date.parse(todayIsoDate(to)) - Date.parse(todayIsoDate(from))) / DAY_MS);
+}

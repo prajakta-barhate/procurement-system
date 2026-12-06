@@ -3,6 +3,9 @@ import type { z } from 'zod';
 import {
   requisitionFormSchema,
   requisitionInputSchema,
+  approvalInboxQuerySchema,
+  approveInputSchema,
+  rejectInputSchema,
   requisitionListQuerySchema,
 } from './requisition.js';
 
@@ -99,5 +102,27 @@ describe('requisitionListQuerySchema', () => {
       requesterId: undefined,
     });
     expect(requisitionListQuerySchema.safeParse({ requesterId: 'me' }).success).toBe(false);
+  });
+});
+
+describe('approval decisions', () => {
+  it('needs a reason to reject', () => {
+    expect(rejectInputSchema.safeParse({ comment: '  no ' }).success).toBe(false);
+    expect(rejectInputSchema.parse({ comment: ' Over budget ' })).toEqual({
+      comment: 'Over budget',
+    });
+  });
+
+  it('takes an optional comment to approve', () => {
+    expect(approveInputSchema.parse({})).toEqual({ comment: undefined });
+    expect(approveInputSchema.parse({ comment: '  ' })).toEqual({ comment: undefined });
+    expect(approveInputSchema.parse({ comment: 'Fine' })).toEqual({ comment: 'Fine' });
+  });
+
+  it('lists the oldest waiting first by default', () => {
+    expect(approvalInboxQuerySchema.parse({})).toMatchObject({
+      sortBy: 'statusChangedAt',
+      sortOrder: 'asc',
+    });
   });
 });

@@ -105,3 +105,26 @@ export const REQUISITION_STATUS_LABELS: Record<RequisitionStatus, string> = {
   PO_CREATED: 'PO created',
   CANCELLED: 'Cancelled',
 };
+
+/** What a requisition's history records for each status change. */
+export const APPROVAL_ACTION_TYPES = [
+  'SUBMIT',
+  'RESUBMIT',
+  'MANAGER_APPROVE',
+  'FINANCE_APPROVE',
+  'REJECT',
+  'CANCEL',
+  'PO_CREATE',
+] as const;
+export const approvalActionTypeSchema = z.enum(APPROVAL_ACTION_TYPES);
+export type ApprovalActionType = z.infer<typeof approvalActionTypeSchema>;
+
+export const APPROVAL_ACTION_LABELS: Record<ApprovalActionType, string> = {
+  SUBMIT: 'Submitted for approval',
+  RESUBMIT: 'Resubmitted for approval',
+  MANAGER_APPROVE: 'Approved by manager',
+  FINANCE_APPROVE: 'Approved by finance',
+  REJECT: 'Rejected',
+  CANCEL: 'Cancelled',
+  PO_CREATE: 'Purchase order created',
+};

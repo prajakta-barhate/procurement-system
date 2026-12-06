@@ -10,6 +10,13 @@ export const MASTER_DATA_DELETE_ROLES: readonly Role[] = ['ADMIN'];
 /** Who may raise purchase requisitions. Editing and submitting is then for the owner only. */
 export const REQUISITION_CREATOR_ROLES: readonly Role[] = ['REQUESTER', 'ADMIN'];
 
+/** Who approves at the manager step (SUBMITTED). Managers only for their own department. */
+export const MANAGER_APPROVER_ROLES: readonly Role[] = ['APPROVER_MANAGER', 'ADMIN'];
+/** Who approves at the finance step (MANAGER_APPROVED), for every department. */
+export const FINANCE_APPROVER_ROLES: readonly Role[] = ['APPROVER_FINANCE', 'ADMIN'];
+/** Everyone with an approval inbox. */
+export const APPROVER_ROLES: readonly Role[] = ['APPROVER_MANAGER', 'APPROVER_FINANCE', 'ADMIN'];
+
 export function hasRole(role: Role, allowed: readonly Role[]): boolean {
   return allowed.includes(role);
 }
