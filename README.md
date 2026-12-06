@@ -61,4 +61,22 @@ The API checks these at start-up and stops with a clear message if one is wrong.
 
 ## Demo users
 
-No login: pick a user in the header's "Acting as" switcher. The seed creates 2 requesters, 2 managers, 1 finance approver, 1 purchase officer and 1 admin.
+No login: pick a user in the header's "Acting as" switcher. The Approvals page has a "How approvals work" guide (the ⓘ beside its title).
+
+| User                        | Role             | Department      | Decides                                                     |
+| --------------------------- | ---------------- | --------------- | ----------------------------------------------------------- |
+| Priya Sharma                | Requester        | IT              | Raises IT requisitions                                      |
+| Arjun Mehta                 | Requester        | Operations      | Raises Operations requisitions                              |
+| Sneha Patil                 | Requester        | Administration  | Raises Administration requisitions                          |
+| Karan Malhotra              | Requester        | Human Resources | Raises HR requisitions                                      |
+| Kavita Rao, Sameer Kulkarni | Manager          | IT              | Submitted IT requisitions                                   |
+| Rohan Iyer, Meera Nair      | Manager          | Operations      | Submitted Operations requisitions                           |
+| Deepak Joshi                | Manager          | Administration  | Submitted Administration requisitions                       |
+| Ritu Bansal                 | Manager          | Human Resources | Submitted HR requisitions                                   |
+| Neha Gupta, Farhan Qureshi  | Finance          | Finance         | Manager-approved requisitions above ₹50,000, any department |
+| Anita Desai                 | Admin            | Administration  | Either step, any department (never their own)               |
+| Vikram Singh                | Purchase officer | Administration  | Nothing to approve; creates purchase orders (Step 7)        |
+
+The route: Draft → Submitted → (manager) → Approved, or, above ₹50,000, → Manager approved → (finance) → Approved. A rejection at either step returns it to the requester, who edits and resubmits it. Each approve or reject decision gets an `APR-YYYY-NNNN` number.
+
+The seed fills about 15 requisitions waiting for each of the IT managers, the Operations managers and finance, plus a few for Administration and HR. Run `npm run db:seed` at any time: it adds what is missing and never changes or deletes what is there.

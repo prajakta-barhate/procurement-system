@@ -379,3 +379,17 @@ These are short notes on each significant decision and the trade-off it accepts.
 - **One approve/reject dialog** serves the inbox and the requisition page; a reason of at least 5 characters is required to reject.
 
 **Consequences:** Step 7 adds `APPROVED → PO_CREATED` to the same table (history action `PO_CREATE`). A department without a manager can only be approved by an admin.
+
+## ADR-026 — Approval references, named approvers and back links
+
+**Context:** Manual testing showed four gaps: decisions had no reference to quote, nobody could see who a requisition would go to, Back on a requisition opened from Approvals led to the requisitions list, and the seed did not add new sample data to an existing database.
+
+**Decision:**
+
+- **Each approve or reject decision gets an `APR-YYYY-NNNN` number** from the same counter as PR numbers (ADR-006), allocated in the workflow transaction. Submit, resubmit and cancel are not decisions and get none.
+- **The requisition detail names the next approvers** (`nextApprovers`: the step and the users holding it; managers of the requisition's department, or finance). Admins can always step in and are not listed. The step comes from the shared table (`nextApproverStep`).
+- **The finance threshold is served by `GET /api/approvals/rules`** for the guide, so the web never hard-codes it.
+- **Pages remember where they were opened from** in history state (`origin`: path with filters, back label, and that page's own origin). Detail and edit pages use it for Back, Cancel and after saving, falling back to their list; the main menu highlights the section the journey started in. History state is used, not URL parameters, so URLs stay clean and a shared link opens with the default Back.
+- **The seed tops up**: it inserts missing seed requisitions with fresh PR numbers, adds history to old seed requisitions still in their seeded status, and numbers past decisions. It never changes anything else, so it stays safe on every start.
+
+**Consequences:** Purchase orders (Step 7) reuse `OriginLink`/`useBackLink`. A department without a manager still relies on an admin; the guide says so.
