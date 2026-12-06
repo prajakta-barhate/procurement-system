@@ -75,8 +75,10 @@ This prototype has no real sign-in: the user dropdown at the top is provided onl
 | Ritu Bansal                 | Manager          | Human Resources | Submitted HR requisitions                                   |
 | Neha Gupta, Farhan Qureshi  | Finance          | Finance         | Manager-approved requisitions above ₹50,000, any department |
 | Anita Desai                 | Admin            | Administration  | Either step, any department (never their own)               |
-| Vikram Singh                | Purchase officer | Administration  | Nothing to approve; creates purchase orders (Step 7)        |
+| Vikram Singh                | Purchase officer | Administration  | Raises purchase orders, receives goods, cancels orders      |
 
 The route: Draft → Submitted → (manager) → Approved, or, above ₹50,000, → Manager approved → (finance) → Approved. A rejection at either step returns it to the requester, who edits and resubmits it. Each approve or reject decision gets an `APR-YYYY-NNNN` number.
+
+Once approved, a purchase officer (or an admin) raises a purchase order from it (Purchase orders → New purchase order, or "Create purchase order" on the requisition), records goods as they arrive, and can print the order for the vendor. An order can be cancelled, with a reason, until something arrives.
 
 The seed fills about 15 requisitions waiting for each of the IT managers, the Operations managers and finance, plus a few for Administration and HR. Run `npm run db:seed` at any time: it adds what is missing and never changes or deletes what is there.

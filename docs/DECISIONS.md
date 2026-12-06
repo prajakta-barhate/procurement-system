@@ -401,3 +401,17 @@ These are short notes on each significant decision and the trade-off it accepts.
 **Decision:** Signing out is a client-side flag (kept in local storage) that shows a signed-out screen with "Sign in again", which returns as the same user. An ⓘ beside the dropdown explains that it is a prototype provision and that the server still enforces every role rule (ADR-014). The screens do not tell people to switch users.
 
 **Consequences:** No session or password exists to secure; a real deployment replaces the dropdown, the `x-user-id` header and this flag with company sign-in.
+
+## ADR-028 — Purchase orders (Step 7)
+
+**Context:** Step 7 turns approved requisitions into orders and records deliveries. A few rules were not fixed by the plan.
+
+**Decision:**
+
+- **One order per requisition, covering every line** in the approved quantity. Only the unit price may change (the vendor's quote); the server recomputes every total. Splitting a requisition across vendors is out of scope.
+- **Raising an order is the requisition's `CREATE_PO` move**, made in the same transaction as the order and its number, so a refused order leaves no PO number used and the requisition still APPROVED.
+- **Cancelling an order leaves its requisition PO_CREATED.** The order shows the reason; re-ordering would need a new requisition. This keeps both state machines one-way.
+- **Receiving locks the order row** (`SELECT … FOR UPDATE`) so two receipts at once can never take a line past its ordered quantity. Each receipt adds to the received quantity; there is no receipt-by-receipt history (only the date it became fully received).
+- **The printable order is a plain page outside the app layout** printed with the browser, not a generated PDF (no new dependency).
+
+**Consequences:** The dashboard (Step 8) counts open orders with `OPEN_PURCHASE_ORDER_STATUSES` and approved requisitions without an order straight from the requisition status.

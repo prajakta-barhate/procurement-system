@@ -446,12 +446,12 @@ The six required features are built **separately, one step at a time**.
 
 ### Step 7 — Feature 5: Purchase order generation
 
-- [ ] Shared PO schemas, `PurchaseOrderStatus` enum, PO transition table + unit tests
-- [ ] `PurchaseOrder`, `PurchaseOrderLine` models + migration; PO-YYYY-NNNN numbering
-- [ ] API: generate a PO from an APPROVED PR in one transaction (PR → PO_CREATED), list, detail, receive quantities, cancel
-- [ ] Tests: transaction rollback, numbering sequence, inactive vendor, PR not approved, over-receipt
-- [ ] Web: generate-PO page, PO list, detail, receive dialog, printable view
-- [ ] Seed 8 PO_CREATED PRs with their POs: ISSUED 3, PARTIALLY_RECEIVED 2, RECEIVED 2, CANCELLED 1
+- [x] Shared PO schemas, `PurchaseOrderStatus` enum, PO transition table + unit tests
+- [x] `PurchaseOrder`, `PurchaseOrderLine` models + migration; PO-YYYY-NNNN numbering
+- [x] API: generate a PO from an APPROVED PR in one transaction (PR → PO_CREATED), list, detail, receive quantities, cancel
+- [x] Tests: transaction rollback, numbering sequence, inactive vendor, PR not approved, over-receipt
+- [x] Web: generate-PO page, PO list, detail, receive dialog, printable view
+- [x] Seed 8 PO_CREATED PRs with their POs: ISSUED 3, PARTIALLY_RECEIVED 2, RECEIVED 2, CANCELLED 1
 - **Demo:** as PURCHASE_OFFICER, turn an approved PR into a PO, receive part of it, print it.
 
 ### Step 8 — Feature 6: Pending purchase dashboard

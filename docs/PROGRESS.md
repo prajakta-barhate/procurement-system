@@ -116,10 +116,12 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 
 ## Step 7 — Feature 5: Purchase order generation
 
-- [ ] Shared schemas + PO workflow table
-- [ ] PO models, migration, numbering, seed
-- [ ] API: generate, receive, cancel + tests
-- [ ] Web generate, list, detail, receive, print
+- [x] Shared: `PurchaseOrderStatus` (Issued, Partly received, Received, Cancelled), PO workflow table (receive in part or in full; cancel only before anything arrives; purchase officers and admins), the requisition's `CREATE_PO` move (APPROVED → PO_CREATED), create/receive/cancel/list schemas + unit tests
+- [x] `PurchaseOrder`, `PurchaseOrderLine` models + migration; PO-YYYY-NNNN numbering from the shared counter, allocated inside the creating transaction
+- [x] API: `POST /purchase-orders` (every requisition line once, at an agreed price; active vendor; delivery date not in the past; PR → PO_CREATED in the same transaction), `GET` list (status, vendor, dates, search) and detail, `POST /:id/receive` (row lock, never more than remains, fractions only for fractional units), `POST /:id/cancel` (reason required) + 14 Supertest tests (rollback keeps numbers, numbering, 403/409, inactive vendor, over-receipt, concurrent receipts)
+- [x] Seed: 8 PO_CREATED requisitions with their orders (ISSUED 3, PARTIALLY_RECEIVED 2, RECEIVED 2, CANCELLED 1), active vendors only; dev DB topped up
+- [x] Web: "Purchase orders" in the menu; list (filters, search, received %); new order = pick an approved requisition, then vendor (preferred one prefilled), delivery date, notes and agreed prices with a live total; detail with Receive goods (per line, prefilled with what remains, server errors on their line) and Cancel order (reason); printable order without the app's header; requisition page gets "Create purchase order", a link to its order and "Waiting for delivery on PO-…" + RTL tests
+- [x] Stage checklist run (2026-12-06): automated ✅ (`npm run verify`: 479 tests: shared 170, API 159, web 150; `npm run check:dev`: 96 modules). Live API as Vikram (purchase officer) and Priya (requester): PR-2026-0014 ordered as PO-2026-0009 (201, total equals the PR's), Priya 403, ordering again 409, over-receipt 400 on `lines.0.quantity`, full receipt → RECEIVED, cancel after a receipt 409, Priya can read the list. Browser look-and-feel, printing and keyboard pass wait for the owner's demo
 - [ ] Demo checked by owner
 
 ## Step 8 — Feature 6: Pending purchase dashboard
