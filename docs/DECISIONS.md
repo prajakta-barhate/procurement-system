@@ -393,3 +393,11 @@ These are short notes on each significant decision and the trade-off it accepts.
 - **The seed tops up**: it inserts missing seed requisitions with fresh PR numbers, adds history to old seed requisitions still in their seeded status, and numbers past decisions. It never changes anything else, so it stays safe on every start.
 
 **Consequences:** Purchase orders (Step 7) reuse `OriginLink`/`useBackLink`. A department without a manager still relies on an admin; the guide says so.
+
+## ADR-027 — Mock sign-out, no sign-in page
+
+**Context:** The owner asked for a user icon and a sign-out icon, and decided against a sign-in page: the user dropdown in the header stays the only way to pick a demo user.
+
+**Decision:** Signing out is a client-side flag (kept in local storage) that shows a signed-out screen with "Sign in again", which returns as the same user. An ⓘ beside the dropdown explains that it is a prototype provision and that the server still enforces every role rule (ADR-014). The screens do not tell people to switch users.
+
+**Consequences:** No session or password exists to secure; a real deployment replaces the dropdown, the `x-user-id` header and this flag with company sign-in.

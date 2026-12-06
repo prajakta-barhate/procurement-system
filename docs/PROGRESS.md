@@ -111,6 +111,7 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
   - **"How approvals work" drawer** (ⓘ beside the Approvals title): the journey, what each role may do, who approves for each department; `GET /api/approvals/rules` gives the finance threshold
   - **Back links follow where a page was opened from** (Approvals → requisition → item → Back → Back returns to Approvals with its filters), and the menu keeps the starting section highlighted; list filters are kept on the way back
   - `npm run verify` ✅ 419 tests (shared 146, API 143, web 130); `npm run check:dev` ✅ 83 modules; live API checked as Kavita, Sameer, Rohan, Neha, Farhan, Anita and Priya (Approve/Reject offered only to those who may decide)
+- [x] Header follow-up (2026-12-06): ⓘ beside the user dropdown opens a "Demo users" drawer (the dropdown is a prototype provision; what a real deployment would do; users by role); user icon with the signed-in user's details; sign-out icon → signed-out screen with "Sign in again" (kept across reloads). On-screen hints about switching users removed. No sign-in page (owner's decision)
 - [ ] Demo checked by owner
 
 ## Step 7 — Feature 5: Purchase order generation

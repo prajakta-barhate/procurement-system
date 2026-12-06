@@ -61,7 +61,7 @@ The API checks these at start-up and stops with a clear message if one is wrong.
 
 ## Demo users
 
-No login: pick a user in the header's "Acting as" switcher. The Approvals page has a "How approvals work" guide (the ⓘ beside its title).
+This prototype has no real sign-in: the user dropdown at the top is provided only for the prototype (the ⓘ beside it explains it). The user icon shows who is signed in, and the sign-out icon leads to a signed-out screen. The Approvals page has a "How approvals work" guide (the ⓘ beside its title).
 
 | User                        | Role             | Department      | Decides                                                     |
 | --------------------------- | ---------------- | --------------- | ----------------------------------------------------------- |

@@ -20,7 +20,7 @@ apps/web/src/
   components/               Shared UI used by every feature (see section 3)
   components/ui/            Low-level controls (button, inputs, dialog, badge)
   components/data-table/    Server-paginated table, pagination, search box
-  components/layout/        App shell and the demo user switcher
+  components/layout/        App shell, the demo user switcher, user icon, sign-out and signed-out screen
   hooks/                    Shared React hooks
   lib/                      API client, current user, formatting, role text
   features/<feature>/       api.ts (TanStack Query hooks), components/, pages/
@@ -173,6 +173,8 @@ Patterns to copy from the requisitions module (`modules/requisitions/`) for docu
 | ------------------ | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | App shell and nav  | `apps/web/src/components/layout/app-layout.tsx`                       | Header, nav links, page container. Add each new feature's nav link here                                                                        |
 | Demo user switcher | `apps/web/src/components/layout/user-switcher.tsx`                    | Picks the acting demo user                                                                                                                     |
+| User controls      | `apps/web/src/components/layout/user-controls.tsx`                    | `DemoUsersInfo` (ⓘ drawer: the dropdown is a prototype provision), `UserMenu` (user icon with details), `SignOutButton`                        |
+| Signed-out screen  | `apps/web/src/components/layout/signed-out-page.tsx`                  | Shown after mock sign-out (`useCurrentUser().signOut`) until "Sign in again"                                                                   |
 | Current user state | `apps/web/src/lib/current-user-provider.tsx`, `lib/user-storage.ts`   | Loads users, remembers the choice in localStorage                                                                                              |
 | Query client       | `apps/web/src/lib/query-client.ts`                                    | TanStack Query defaults                                                                                                                        |
 | Logging            | `apps/api/src/lib/logger.ts`, `lib/http-logger.ts`                    | pino logger and request logs (no PII)                                                                                                          |
