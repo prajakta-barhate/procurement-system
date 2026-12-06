@@ -112,6 +112,8 @@ export const requisitionSummarySchema = z.object({
   /** When the status last changed: how long it has waited in its current state. */
   statusChangedAt: z.iso.datetime(),
   approvedAt: z.iso.datetime().nullable(),
+  /** The total is above the finance threshold: finance approves after the manager. */
+  needsFinanceApproval: z.boolean(),
 });
 export type RequisitionSummary = z.infer<typeof requisitionSummarySchema>;
 
@@ -142,8 +144,6 @@ export const requisitionDetailSchema = requisitionSummarySchema.extend({
   lines: z.array(requisitionLineSchema),
   /** What the current user may do now. */
   allowedActions: z.array(z.enum(REQUISITION_USER_ACTIONS)),
-  /** The total is above the finance threshold: finance approves after the manager. */
-  needsFinanceApproval: z.boolean(),
   /** Status changes, oldest first. */
   history: z.array(approvalActionSchema),
 });

@@ -78,6 +78,7 @@ export function toSummary({
     ...row,
     requiredBy: isoDate(requiredBy),
     totalAmount: moneyString(totalAmount),
+    needsFinanceApproval: isAboveFinanceThreshold(totalAmount),
     lineCount: _count.lines,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -104,7 +105,6 @@ export function toDetail(row: DetailRow, user: AuthUser): RequisitionDetail {
       { status: row.status, requesterId, departmentId },
       user,
     ),
-    needsFinanceApproval: isAboveFinanceThreshold(row.totalAmount),
     history: history.map(({ createdAt, ...action }) => ({
       ...action,
       createdAt: createdAt.toISOString(),

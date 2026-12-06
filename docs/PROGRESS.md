@@ -92,14 +92,17 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 - [x] Reuse: new shared `Table` (DataTable now builds on it), `DateRangeFilter`, `RequisitionStatusBadge`, `mutedTextVariants`, badge tones blue and amber, `FormField labelHidden`, `createRecordApi` list schema and `useAction`, `useActiveItems` / `useActiveVendors`; `useRecordForm` maps nested server errors (`lines.0.quantity`)
 - [x] Performance: pages load on first visit (main bundle 697 → 498 kB, 211 → 154 kB gzipped; the size warning is gone); forms re-render on every keystroke only when a hint depends on the values; line totals re-render per line; requisition lists use one query with line counts (no N+1)
 - [x] Stage checklist run (2026-12-06): automated ✅ (`npm run verify`: 296 tests: shared 94, API 106, web 96; `npm run check:dev`: 71 modules). Manual 1, 3, 4, 6, 7, 8 ✅: live API walkthrough (officer create → 403; another requester sees no actions and submit → 403; owner submit → SUBMITTED; edit after submit → 409 INVALID_TRANSITION). Self-review fixes: no Submit button for a draft without lines; inactive items and vendors kept in the pickers when editing; dates shown in India time. Browser look-and-feel and keyboard pass (2, 5) wait for the owner's demo
-- [ ] Demo checked by owner
+- [x] Demo checked by owner (2026-12-06, go-ahead for Step 6)
 
 ## Step 6 — Feature 4: Approval workflow
 
-- [ ] Workflow table: approve, reject, resubmit, threshold
-- [ ] ApprovalAction model + history
-- [ ] API: approve, reject, inbox + tests
-- [ ] Web inbox, dialogs, timeline + tests
+- [x] Workflow table: manager approve (to MANAGER_APPROVED above the threshold, else APPROVED), finance approve, reject (reason required), resubmit; actor rules (owner; managers for their own department; finance; admin at both steps; nobody on their own); inbox scope derived from the same table (`approvalStepsFor`) + unit tests for every legal and illegal move
+- [x] `ApprovalAction` model + migration (`statusChangedAt`, `approvedAt` on requisitions); every transition writes history in the same transaction
+- [x] API: `POST /requisitions/:id/approve` and `/reject`, `GET /approvals/inbox` (oldest first, days waited, status/department/search filters); `APPROVAL_FINANCE_THRESHOLD` (default 50000) + 19 Supertest tests (₹50,000.00 vs ₹50,000.01, departments, self-approval, admin, concurrent approvals, reject reason, resubmit, inbox per role)
+- [x] Web: Approvals inbox (nav for approvers only) with Approve/Reject on each row; approve/reject dialog (reason required to reject) shared with the requisition page; requisition page shows the approval route, the history timeline, why it was rejected and "Resubmit for approval" + RTL tests
+- [x] Seed: 8 more requisitions (MANAGER_APPROVED 3, APPROVED 3, REJECTED 2); the history of all 17 is replayed through the workflow table, so it always matches the status and threshold
+- [x] Reuse: shared `Timeline`, `useShowNotice`, `ConfirmDialog` children, `createRecordApi.useListAt`, `useAction` with a body, `formatDateTime`, `businessDaysBetween`; API `requisition-records.ts` shared by requisitions and the inbox
+- [x] Stage checklist run (2026-12-06): automated ✅ (`npm run verify`: 388 tests: shared 139, API 131, web 118; `npm run check:dev`: 77 modules). Manual 1, 3, 4, 6, 7, 8 ✅: live walkthrough as the demo users: ₹60,000 Priya → Kavita → Neha → APPROVED (Rohan, other department, 403; Neha before the manager 403); ₹20,000 needs Kavita only; reject without a reason 400, with a reason REJECTED, Priya edits and resubmits; self-approval 403; inbox 403 for requesters. Self-review fixes: a stray relation added by `prisma format` caught and removed before committing the migration; rejection banner punctuation. Browser look-and-feel and keyboard pass (2, 5) wait for the owner's demo
 - [ ] Demo checked by owner
 
 ## Step 7 — Feature 5: Purchase order generation
@@ -140,4 +143,4 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 - Coverage report (project DoD B) is not set up yet; planned for Step 9.
 - Step 5: the requisition department filter lists the departments of the demo users (there is no departments endpoint yet). The item and vendor pickers load up to 100 active records each; a searchable picker is needed beyond that.
 - Step 5 follow-up (2026-12-06): select-type list filters moved into the table headers as multi-select `ColumnFilter`s on vendors (status, payment terms, new), items (category, status) and requisitions (status, department, requester; replaces "Raised by me"); search and dates stay on top with "Clear filters". API filters accept several values (`multiChoiceSchema`). `npm run verify` ✅ 312 tests; `check:dev` ✅; live API checked
-- Step 5: approval history (`ApprovalAction`) and the approver side arrive in Step 6.
+- Step 6: the seed adds requisitions only to an empty table. A database seeded before Step 6 keeps its 9 requisitions (without history); `npx prisma migrate reset` in `apps/api` rebuilds it with all 17 (this deletes data entered by hand).

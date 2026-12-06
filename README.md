@@ -37,13 +37,14 @@ Open http://localhost:8080. This is the same image that will be deployed: one co
 
 ## Environment variables
 
-| Variable            | Required | Default       | Purpose                                                     |
-| ------------------- | -------- | ------------- | ----------------------------------------------------------- |
-| `DATABASE_URL`      | yes      | –             | Postgres connection string for the app                      |
-| `TEST_DATABASE_URL` | tests    | –             | Separate Postgres database used by `npm test` (it is wiped) |
-| `PORT`              | no       | `3000`        | API port                                                    |
-| `NODE_ENV`          | no       | `development` | `development`, `test` or `production`                       |
-| `LOG_LEVEL`         | no       | `info`        | pino log level (`fatal` … `trace`, or `silent`)             |
+| Variable                     | Required | Default       | Purpose                                                      |
+| ---------------------------- | -------- | ------------- | ------------------------------------------------------------ |
+| `DATABASE_URL`               | yes      | –             | Postgres connection string for the app                       |
+| `TEST_DATABASE_URL`          | tests    | –             | Separate Postgres database used by `npm test` (it is wiped)  |
+| `PORT`                       | no       | `3000`        | API port                                                     |
+| `NODE_ENV`                   | no       | `development` | `development`, `test` or `production`                        |
+| `LOG_LEVEL`                  | no       | `info`        | pino log level (`fatal` … `trace`, or `silent`)              |
+| `APPROVAL_FINANCE_THRESHOLD` | no       | `50000`       | Requisitions above this total (₹) also need finance approval |
 
 The API checks these at start-up and stops with a clear message if one is wrong.
 

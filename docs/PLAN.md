@@ -296,7 +296,7 @@ All routes are under `/api`. Every route except `/api/health` requires the `x-us
 | POST   | `/requisitions/:id/cancel`     | owner                                                     | `{comment?}`                                                                                                                             | `200` → CANCELLED / `409`                                                 |
 | POST   | `/requisitions/:id/approve`    | APPROVER_MANAGER or APPROVER_FINANCE (per step), or ADMIN | `{comment?}`                                                                                                                             | `200` → MANAGER_APPROVED/APPROVED / `403` / `409`                         |
 | POST   | `/requisitions/:id/reject`     | APPROVER_MANAGER or APPROVER_FINANCE (per step), or ADMIN | `{comment}` (required)                                                                                                                   | `200` → REJECTED / `400` / `403` / `409`                                  |
-| GET    | `/approvals/inbox`             | APPROVER_MANAGER, APPROVER_FINANCE, ADMIN                 | `?page&pageSize&search&sortBy&sortOrder`                                                                                                 | `200 Paginated<RequisitionSummary & {ageDays}>` (excludes own PRs)        |
+| GET    | `/approvals/inbox`             | APPROVER_MANAGER, APPROVER_FINANCE, ADMIN                 | `?page&pageSize&search&sortBy&sortOrder&status&departmentId`                                                                             | `200 Paginated<RequisitionSummary & {ageDays}>` (excludes own PRs)        |
 | GET    | `/purchase-orders`             | any                                                       | `?page&pageSize&search&sortBy&sortOrder&status&vendorId&from&to`                                                                         | `200 Paginated<PurchaseOrderSummary>`                                     |
 | GET    | `/purchase-orders/:id`         | any                                                       | –                                                                                                                                        | `200 PurchaseOrderDetail` (vendor, lines, PR ref)                         |
 | POST   | `/purchase-orders`             | PURCHASE_OFFICER, ADMIN                                   | `{requisitionId, vendorId, expectedDeliveryDate?, notes?, lines:[{requisitionLineId, unitPrice}]}`                                       | `201 PurchaseOrderDetail` / `409` (PR not APPROVED, vendor inactive)      |
@@ -434,12 +434,13 @@ The six required features are built **separately, one step at a time**.
 
 ### Step 6 — Feature 4: Approval workflow
 
-- [ ] Extend the transition table: manager approve (threshold), finance approve, reject (comment required), resubmit; unit tests for every legal and illegal transition
-- [ ] `ApprovalAction` model + migration; every transition writes history in the same transaction
-- [ ] API: approve, reject, approval inbox with age in days; no self-approval; `allowedActions` on PR detail
-- [ ] Tests for every rule, including the threshold boundary (exactly 50,000 vs 50,000.01)
-- [ ] Web: approval inbox, approve/reject dialogs, approval timeline and action buttons on PR detail; RTL test for the reject dialog
-- [ ] Seed 8 more PRs: MANAGER_APPROVED 3, APPROVED 3, REJECTED 2; back-fill approval history for all PRs
+- [x] Extend the transition table: manager approve (threshold), finance approve, reject (comment required), resubmit; unit tests for every legal and illegal transition
+- [x] `ApprovalAction` model + migration; every transition writes history in the same transaction
+- [x] API: approve, reject, approval inbox with age in days; no self-approval; `allowedActions` on PR detail
+- [x] Tests for every rule, including the threshold boundary (exactly 50,000 vs 50,000.01)
+- [x] Web: approval inbox, approve/reject dialogs, approval timeline and action buttons on PR detail; RTL test for the reject dialog
+- [x] Seed 8 more PRs: MANAGER_APPROVED 3, APPROVED 3, REJECTED 2; back-fill approval history for all PRs
+- Managers approve their own department's requisitions; finance and admins all departments (ADR-025).
 - **Demo:** a ₹60,000 PR goes requester → manager → finance → APPROVED; a ₹20,000 PR needs the manager only; a rejected PR is edited and resubmitted.
 
 ### Step 7 — Feature 5: Purchase order generation

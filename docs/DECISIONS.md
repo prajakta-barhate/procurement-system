@@ -363,3 +363,19 @@ These are short notes on each significant decision and the trade-off it accepts.
 **Decision:** Select-type filters live in their column header as a filter icon opening checkboxes (`ColumnFilter`); text search and date ranges stay above the table, with "Clear filters" while any column filter is on. List queries take several values per filter as a comma-separated list (`multiChoiceSchema`), and the API filters with `in`. The requisition "Raised by me" filter became a Requester column filter, which also covers "mine".
 
 **Consequences:** URLs keep the filters (`?status=DRAFT,SUBMITTED`). `FilterSelect` was removed. New lists (orders, approvals) use `ColumnFilter` for their select-type filters.
+
+## ADR-025 — Approval workflow details (Step 6)
+
+**Context:** The plan fixes the states, the threshold and who approves at each step; a few details were open.
+
+**Decision:**
+
+- **Managers approve their own department's requisitions** (the seed has one manager per department). Finance and admins act for every department. Nobody, admins included, approves or rejects their own requisition (ADR-014).
+- **Who may act is a shared rule** (`actorRefusal`), used by the API, by `allowedActions` and, through `approvalStepsFor`, by the inbox query, so the three cannot disagree.
+- **History is written by the workflow module** in the same transaction as the status change; there is no other way to change a status.
+- **`statusChangedAt` and `approvedAt`** are stored on the requisition: the inbox sorts by how long a requisition has waited (in India calendar days), and the dashboard needs the approval date without reading the history.
+- **The threshold** is `APPROVAL_FINANCE_THRESHOLD` (default ₹50,000), compared with the server total when the manager approves. Responses carry `needsFinanceApproval` so the web can explain the route without knowing the amount.
+- **The seed replays its history through the transition table**, so seeded data always obeys the same rules as the app.
+- **One approve/reject dialog** serves the inbox and the requisition page; a reason of at least 5 characters is required to reject.
+
+**Consequences:** Step 7 adds `APPROVED → PO_CREATED` to the same table (history action `PO_CREATE`). A department without a manager can only be approved by an admin.
