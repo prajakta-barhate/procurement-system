@@ -4,7 +4,7 @@ import { isoDateSchema } from '../dates.js';
 import { moneySchema } from '../money.js';
 import { quantityFitsUnit, quantitySchema } from '../quantity.js';
 import { REQUISITION_USER_ACTIONS } from '../workflow/requisition.js';
-import { emptyToUndefined } from './common.js';
+import { emptyToUndefined, multiChoiceSchema } from './common.js';
 import { listQuerySchema } from './list.js';
 
 export const MAX_REQUISITION_LINES = 50;
@@ -136,10 +136,9 @@ export type RequisitionSortField = (typeof REQUISITION_SORT_FIELDS)[number];
 export const requisitionListQuerySchema = listQuerySchema(REQUISITION_SORT_FIELDS, {
   defaultSortOrder: 'desc',
 }).extend({
-  status: z.preprocess(emptyToUndefined, requisitionStatusSchema.optional()),
-  departmentId: z.preprocess(emptyToUndefined, z.uuid().optional()),
-  /** "true" shows only the current user's requisitions. */
-  mine: z.preprocess(emptyToUndefined, z.literal('true').optional()),
+  status: multiChoiceSchema(requisitionStatusSchema),
+  departmentId: multiChoiceSchema(z.uuid()),
+  requesterId: multiChoiceSchema(z.uuid()),
   /** Raised on or after this date (India). */
   from: z.preprocess(emptyToUndefined, isoDateSchema.optional()),
   /** Raised on or before this date (India). */

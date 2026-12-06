@@ -93,11 +93,20 @@ export async function apiDelete(path: string, options: RequestOptions = {}): Pro
   await send('DELETE', path, options);
 }
 
+export type QueryParamValue = string | number | readonly string[] | undefined;
+
+/** A query value as text; several choices are joined with commas ("DRAFT,SUBMITTED"). */
+export function queryParamText(value: QueryParamValue): string {
+  if (value === undefined) return '';
+  return typeof value === 'object' ? value.join(',') : String(value);
+}
+
 /** Builds a query string, leaving out empty values. */
-export function toQueryString(params: Record<string, string | number | undefined>): string {
+export function toQueryString(params: Record<string, QueryParamValue>): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined && value !== '') search.set(key, String(value));
+    const text = queryParamText(value);
+    if (text !== '') search.set(key, text);
   }
   const text = search.toString();
   return text ? `?${text}` : '';

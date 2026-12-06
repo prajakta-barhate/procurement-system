@@ -86,6 +86,25 @@ describe('VendorListPage', () => {
     expect(await screen.findByText('Sahyadri Office Supplies Pvt Ltd')).toBeInTheDocument();
   });
 
+  it('filters by payment terms and status from the column headers', async () => {
+    const fetchMock = mockFetch(() => jsonResponse(pageOf([testVendor()])));
+    renderPage(<VendorListPage />, { role: 'REQUESTER', path: '/vendors', route: '/vendors' });
+    await screen.findByRole('link', { name: testVendor().name });
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: 'Filter Payment terms' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Advance' }));
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Filter Status' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Inactive' }));
+
+    await waitFor(() => {
+      const url = urlOf(fetchMock.mock.lastCall?.[0]);
+      expect(url).toContain('paymentTerms=ADVANCE');
+      expect(url).toContain('status=INACTIVE');
+    });
+  });
+
   it('asks the server for the clicked sort order', async () => {
     const fetchMock = mockFetch(() => jsonResponse(pageOf([testVendor()])));
     renderList('ADMIN');

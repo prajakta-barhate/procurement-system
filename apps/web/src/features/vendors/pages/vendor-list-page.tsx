@@ -1,8 +1,10 @@
 import {
+  PAYMENT_TERMS,
   PAYMENT_TERMS_LABELS,
   RECORD_STATUSES,
   RECORD_STATUS_LABELS,
   type Vendor,
+  type VendorListQuery,
   type VendorSortField,
   MASTER_DATA_MANAGER_ROLES,
   vendorListQuerySchema,
@@ -11,13 +13,15 @@ import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { ViewOnlyHint } from '@/components/access';
 import { type Column, DataTable } from '@/components/data-table/data-table';
-import { FilterSelect } from '@/components/data-table/filter-select';
+import { ClearFiltersButton } from '@/components/data-table/clear-filters-button';
+import { ColumnFilter } from '@/components/data-table/column-filter';
 import { RecordActions } from '@/components/data-table/record-actions';
 import { SearchInput } from '@/components/data-table/search-input';
 import { NavigationNotice } from '@/components/notice';
 import { PageHeader } from '@/components/page-header';
 import { ButtonLink } from '@/components/ui/button-link';
 import { TextLink } from '@/components/ui/text-link';
+import { mutedTextVariants } from '@/components/ui/variants';
 import { useListQuery } from '@/hooks/use-list-query';
 import { formatDate } from '@/lib/format';
 import { useDeleteVendor, useVendors } from '../api';
@@ -28,7 +32,13 @@ import { DeleteRecordDialog } from '@/components/delete-record-dialog';
 const DELETE_DESCRIPTION =
   'The vendor disappears from lists and can no longer be used. Past records that mention it are kept.';
 
-function useVendorColumns(onDelete: (vendor: Vendor) => void): Column<Vendor, VendorSortField>[] {
+type Filters = Pick<VendorListQuery, 'status' | 'paymentTerms'>;
+
+function useVendorColumns(
+  filters: Filters,
+  onFilter: (changes: Filters) => void,
+  onDelete: (vendor: Vendor) => void,
+): Column<Vendor, VendorSortField>[] {
   const { canEdit, canDelete } = useMasterDataPermissions();
 
   const columns: Column<Vendor, VendorSortField>[] = [
@@ -47,7 +57,7 @@ function useVendorColumns(onDelete: (vendor: Vendor) => void): Column<Vendor, Ve
           <TextLink to={`/vendors/${v.id}`} variant="subtle">
             {v.name}
           </TextLink>
-          <p className="text-slate-500">{v.contactPerson}</p>
+          <p className={mutedTextVariants()}>{v.contactPerson}</p>
         </div>
       ),
     },
@@ -56,8 +66,38 @@ function useVendorColumns(onDelete: (vendor: Vendor) => void): Column<Vendor, Ve
       header: 'GSTIN',
       cell: (v) => <span className="font-mono text-xs">{v.gstin}</span>,
     },
-    { id: 'terms', header: 'Payment terms', cell: (v) => PAYMENT_TERMS_LABELS[v.paymentTerms] },
-    { id: 'status', header: 'Status', cell: (v) => <RecordStatusBadge status={v.status} /> },
+    {
+      id: 'terms',
+      header: 'Payment terms',
+      cell: (v) => PAYMENT_TERMS_LABELS[v.paymentTerms],
+      filter: (
+        <ColumnFilter
+          label="Payment terms"
+          options={PAYMENT_TERMS}
+          labels={PAYMENT_TERMS_LABELS}
+          value={filters.paymentTerms}
+          onChange={(paymentTerms) => {
+            onFilter({ paymentTerms });
+          }}
+        />
+      ),
+    },
+    {
+      id: 'status',
+      header: 'Status',
+      cell: (v) => <RecordStatusBadge status={v.status} />,
+      filter: (
+        <ColumnFilter
+          label="Status"
+          options={RECORD_STATUSES}
+          labels={RECORD_STATUS_LABELS}
+          value={filters.status}
+          onChange={(status) => {
+            onFilter({ status });
+          }}
+        />
+      ),
+    },
     {
       id: 'updated',
       header: 'Updated',
@@ -95,9 +135,10 @@ export function VendorListPage() {
   const vendors = useVendors(query);
   const [toDelete, setToDelete] = useState<Vendor | null>(null);
   const deletion = useDeleteVendor();
-  const columns = useVendorColumns(setToDelete);
+  const columns = useVendorColumns(query, update, setToDelete);
   const canCreate = useMasterDataPermissions().canEdit;
-  const isFiltered = Boolean(query.search ?? query.status);
+  const hasColumnFilters = Boolean(query.status ?? query.paymentTerms);
+  const isFiltered = Boolean(query.search) || hasColumnFilters;
 
   return (
     <div className="space-y-4">
@@ -126,16 +167,13 @@ export function VendorListPage() {
             update({ search });
           }}
         />
-        <FilterSelect
-          label="Status"
-          allLabel="All statuses"
-          options={RECORD_STATUSES}
-          labels={RECORD_STATUS_LABELS}
-          value={query.status}
-          onChange={(status) => {
-            update({ status });
-          }}
-        />
+        {hasColumnFilters && (
+          <ClearFiltersButton
+            onClear={() => {
+              update({ status: undefined, paymentTerms: undefined });
+            }}
+          />
+        )}
       </div>
 
       <DataTable
@@ -161,7 +199,7 @@ export function VendorListPage() {
           isFiltered
             ? {
                 title: 'No vendors match',
-                description: 'Try another search or clear the status filter.',
+                description: 'Try another search or clear the filters.',
               }
             : {
                 title: 'No vendors yet',

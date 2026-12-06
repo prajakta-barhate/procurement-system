@@ -84,21 +84,20 @@ describe('requisitionFormSchema', () => {
 describe('requisitionListQuerySchema', () => {
   it('shows the newest first by default and reads the filters', () => {
     expect(
-      requisitionListQuerySchema.parse({ mine: 'true', status: 'DRAFT', from: '2026-12-01' }),
+      requisitionListQuerySchema.parse({ status: 'DRAFT,SUBMITTED', from: '2026-12-01' }),
     ).toMatchObject({
       sortBy: 'createdAt',
       sortOrder: 'desc',
-      mine: 'true',
-      status: 'DRAFT',
+      status: ['DRAFT', 'SUBMITTED'],
       from: '2026-12-01',
     });
   });
 
   it('ignores empty filters and rejects bad ones', () => {
-    expect(requisitionListQuerySchema.parse({ departmentId: '', mine: '' })).toMatchObject({
+    expect(requisitionListQuerySchema.parse({ departmentId: '', requesterId: ',' })).toMatchObject({
       departmentId: undefined,
-      mine: undefined,
+      requesterId: undefined,
     });
-    expect(requisitionListQuerySchema.safeParse({ mine: 'yes' }).success).toBe(false);
+    expect(requisitionListQuerySchema.safeParse({ requesterId: 'me' }).success).toBe(false);
   });
 });

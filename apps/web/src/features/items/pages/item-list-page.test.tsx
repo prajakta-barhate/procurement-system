@@ -33,16 +33,33 @@ describe('ItemListPage', () => {
     );
   });
 
-  it('filters by category through the API', async () => {
+  it('filters by several categories from the column header', async () => {
     const fetchMock = mockFetch(() => jsonResponse(pageOf([testItem()])));
     renderList('REQUESTER');
     await screen.findByText('A4 copier paper, 75 gsm');
+    const user = userEvent.setup();
 
-    await userEvent.selectOptions(screen.getByLabelText('Category'), 'PANTRY');
+    await user.click(screen.getByRole('button', { name: 'Filter Category' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Pantry' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Furniture' }));
 
     await waitFor(() => {
-      expect(urlOf(fetchMock.mock.lastCall?.[0])).toContain('category=PANTRY');
+      expect(urlOf(fetchMock.mock.lastCall?.[0])).toContain('category=FURNITURE%2CPANTRY');
     });
+    expect(screen.getByRole('button', { name: 'Filter Category, 2 selected' })).toBeInTheDocument();
+  });
+
+  it('clears every column filter at once', async () => {
+    const fetchMock = mockFetch(() => jsonResponse(pageOf([testItem()])));
+    renderList('REQUESTER', '/items?category=PANTRY&status=INACTIVE');
+    await screen.findByText('A4 copier paper, 75 gsm');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+
+    await waitFor(() => {
+      expect(urlOf(fetchMock.mock.lastCall?.[0])).not.toMatch(/category|status/);
+    });
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
   });
 
   it('suggests clearing filters when nothing matches', async () => {

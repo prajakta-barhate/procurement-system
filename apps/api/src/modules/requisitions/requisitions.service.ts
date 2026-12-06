@@ -96,15 +96,12 @@ function toDetail(row: DetailRow, user: AuthUser): RequisitionDetail {
 
 const SEARCH_FIELDS = ['number', 'justification'] as const;
 
-function listWhere(
-  query: RequisitionListQuery,
-  user: AuthUser,
-): Prisma.PurchaseRequisitionWhereInput {
-  const { search, status, departmentId, mine, from, to } = query;
+function listWhere(query: RequisitionListQuery): Prisma.PurchaseRequisitionWhereInput {
+  const { search, status, departmentId, requesterId, from, to } = query;
   return {
-    ...(status && { status }),
-    ...(departmentId && { departmentId }),
-    ...(mine && { requesterId: user.id }),
+    ...(status && { status: { in: status } }),
+    ...(departmentId && { departmentId: { in: departmentId } }),
+    ...(requesterId && { requesterId: { in: requesterId } }),
     ...((from ?? to) && {
       createdAt: {
         ...(from && { gte: startOfBusinessDay(from) }),
@@ -123,9 +120,8 @@ function listWhere(
 
 export async function listRequisitions(
   query: RequisitionListQuery,
-  user: AuthUser,
 ): Promise<Paginated<RequisitionSummary>> {
-  const where = listWhere(query, user);
+  const where = listWhere(query);
   const [total, rows] = await prisma.$transaction([
     prisma.purchaseRequisition.count({ where }),
     prisma.purchaseRequisition.findMany({

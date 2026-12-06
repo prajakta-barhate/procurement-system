@@ -160,12 +160,18 @@ describe('GET /api/requisitions', () => {
     expect(result.data[1]).toMatchObject({ lineCount: 2, requester: { name: 'Priya Test' } });
   });
 
-  it('filters by mine, status, department and search', async () => {
+  it('filters by requester, status, department and search', async () => {
     const mine = await create(requester.id);
     const theirs = await create(otherRequester.id);
     await request(app).post(`/api/requisitions/${theirs.id}/submit`).set(as(otherRequester.id));
 
-    expect((await list(requester.id, { mine: 'true' })).data.map((pr) => pr.id)).toEqual([mine.id]);
+    expect((await list(officer, { requesterId: requester.id })).data.map((pr) => pr.id)).toEqual([
+      mine.id,
+    ]);
+    expect(
+      (await list(officer, { requesterId: `${requester.id},${otherRequester.id}` })).meta.total,
+    ).toBe(2);
+    expect((await list(officer, { status: 'DRAFT,SUBMITTED' })).meta.total).toBe(2);
     expect((await list(officer, { status: 'SUBMITTED' })).data.map((pr) => pr.id)).toEqual([
       theirs.id,
     ]);

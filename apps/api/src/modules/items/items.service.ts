@@ -23,8 +23,8 @@ const SEARCH_FIELDS = ['name', 'code', 'description'] as const;
 function listWhere({ search, status, category }: ItemListQuery): Prisma.ItemWhereInput {
   return {
     deletedAt: null,
-    ...(status && { status }),
-    ...(category && { category }),
+    ...(status && { status: { in: status } }),
+    ...(category && { category: { in: category } }),
     ...searchFields(SEARCH_FIELDS, search),
   };
 }

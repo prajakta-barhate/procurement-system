@@ -355,3 +355,11 @@ These are short notes on each significant decision and the trade-off it accepts.
 - **Pages are loaded on first visit** (React Router `lazy`), because the single bundle passed 500 kB as features grew.
 
 **Consequences:** Purchase orders reuse the document-number helper, the workflow-module pattern, `Table`, `useAction` and the status-badge pattern. The approval steps (Step 6) extend the transition table and add history without changing these rules.
+
+## ADR-024 — Multi-select filters in table headers
+
+**Context:** Filter dropdowns above the tables took space and allowed one value each.
+
+**Decision:** Select-type filters live in their column header as a filter icon opening checkboxes (`ColumnFilter`); text search and date ranges stay above the table, with "Clear filters" while any column filter is on. List queries take several values per filter as a comma-separated list (`multiChoiceSchema`), and the API filters with `in`. The requisition "Raised by me" filter became a Requester column filter, which also covers "mine".
+
+**Consequences:** URLs keep the filters (`?status=DRAFT,SUBMITTED`). `FilterSelect` was removed. New lists (orders, approvals) use `ColumnFilter` for their select-type filters.

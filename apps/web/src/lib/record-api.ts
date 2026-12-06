@@ -1,10 +1,10 @@
 import { paginatedSchema } from '@procurement/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
-import { apiDelete, apiGet, apiWrite, toQueryString } from '@/lib/api-client';
+import { type QueryParamValue, apiDelete, apiGet, apiWrite, toQueryString } from '@/lib/api-client';
 import { useCurrentUser } from '@/lib/current-user-context';
 
-type ListQuery = Record<string, string | number | undefined>;
+type ListQuery = Record<string, QueryParamValue>;
 
 interface RecordApiOptions<TSummary> {
   /** List rows' schema when lists return a summary rather than the full record. */

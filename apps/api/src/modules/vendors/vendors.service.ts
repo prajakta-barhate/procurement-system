@@ -20,10 +20,11 @@ function toVendor({ deletedAt, createdAt, updatedAt, ...rest }: VendorRow): Vend
 
 const SEARCH_FIELDS = ['name', 'code', 'contactPerson', 'gstin'] as const;
 
-function listWhere({ search, status }: VendorListQuery): Prisma.VendorWhereInput {
+function listWhere({ search, status, paymentTerms }: VendorListQuery): Prisma.VendorWhereInput {
   return {
     deletedAt: null,
-    ...(status && { status }),
+    ...(status && { status: { in: status } }),
+    ...(paymentTerms && { paymentTerms: { in: paymentTerms } }),
     ...searchFields(SEARCH_FIELDS, search),
   };
 }

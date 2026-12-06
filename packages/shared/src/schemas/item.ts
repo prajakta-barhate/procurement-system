@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { itemCategorySchema, recordStatusSchema, unitOfMeasureSchema } from '../enums.js';
 import { moneySchema } from '../money.js';
-import { emptyToUndefined, recordCodeSchema } from './common.js';
+import { multiChoiceSchema, recordCodeSchema } from './common.js';
 import { listQuerySchema } from './list.js';
 
 const itemFieldsSchema = z.object({
@@ -56,7 +56,7 @@ export const ITEM_SORT_FIELDS = [
 export type ItemSortField = (typeof ITEM_SORT_FIELDS)[number];
 
 export const itemListQuerySchema = listQuerySchema(ITEM_SORT_FIELDS).extend({
-  status: z.preprocess(emptyToUndefined, recordStatusSchema.optional()),
-  category: z.preprocess(emptyToUndefined, itemCategorySchema.optional()),
+  status: multiChoiceSchema(recordStatusSchema),
+  category: multiChoiceSchema(itemCategorySchema),
 });
 export type ItemListQuery = z.output<typeof itemListQuerySchema>;

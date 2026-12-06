@@ -2,6 +2,7 @@ import {
   REQUISITION_CREATOR_ROLES,
   REQUISITION_STATUSES,
   REQUISITION_STATUS_LABELS,
+  type RequisitionListQuery,
   type RequisitionSortField,
   type RequisitionSummary,
   hasRole,
@@ -12,7 +13,8 @@ import { useMemo } from 'react';
 import { ViewOnlyHint } from '@/components/access';
 import { type Column, DataTable } from '@/components/data-table/data-table';
 import { DateRangeFilter } from '@/components/data-table/date-range-filter';
-import { FilterSelect } from '@/components/data-table/filter-select';
+import { ClearFiltersButton } from '@/components/data-table/clear-filters-button';
+import { ColumnFilter } from '@/components/data-table/column-filter';
 import { SearchInput } from '@/components/data-table/search-input';
 import { NavigationNotice } from '@/components/notice';
 import { PageHeader } from '@/components/page-header';
@@ -24,72 +26,137 @@ import { useCurrentUser } from '@/lib/current-user-context';
 import { formatDate, formatMoney } from '@/lib/format';
 import { useRequisitions } from '../api';
 
-const COLUMNS: Column<RequisitionSummary, RequisitionSortField>[] = [
-  {
-    id: 'number',
-    header: 'Number',
-    sortField: 'number',
-    cell: (pr) => (
-      <TextLink to={`/requisitions/${pr.id}`} variant="subtle" className="whitespace-nowrap">
-        {pr.number}
-      </TextLink>
-    ),
-  },
-  { id: 'requester', header: 'Requester', cell: (pr) => pr.requester.name },
-  { id: 'department', header: 'Department', cell: (pr) => pr.department.name },
-  {
-    id: 'requiredBy',
-    header: 'Required by',
-    sortField: 'requiredBy',
-    cell: (pr) => formatDate(pr.requiredBy),
-    className: 'whitespace-nowrap',
-  },
-  {
-    id: 'lines',
-    header: 'Lines',
-    cell: (pr) => pr.lineCount,
-    className: 'text-right tabular-nums',
-  },
-  {
-    id: 'total',
-    header: 'Est. total',
-    sortField: 'totalAmount',
-    cell: (pr) => formatMoney(pr.totalAmount),
-    className: 'text-right whitespace-nowrap tabular-nums',
-  },
-  { id: 'status', header: 'Status', cell: (pr) => <RequisitionStatusBadge status={pr.status} /> },
-  {
-    id: 'created',
-    header: 'Raised',
-    sortField: 'createdAt',
-    cell: (pr) => formatDate(pr.createdAt),
-    className: 'whitespace-nowrap',
-  },
-];
+interface Choices {
+  ids: string[];
+  labels: Record<string, string>;
+}
 
-const RAISED_BY_OPTIONS = ['true'] as const;
-const RAISED_BY_LABELS = { true: 'Raised by me' };
+/** Choices sorted by label, e.g. departments or people. */
+function toChoices(entries: Iterable<readonly [string, string]>): Choices {
+  const labels = Object.fromEntries(entries);
+  const ids = Object.keys(labels).sort((a, b) => (labels[a] ?? '').localeCompare(labels[b] ?? ''));
+  return { ids, labels };
+}
 
-/** Departments of the demo users, for the department filter. */
-function useDepartments() {
-  const { users } = useCurrentUser();
-  return useMemo(() => {
-    const names = new Map(users.map((user) => [user.department.id, user.department.name]));
-    const ids = [...names.keys()].sort((a, b) =>
-      (names.get(a) ?? '').localeCompare(names.get(b) ?? ''),
-    );
-    return { ids, labels: Object.fromEntries(names) };
-  }, [users]);
+/** Departments and requesters from the demo users, for the column filters. */
+function useFilterChoices() {
+  const { users, currentUser } = useCurrentUser();
+  return useMemo(
+    () => ({
+      departments: toChoices(users.map((user) => [user.department.id, user.department.name])),
+      requesters: toChoices(
+        users
+          .filter((user) => hasRole(user.role, REQUISITION_CREATOR_ROLES))
+          .map((user) => [user.id, user.id === currentUser.id ? `${user.name} (you)` : user.name]),
+      ),
+    }),
+    [users, currentUser.id],
+  );
+}
+
+type Filters = Pick<RequisitionListQuery, 'status' | 'departmentId' | 'requesterId'>;
+
+function useRequisitionColumns(
+  filters: Filters,
+  onFilter: (changes: Filters) => void,
+): Column<RequisitionSummary, RequisitionSortField>[] {
+  const { departments, requesters } = useFilterChoices();
+  return [
+    {
+      id: 'number',
+      header: 'Number',
+      sortField: 'number',
+      cell: (pr) => (
+        <TextLink to={`/requisitions/${pr.id}`} variant="subtle" className="whitespace-nowrap">
+          {pr.number}
+        </TextLink>
+      ),
+    },
+    {
+      id: 'requester',
+      header: 'Requester',
+      cell: (pr) => pr.requester.name,
+      filter: (
+        <ColumnFilter
+          label="Requester"
+          options={requesters.ids}
+          labels={requesters.labels}
+          value={filters.requesterId}
+          onChange={(requesterId) => {
+            onFilter({ requesterId });
+          }}
+        />
+      ),
+    },
+    {
+      id: 'department',
+      header: 'Department',
+      cell: (pr) => pr.department.name,
+      filter: (
+        <ColumnFilter
+          label="Department"
+          options={departments.ids}
+          labels={departments.labels}
+          value={filters.departmentId}
+          onChange={(departmentId) => {
+            onFilter({ departmentId });
+          }}
+        />
+      ),
+    },
+    {
+      id: 'requiredBy',
+      header: 'Required by',
+      sortField: 'requiredBy',
+      cell: (pr) => formatDate(pr.requiredBy),
+      className: 'whitespace-nowrap',
+    },
+    {
+      id: 'lines',
+      header: 'Lines',
+      cell: (pr) => pr.lineCount,
+      className: 'text-right tabular-nums',
+    },
+    {
+      id: 'total',
+      header: 'Est. total',
+      sortField: 'totalAmount',
+      cell: (pr) => formatMoney(pr.totalAmount),
+      className: 'text-right whitespace-nowrap tabular-nums',
+    },
+    {
+      id: 'status',
+      header: 'Status',
+      cell: (pr) => <RequisitionStatusBadge status={pr.status} />,
+      filter: (
+        <ColumnFilter
+          label="Status"
+          options={REQUISITION_STATUSES}
+          labels={REQUISITION_STATUS_LABELS}
+          value={filters.status}
+          onChange={(status) => {
+            onFilter({ status });
+          }}
+        />
+      ),
+    },
+    {
+      id: 'created',
+      header: 'Raised',
+      sortField: 'createdAt',
+      cell: (pr) => formatDate(pr.createdAt),
+      className: 'whitespace-nowrap',
+    },
+  ];
 }
 
 export function RequisitionListPage() {
   const { query, update } = useListQuery(requisitionListQuerySchema);
   const requisitions = useRequisitions(query);
-  const departments = useDepartments();
+  const columns = useRequisitionColumns(query, update);
   const canCreate = hasRole(useCurrentUser().currentUser.role, REQUISITION_CREATOR_ROLES);
-  const isFiltered = Boolean(
-    query.search ?? query.status ?? query.departmentId ?? query.mine ?? query.from ?? query.to,
-  );
+  const hasColumnFilters = Boolean(query.status ?? query.departmentId ?? query.requesterId);
+  const isFiltered = Boolean(query.search ?? query.from ?? query.to) || hasColumnFilters;
 
   return (
     <div className="space-y-4">
@@ -118,42 +185,19 @@ export function RequisitionListPage() {
             update({ search });
           }}
         />
-        <FilterSelect
-          label="Status"
-          allLabel="All statuses"
-          options={REQUISITION_STATUSES}
-          labels={REQUISITION_STATUS_LABELS}
-          value={query.status}
-          onChange={(status) => {
-            update({ status });
-          }}
-        />
-        <FilterSelect
-          label="Department"
-          allLabel="All departments"
-          options={departments.ids}
-          labels={departments.labels}
-          value={query.departmentId}
-          onChange={(departmentId) => {
-            update({ departmentId });
-          }}
-        />
-        <FilterSelect
-          label="Raised by"
-          allLabel="Raised by anyone"
-          options={RAISED_BY_OPTIONS}
-          labels={RAISED_BY_LABELS}
-          value={query.mine}
-          onChange={(mine) => {
-            update({ mine });
-          }}
-        />
         <DateRangeFilter label="Raised" from={query.from} to={query.to} onChange={update} />
+        {hasColumnFilters && (
+          <ClearFiltersButton
+            onClear={() => {
+              update({ status: undefined, departmentId: undefined, requesterId: undefined });
+            }}
+          />
+        )}
       </div>
 
       <DataTable
         caption="Purchase requisitions"
-        columns={COLUMNS}
+        columns={columns}
         rowKey={(pr) => pr.id}
         rows={requisitions.data?.data}
         meta={requisitions.data?.meta}

@@ -30,20 +30,29 @@ describe('RequisitionListPage', () => {
     expect(cells.getByText('20 Dec 2026')).toBeInTheDocument();
   });
 
-  it('filters to my requisitions, a department and a date range through the API', async () => {
+  it('filters by requester, department and status in the headers, and dates on top', async () => {
     const fetchMock = mockFetch(() => jsonResponse(pageOf([testRequisitionSummary()])));
     renderList('REQUESTER');
     await screen.findByRole('link', { name: 'PR-2026-0001' });
     const user = userEvent.setup();
 
-    await user.selectOptions(screen.getByLabelText('Raised by'), 'true');
-    await user.selectOptions(screen.getByLabelText('Department'), 'IT');
+    await user.click(screen.getByRole('button', { name: 'Filter Requester' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Test REQUESTER (you)' }));
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Filter Department' }));
+    await user.click(screen.getByRole('checkbox', { name: 'IT' }));
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Filter Status' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Draft' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Submitted' }));
+    await user.keyboard('{Escape}');
     await user.type(screen.getByLabelText('Raised from'), '2026-12-01');
 
     await waitFor(() => {
       const url = urlOf(fetchMock.mock.lastCall?.[0]);
-      expect(url).toContain('mine=true');
+      expect(url).toContain('requesterId=0a5e4f0e-0002-4000-8000-0000000000aa');
       expect(url).toContain('departmentId=0a5e4f0e-0001-4000-8000-0000000000aa');
+      expect(url).toContain('status=DRAFT%2CSUBMITTED');
       expect(url).toContain('from=2026-12-01');
     });
   });

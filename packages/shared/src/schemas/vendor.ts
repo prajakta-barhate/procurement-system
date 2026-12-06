@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { paymentTermsSchema, recordStatusSchema } from '../enums.js';
 import { isValidGstin } from '../gstin.js';
-import { emptyToUndefined, recordCodeSchema } from './common.js';
+import { multiChoiceSchema, recordCodeSchema } from './common.js';
 import { listQuerySchema } from './list.js';
 
 export const gstinSchema = z
@@ -62,6 +62,7 @@ export const VENDOR_SORT_FIELDS = ['name', 'code', 'createdAt', 'updatedAt'] as 
 export type VendorSortField = (typeof VENDOR_SORT_FIELDS)[number];
 
 export const vendorListQuerySchema = listQuerySchema(VENDOR_SORT_FIELDS).extend({
-  status: z.preprocess(emptyToUndefined, recordStatusSchema.optional()),
+  status: multiChoiceSchema(recordStatusSchema),
+  paymentTerms: multiChoiceSchema(paymentTermsSchema),
 });
 export type VendorListQuery = z.output<typeof vendorListQuerySchema>;

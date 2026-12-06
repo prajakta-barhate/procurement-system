@@ -10,6 +10,8 @@ export interface Column<T, S extends string = never> {
   cell: (row: T, index: number) => ReactNode;
   /** Server-side sort field; makes the header a sort button (needs `sort` on the table). */
   sortField?: S;
+  /** A control beside the header, e.g. a ColumnFilter. */
+  filter?: ReactNode;
   className?: string;
 }
 
@@ -95,11 +97,14 @@ export function Table<T, S extends string = never>({
                 aria-sort={ariaSort(column.sortField, sort)}
                 className={cn('px-4 py-2.5 font-medium whitespace-nowrap', column.className)}
               >
-                {column.sortField && sort ? (
-                  <SortHeader label={column.header} field={column.sortField} sort={sort} />
-                ) : (
-                  column.header
-                )}
+                <span className="inline-flex items-center gap-1">
+                  {column.sortField && sort ? (
+                    <SortHeader label={column.header} field={column.sortField} sort={sort} />
+                  ) : (
+                    column.header
+                  )}
+                  {column.filter}
+                </span>
               </th>
             ))}
           </tr>

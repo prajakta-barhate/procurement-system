@@ -10,7 +10,7 @@ import * as service from './requisitions.service.js';
 
 export async function list(req: Request, res: Response): Promise<void> {
   const query = validated(req, 'query', requisitionListQuerySchema);
-  res.json(await service.listRequisitions(query, requireCurrentUser(req)));
+  res.json(await service.listRequisitions(query));
 }
 
 export async function get(req: Request, res: Response): Promise<void> {

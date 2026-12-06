@@ -47,10 +47,11 @@ describe('itemUpdateSchema', () => {
 
 describe('itemListQuerySchema', () => {
   it('filters by category and status, and ignores empty filters', () => {
-    expect(itemListQuerySchema.parse({ category: 'PANTRY', status: '' })).toMatchObject({
-      category: 'PANTRY',
+    expect(itemListQuerySchema.parse({ category: 'PANTRY,STATIONERY', status: '' })).toMatchObject({
+      category: ['PANTRY', 'STATIONERY'],
       status: undefined,
     });
+    expect(itemListQuerySchema.safeParse({ category: 'PANTRY,TOYS' }).success).toBe(false);
   });
 
   it('only sorts by whitelisted fields', () => {

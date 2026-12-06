@@ -2,6 +2,7 @@ import {
   ITEM_CATEGORIES,
   ITEM_CATEGORY_LABELS,
   type Item,
+  type ItemListQuery,
   type ItemSortField,
   MASTER_DATA_MANAGER_ROLES,
   RECORD_STATUSES,
@@ -13,7 +14,8 @@ import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { ViewOnlyHint } from '@/components/access';
 import { type Column, DataTable } from '@/components/data-table/data-table';
-import { FilterSelect } from '@/components/data-table/filter-select';
+import { ClearFiltersButton } from '@/components/data-table/clear-filters-button';
+import { ColumnFilter } from '@/components/data-table/column-filter';
 import { RecordActions } from '@/components/data-table/record-actions';
 import { SearchInput } from '@/components/data-table/search-input';
 import { DeleteRecordDialog } from '@/components/delete-record-dialog';
@@ -30,7 +32,13 @@ import { useDeleteItem, useItems } from '../api';
 const DELETE_DESCRIPTION =
   'The item disappears from lists and can no longer be requested. Past requisitions and orders keep it.';
 
-function useItemColumns(onDelete: (item: Item) => void): Column<Item, ItemSortField>[] {
+type Filters = Pick<ItemListQuery, 'category' | 'status'>;
+
+function useItemColumns(
+  filters: Filters,
+  onFilter: (changes: Filters) => void,
+  onDelete: (item: Item) => void,
+): Column<Item, ItemSortField>[] {
   const { canEdit, canDelete } = useMasterDataPermissions();
 
   const columns: Column<Item, ItemSortField>[] = [
@@ -54,6 +62,17 @@ function useItemColumns(onDelete: (item: Item) => void): Column<Item, ItemSortFi
       id: 'category',
       header: 'Category',
       cell: (item) => ITEM_CATEGORY_LABELS[item.category],
+      filter: (
+        <ColumnFilter
+          label="Category"
+          options={ITEM_CATEGORIES}
+          labels={ITEM_CATEGORY_LABELS}
+          value={filters.category}
+          onChange={(category) => {
+            onFilter({ category });
+          }}
+        />
+      ),
     },
     { id: 'unit', header: 'Unit', cell: (item) => UNIT_OF_MEASURE_LABELS[item.unitOfMeasure] },
     {
@@ -63,7 +82,22 @@ function useItemColumns(onDelete: (item: Item) => void): Column<Item, ItemSortFi
       cell: (item) => formatMoney(item.estimatedUnitPrice),
       className: 'text-right whitespace-nowrap tabular-nums',
     },
-    { id: 'status', header: 'Status', cell: (item) => <RecordStatusBadge status={item.status} /> },
+    {
+      id: 'status',
+      header: 'Status',
+      cell: (item) => <RecordStatusBadge status={item.status} />,
+      filter: (
+        <ColumnFilter
+          label="Status"
+          options={RECORD_STATUSES}
+          labels={RECORD_STATUS_LABELS}
+          value={filters.status}
+          onChange={(status) => {
+            onFilter({ status });
+          }}
+        />
+      ),
+    },
     {
       id: 'updated',
       header: 'Updated',
@@ -101,9 +135,10 @@ export function ItemListPage() {
   const items = useItems(query);
   const [toDelete, setToDelete] = useState<Item | null>(null);
   const deletion = useDeleteItem();
-  const columns = useItemColumns(setToDelete);
+  const columns = useItemColumns(query, update, setToDelete);
   const canCreate = useMasterDataPermissions().canEdit;
-  const isFiltered = Boolean(query.search ?? query.status ?? query.category);
+  const hasColumnFilters = Boolean(query.status ?? query.category);
+  const isFiltered = Boolean(query.search) || hasColumnFilters;
 
   return (
     <div className="space-y-4">
@@ -132,26 +167,13 @@ export function ItemListPage() {
             update({ search });
           }}
         />
-        <FilterSelect
-          label="Category"
-          allLabel="All categories"
-          options={ITEM_CATEGORIES}
-          labels={ITEM_CATEGORY_LABELS}
-          value={query.category}
-          onChange={(category) => {
-            update({ category });
-          }}
-        />
-        <FilterSelect
-          label="Status"
-          allLabel="All statuses"
-          options={RECORD_STATUSES}
-          labels={RECORD_STATUS_LABELS}
-          value={query.status}
-          onChange={(status) => {
-            update({ status });
-          }}
-        />
+        {hasColumnFilters && (
+          <ClearFiltersButton
+            onClear={() => {
+              update({ category: undefined, status: undefined });
+            }}
+          />
+        )}
       </div>
 
       <DataTable

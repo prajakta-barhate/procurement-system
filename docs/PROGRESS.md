@@ -139,4 +139,5 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 - Local environment (checked 2026-12-05): Node 26.14, npm 11.21, Git, GitHub CLI (logged in) and Docker 29.10. Docker Desktop must be running for the database and the API tests.
 - Coverage report (project DoD B) is not set up yet; planned for Step 9.
 - Step 5: the requisition department filter lists the departments of the demo users (there is no departments endpoint yet). The item and vendor pickers load up to 100 active records each; a searchable picker is needed beyond that.
+- Step 5 follow-up (2026-12-06): select-type list filters moved into the table headers as multi-select `ColumnFilter`s on vendors (status, payment terms, new), items (category, status) and requisitions (status, department, requester; replaces "Raised by me"); search and dates stay on top with "Clear filters". API filters accept several values (`multiChoiceSchema`). `npm run verify` ✅ 312 tests; `check:dev` ✅; live API checked
 - Step 5: approval history (`ApprovalAction`) and the approver side arrive in Step 6.

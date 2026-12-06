@@ -1,8 +1,9 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import type { z } from 'zod';
+import { type QueryParamValue, queryParamText } from '@/lib/api-client';
 
-type QueryValue = string | number | undefined;
+type QueryValue = QueryParamValue;
 
 /**
  * List state (page, search, sort, filters) lives in the URL, parsed with the same shared schema
@@ -21,8 +22,9 @@ export function useListQuery<S extends z.ZodType<Record<string, QueryValue>>>(sc
       setSearchParams((current) => {
         const next = new URLSearchParams(current);
         for (const [key, value] of Object.entries(changes)) {
-          if (value === undefined || value === '') next.delete(key);
-          else next.set(key, String(value));
+          const text = queryParamText(value);
+          if (text === '') next.delete(key);
+          else next.set(key, text);
         }
         // A new search, filter or sort starts again from the first page.
         if (!('page' in changes)) next.delete('page');

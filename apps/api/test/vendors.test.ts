@@ -77,6 +77,17 @@ describe('GET /api/vendors', () => {
     const page = await listVendors({ status: 'INACTIVE' });
 
     expect(page.data.map((v) => v.id)).toEqual([inactive.id]);
+    expect((await listVendors({ status: 'ACTIVE,INACTIVE' })).meta.total).toBe(2);
+  });
+
+  it('filters by several payment terms', async () => {
+    const advance = await createVendor({ paymentTerms: 'ADVANCE' });
+    const net15 = await createVendor({ paymentTerms: 'NET_15' });
+    await createVendor({ paymentTerms: 'NET_60' });
+
+    const page = await listVendors({ paymentTerms: 'ADVANCE,NET_15' });
+
+    expect(page.data.map((v) => v.id).sort()).toEqual([advance.id, net15.id].sort());
   });
 
   it('leaves out deleted vendors', async () => {

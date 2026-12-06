@@ -88,6 +88,16 @@ describe('GET /api/items', () => {
     expect(page.data[0]?.category).toBe('PANTRY');
   });
 
+  it('accepts several categories at once', async () => {
+    await createItem({ category: 'PANTRY' });
+    await createItem({ category: 'FURNITURE' });
+    await createItem({ category: 'STATIONERY' });
+
+    const page = await listItems({ category: 'PANTRY,FURNITURE' });
+
+    expect(page.data.map((item) => item.category).sort()).toEqual(['FURNITURE', 'PANTRY']);
+  });
+
   it('leaves out deleted items', async () => {
     await createItem();
     await createItem({ deletedAt: new Date() });
