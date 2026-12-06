@@ -15,6 +15,9 @@ export const moneySchema = z
   .regex(MONEY_PATTERN, 'Enter an amount in rupees with up to 2 decimal places')
   .refine((value) => !ZERO_PATTERN.test(value), 'Enter an amount above zero');
 
+/** A total the server computed, zero included, always with 2 decimals, e.g. "0.00". */
+export const amountSchema = z.string().regex(/^\d+\.\d{2}$/, 'Expected an amount such as 0.00');
+
 const PAISE_PER_RUPEE = 100n;
 
 /** A non-negative decimal string as an integer scaled by 10^decimals, or undefined. */

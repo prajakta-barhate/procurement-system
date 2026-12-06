@@ -7,6 +7,7 @@ export * from './permissions.js';
 export * from './quantity.js';
 export * from './schemas/auth.js';
 export * from './schemas/common.js';
+export * from './schemas/dashboard.js';
 export * from './schemas/health.js';
 export * from './schemas/item.js';
 export * from './schemas/list.js';
