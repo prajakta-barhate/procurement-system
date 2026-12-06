@@ -156,10 +156,13 @@ export const requisitionDetailSchema = requisitionSummarySchema.extend({
   nextApprovers: z
     .object({ step: z.enum(['MANAGER', 'FINANCE']), users: z.array(userRefSchema) })
     .nullable(),
-  /** The order raised from it, once purchasing has ordered it. */
-  purchaseOrder: z
-    .object({ id: z.uuid(), number: z.string(), status: purchaseOrderStatusSchema })
-    .nullable(),
+  /**
+   * The orders raised from it, oldest first. At most one is not cancelled: cancelling an
+   * order sends the requisition back to approved, to be ordered again.
+   */
+  purchaseOrders: z.array(
+    z.object({ id: z.uuid(), number: z.string(), status: purchaseOrderStatusSchema }),
+  ),
 });
 export type RequisitionDetail = z.infer<typeof requisitionDetailSchema>;
 

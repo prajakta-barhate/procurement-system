@@ -37,6 +37,7 @@ describe('requisition transitions', () => {
     ['MANAGER_APPROVED', 'REJECT', 'REJECTED', 'REJECTED'],
     ['REJECTED', 'SUBMIT', 'SUBMITTED', 'SUBMITTED'],
     ['APPROVED', 'CREATE_PO', 'PO_CREATED', 'PO_CREATED'],
+    ['PO_CREATED', 'REOPEN', 'APPROVED', 'APPROVED'],
   ];
 
   it.each(LEGAL)('%s + %s → %s (below threshold), %s (above)', (from, action, low, high) => {
@@ -66,6 +67,10 @@ describe('requisition transitions', () => {
       record: 'FINANCE_APPROVE',
     });
     expect(resolveRequisitionTransition('REJECTED', 'SUBMIT', below)?.record).toBe('RESUBMIT');
+    expect(resolveRequisitionTransition('PO_CREATED', 'REOPEN', below)).toMatchObject({
+      actor: 'PURCHASING',
+      record: 'PO_CANCEL',
+    });
     expect(resolveRequisitionTransition('APPROVED', 'CREATE_PO', below)).toMatchObject({
       actor: 'PURCHASING',
       record: 'PO_CREATE',

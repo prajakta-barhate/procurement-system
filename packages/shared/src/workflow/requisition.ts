@@ -12,10 +12,18 @@ import {
  */
 
 /**
- * The workflow steps. Each is POST /requisitions/:id/<action in lower case>, except
- * CREATE_PO, which is POST /purchase-orders (it creates the order in the same transaction).
+ * The workflow steps. Each is POST /requisitions/:id/<action in lower case>, except two
+ * that follow its purchase order in the same transaction: CREATE_PO (POST
+ * /purchase-orders) and REOPEN (cancelling that order, so it can be ordered again).
  */
-export const REQUISITION_ACTIONS = ['SUBMIT', 'CANCEL', 'APPROVE', 'REJECT', 'CREATE_PO'] as const;
+export const REQUISITION_ACTIONS = [
+  'SUBMIT',
+  'CANCEL',
+  'APPROVE',
+  'REJECT',
+  'CREATE_PO',
+  'REOPEN',
+] as const;
 export type RequisitionAction = (typeof REQUISITION_ACTIONS)[number];
 
 /** Who takes a step: the requester, the approver of that step, or purchasing. */
@@ -58,6 +66,9 @@ const TRANSITIONS: Partial<
   },
   APPROVED: {
     CREATE_PO: { to: 'PO_CREATED', actor: 'PURCHASING', record: 'PO_CREATE' },
+  },
+  PO_CREATED: {
+    REOPEN: { to: 'APPROVED', actor: 'PURCHASING', record: 'PO_CANCEL' },
   },
 };
 
@@ -171,8 +182,18 @@ export function nextApproverStep(status: RequisitionStatus): ApproverStep | unde
   return actor === 'MANAGER' || actor === 'FINANCE' ? actor : undefined;
 }
 
-/** Everything a user can do to a requisition, as shown on its page. */
-export const REQUISITION_USER_ACTIONS = ['EDIT', ...REQUISITION_ACTIONS] as const;
+/**
+ * Everything a user can do to a requisition, as shown on its page. REOPEN is not among
+ * them: it happens only by cancelling the requisition's order.
+ */
+export const REQUISITION_USER_ACTIONS = [
+  'EDIT',
+  'SUBMIT',
+  'CANCEL',
+  'APPROVE',
+  'REJECT',
+  'CREATE_PO',
+] as const satisfies readonly ('EDIT' | RequisitionAction)[];
 export type RequisitionUserAction = (typeof REQUISITION_USER_ACTIONS)[number];
 
 /** The actions `user` may take now. */
@@ -184,7 +205,8 @@ export function allowedRequisitionActions(
   if (isRequisitionEditable(requisition.status) && requisition.requesterId === user.id) {
     actions.push('EDIT');
   }
-  for (const action of REQUISITION_ACTIONS) {
+  for (const action of REQUISITION_USER_ACTIONS) {
+    if (action === 'EDIT') continue;
     // The threshold changes only where an approval leads, not who may give it.
     const transition = resolveRequisitionTransition(requisition.status, action, {
       aboveThreshold: false,

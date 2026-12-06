@@ -131,6 +131,7 @@ export const APPROVAL_ACTION_TYPES = [
   'REJECT',
   'CANCEL',
   'PO_CREATE',
+  'PO_CANCEL',
 ] as const;
 export const approvalActionTypeSchema = z.enum(APPROVAL_ACTION_TYPES);
 export type ApprovalActionType = z.infer<typeof approvalActionTypeSchema>;
@@ -150,4 +151,5 @@ export const APPROVAL_ACTION_LABELS: Record<ApprovalActionType, string> = {
   REJECT: 'Rejected',
   CANCEL: 'Cancelled',
   PO_CREATE: 'Purchase order created',
+  PO_CANCEL: 'Purchase order cancelled, back to approved',
 };
