@@ -54,7 +54,9 @@ describe('itemListQuerySchema', () => {
   });
 
   it('only sorts by whitelisted fields', () => {
-    expect(itemListQuerySchema.safeParse({ sortBy: 'deletedAt' }).success).toBe(false);
+    for (const sortBy of ['deletedAt', 'category']) {
+      expect(itemListQuerySchema.safeParse({ sortBy }).success).toBe(false);
+    }
     expect(itemListQuerySchema.parse({ sortBy: 'estimatedUnitPrice' }).sortBy).toBe(
       'estimatedUnitPrice',
     );

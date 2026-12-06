@@ -4,8 +4,8 @@ import { NoAccess } from '@/components/access';
 import { PageHeader } from '@/components/page-header';
 import { ErrorState, LoadingState } from '@/components/page-states';
 import { useUpdateVendor, useVendor } from '../api';
-import { useVendorPermissions } from '../components/vendor-permissions';
 import { VendorForm } from '../components/vendor-form';
+import { useMasterDataPermissions } from '@/hooks/use-master-data-permissions';
 
 function EditVendor({ vendor }: { vendor: Vendor }) {
   const updateVendor = useUpdateVendor(vendor.id);
@@ -28,7 +28,7 @@ function EditVendor({ vendor }: { vendor: Vendor }) {
 
 export function VendorEditPage() {
   const { id = '' } = useParams();
-  const { canEdit } = useVendorPermissions();
+  const { canEdit } = useMasterDataPermissions();
   const vendor = useVendor(id);
 
   if (!canEdit)

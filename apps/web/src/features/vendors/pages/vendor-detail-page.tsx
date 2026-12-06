@@ -10,14 +10,18 @@ import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
 import { TextAnchor } from '@/components/ui/text-link';
 import { formatDate } from '@/lib/format';
-import { useVendor } from '../api';
-import { DeleteVendorDialog } from '../components/delete-vendor-dialog';
-import { useVendorPermissions } from '../components/vendor-permissions';
-import { VendorStatusBadge } from '../components/vendor-status-badge';
+import { useDeleteVendor, useVendor } from '../api';
+import { useMasterDataPermissions } from '@/hooks/use-master-data-permissions';
+import { RecordStatusBadge } from '@/components/record-status-badge';
+import { DeleteRecordDialog } from '@/components/delete-record-dialog';
+
+const DELETE_DESCRIPTION =
+  'The vendor disappears from lists and can no longer be used. Past records that mention it are kept.';
 
 function VendorDetails({ vendor }: { vendor: Vendor }) {
-  const { canEdit, canDelete } = useVendorPermissions();
+  const { canEdit, canDelete } = useMasterDataPermissions();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const deletion = useDeleteVendor();
   const navigate = useNavigate();
 
   return (
@@ -28,7 +32,7 @@ function VendorDetails({ vendor }: { vendor: Vendor }) {
         description={
           <span className="flex items-center gap-2">
             <span className="font-mono">{vendor.code}</span>
-            <VendorStatusBadge status={vendor.status} />
+            <RecordStatusBadge status={vendor.status} />
           </span>
         }
         actions={
@@ -73,8 +77,11 @@ function VendorDetails({ vendor }: { vendor: Vendor }) {
         <DetailItem label="Last updated">{formatDate(vendor.updatedAt)}</DetailItem>
       </DetailList>
 
-      <DeleteVendorDialog
-        vendor={confirmDelete ? vendor : null}
+      <DeleteRecordDialog
+        record={confirmDelete ? vendor : null}
+        noun="vendor"
+        description={DELETE_DESCRIPTION}
+        deletion={deletion}
         onClose={() => {
           setConfirmDelete(false);
         }}

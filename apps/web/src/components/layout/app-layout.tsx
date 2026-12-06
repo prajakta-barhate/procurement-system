@@ -6,6 +6,7 @@ import { UserSwitcher } from './user-switcher';
 const NAV_ITEMS = [
   { to: '/', label: 'Home', end: true },
   { to: '/vendors', label: 'Vendors', end: false },
+  { to: '/items', label: 'Items', end: false },
 ] as const;
 
 export function AppLayout() {

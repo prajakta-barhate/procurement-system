@@ -1,3 +1,4 @@
+import type { PageMeta } from '@procurement/shared';
 import { vi } from 'vitest';
 
 type Route = (url: string, init?: RequestInit) => Response | Promise<Response>;
@@ -21,4 +22,9 @@ export function mockFetch(route: Route) {
   );
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
+}
+
+/** A one-page list response, as the API returns it. */
+export function pageOf<T>(data: T[]): { data: T[]; meta: PageMeta } {
+  return { data, meta: { page: 1, pageSize: 20, total: data.length, totalPages: 1 } };
 }

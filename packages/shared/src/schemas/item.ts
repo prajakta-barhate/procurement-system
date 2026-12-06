@@ -45,10 +45,10 @@ export const itemSchema = z.object({
 });
 export type Item = z.infer<typeof itemSchema>;
 
+// Not category: Postgres sorts enums in declaration order, not by label. Filter by it instead.
 export const ITEM_SORT_FIELDS = [
   'name',
   'code',
-  'category',
   'estimatedUnitPrice',
   'createdAt',
   'updatedAt',

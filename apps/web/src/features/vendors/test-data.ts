@@ -1,4 +1,4 @@
-import type { Paginated, Vendor } from '@procurement/shared';
+import type { Vendor } from '@procurement/shared';
 
 export function testVendor(overrides: Partial<Vendor> = {}): Vendor {
   return {
@@ -16,8 +16,4 @@ export function testVendor(overrides: Partial<Vendor> = {}): Vendor {
     updatedAt: '2026-12-02T10:00:00.000Z',
     ...overrides,
   };
-}
-
-export function vendorPage(data: Vendor[]): Paginated<Vendor> {
-  return { data, meta: { page: 1, pageSize: 20, total: data.length, totalPages: 1 } };
 }

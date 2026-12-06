@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router';
 import { NoAccess } from '@/components/access';
 import { PageHeader } from '@/components/page-header';
 import { useCreateVendor } from '../api';
-import { useVendorPermissions } from '../components/vendor-permissions';
 import { VendorForm } from '../components/vendor-form';
+import { useMasterDataPermissions } from '@/hooks/use-master-data-permissions';
 
 const EMPTY_VENDOR: VendorInputDraft = {
   code: '',
@@ -19,7 +19,7 @@ const EMPTY_VENDOR: VendorInputDraft = {
 };
 
 export function VendorCreatePage() {
-  const { canEdit } = useVendorPermissions();
+  const { canEdit } = useMasterDataPermissions();
   const createVendor = useCreateVendor();
   const navigate = useNavigate();
 

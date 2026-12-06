@@ -7,26 +7,29 @@ import {
   MASTER_DATA_MANAGER_ROLES,
   vendorListQuerySchema,
 } from '@procurement/shared';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { ViewOnlyHint } from '@/components/access';
 import { type Column, DataTable } from '@/components/data-table/data-table';
+import { FilterSelect } from '@/components/data-table/filter-select';
+import { RecordActions } from '@/components/data-table/record-actions';
 import { SearchInput } from '@/components/data-table/search-input';
 import { NavigationNotice } from '@/components/notice';
 import { PageHeader } from '@/components/page-header';
-import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
 import { TextLink } from '@/components/ui/text-link';
-import { NativeSelect } from '@/components/ui/input';
 import { useListQuery } from '@/hooks/use-list-query';
 import { formatDate } from '@/lib/format';
-import { useVendors } from '../api';
-import { DeleteVendorDialog } from '../components/delete-vendor-dialog';
-import { useVendorPermissions } from '../components/vendor-permissions';
-import { VendorStatusBadge } from '../components/vendor-status-badge';
+import { useDeleteVendor, useVendors } from '../api';
+import { useMasterDataPermissions } from '@/hooks/use-master-data-permissions';
+import { RecordStatusBadge } from '@/components/record-status-badge';
+import { DeleteRecordDialog } from '@/components/delete-record-dialog';
+
+const DELETE_DESCRIPTION =
+  'The vendor disappears from lists and can no longer be used. Past records that mention it are kept.';
 
 function useVendorColumns(onDelete: (vendor: Vendor) => void): Column<Vendor, VendorSortField>[] {
-  const { canEdit, canDelete } = useVendorPermissions();
+  const { canEdit, canDelete } = useMasterDataPermissions();
 
   const columns: Column<Vendor, VendorSortField>[] = [
     {
@@ -54,7 +57,7 @@ function useVendorColumns(onDelete: (vendor: Vendor) => void): Column<Vendor, Ve
       cell: (v) => <span className="font-mono text-xs">{v.gstin}</span>,
     },
     { id: 'terms', header: 'Payment terms', cell: (v) => PAYMENT_TERMS_LABELS[v.paymentTerms] },
-    { id: 'status', header: 'Status', cell: (v) => <VendorStatusBadge status={v.status} /> },
+    { id: 'status', header: 'Status', cell: (v) => <RecordStatusBadge status={v.status} /> },
     {
       id: 'updated',
       header: 'Updated',
@@ -70,30 +73,17 @@ function useVendorColumns(onDelete: (vendor: Vendor) => void): Column<Vendor, Ve
       header: 'Actions',
       className: 'text-right',
       cell: (v) => (
-        <div className="flex justify-end gap-1">
-          {canEdit && (
-            <ButtonLink
-              to={`/vendors/${v.id}/edit`}
-              aria-label={`Edit ${v.name}`}
-              variant="ghost"
-              size="icon"
-            >
-              <Pencil aria-hidden className="size-4" />
-            </ButtonLink>
-          )}
-          {canDelete && (
-            <Button
-              aria-label={`Delete ${v.name}`}
-              variant="danger-ghost"
-              size="icon"
-              onClick={() => {
-                onDelete(v);
-              }}
-            >
-              <Trash2 aria-hidden className="size-4" />
-            </Button>
-          )}
-        </div>
+        <RecordActions
+          name={v.name}
+          editTo={canEdit ? `/vendors/${v.id}/edit` : undefined}
+          onDelete={
+            canDelete
+              ? () => {
+                  onDelete(v);
+                }
+              : undefined
+          }
+        />
       ),
     });
   }
@@ -104,8 +94,9 @@ export function VendorListPage() {
   const { query, update } = useListQuery(vendorListQuerySchema);
   const vendors = useVendors(query);
   const [toDelete, setToDelete] = useState<Vendor | null>(null);
+  const deletion = useDeleteVendor();
   const columns = useVendorColumns(setToDelete);
-  const canCreate = useVendorPermissions().canEdit;
+  const canCreate = useMasterDataPermissions().canEdit;
   const isFiltered = Boolean(query.search ?? query.status);
 
   return (
@@ -135,21 +126,16 @@ export function VendorListPage() {
             update({ search });
           }}
         />
-        <NativeSelect
-          aria-label="Status"
-          value={query.status ?? ''}
-          onChange={(event) => {
-            update({ status: event.target.value });
+        <FilterSelect
+          label="Status"
+          allLabel="All statuses"
+          options={RECORD_STATUSES}
+          labels={RECORD_STATUS_LABELS}
+          value={query.status}
+          onChange={(status) => {
+            update({ status });
           }}
-          className="w-auto"
-        >
-          <option value="">All statuses</option>
-          {RECORD_STATUSES.map((status) => (
-            <option key={status} value={status}>
-              {RECORD_STATUS_LABELS[status]}
-            </option>
-          ))}
-        </NativeSelect>
+        />
       </div>
 
       <DataTable
@@ -187,8 +173,11 @@ export function VendorListPage() {
         }
       />
 
-      <DeleteVendorDialog
-        vendor={toDelete}
+      <DeleteRecordDialog
+        record={toDelete}
+        noun="vendor"
+        description={DELETE_DESCRIPTION}
+        deletion={deletion}
         onClose={() => {
           setToDelete(null);
         }}
