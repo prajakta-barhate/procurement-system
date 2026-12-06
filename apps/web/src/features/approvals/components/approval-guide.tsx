@@ -153,9 +153,6 @@ function GuideContent() {
           Who approves for each department
         </h3>
         <ApproversByDepartment users={users} />
-        <p className="text-sm text-slate-600">
-          Switch to any of them with “Acting as” in the header to try their inbox.
-        </p>
       </section>
     </>
   );

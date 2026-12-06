@@ -5,6 +5,8 @@ export interface CurrentUserValue {
   currentUser: UserSummary;
   users: UserSummary[];
   switchUser: (id: string) => void;
+  /** Mock sign-out: the app shows the signed-out screen until `signIn`. */
+  signOut: () => void;
 }
 
 export const CurrentUserContext = createContext<CurrentUserValue | null>(null);

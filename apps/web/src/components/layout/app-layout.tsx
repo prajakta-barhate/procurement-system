@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation, useNavigation } from 'react-router';
 import { useCurrentUser } from '@/lib/current-user-context';
 import { rootOrigin } from '@/lib/navigation-origin';
 import { cn } from '@/lib/utils';
+import { DemoUsersInfo, SignOutButton, UserMenu } from './user-controls';
 import { UserSwitcher } from './user-switcher';
 
 interface NavItem {
@@ -82,7 +83,12 @@ export function AppLayout() {
               })}
             </nav>
           </div>
-          <UserSwitcher />
+          <div className="flex items-center gap-1.5">
+            <UserSwitcher />
+            <DemoUsersInfo />
+            <UserMenu />
+            <SignOutButton />
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-8">

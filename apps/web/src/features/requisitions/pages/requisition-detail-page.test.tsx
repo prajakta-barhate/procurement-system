@@ -137,9 +137,7 @@ describe('RequisitionDetailPage', () => {
     renderDetail(pr);
 
     expect(
-      await screen.findByText(
-        'Waiting for finance approval by Neha Gupta or Farhan Qureshi. To decide it, switch to one of them with “Acting as” in the header.',
-      ),
+      await screen.findByText('Waiting for finance approval by Neha Gupta or Farhan Qureshi.'),
     ).toHaveRole('status');
     expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument();
   });

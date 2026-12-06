@@ -38,7 +38,12 @@ export function renderRoutes(
   const router = createMemoryRouter(routes, { initialEntries: [route] });
   return renderWithQueryClient(
     <CurrentUserContext
-      value={{ currentUser: user, users: [user, ...otherUsers], switchUser: () => undefined }}
+      value={{
+        currentUser: user,
+        users: [user, ...otherUsers],
+        switchUser: () => undefined,
+        signOut: () => undefined,
+      }}
     >
       <RouterProvider router={router} />
     </CurrentUserContext>,

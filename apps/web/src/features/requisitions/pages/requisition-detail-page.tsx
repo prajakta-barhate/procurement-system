@@ -122,10 +122,7 @@ function OwnerActionDialog({
   );
 }
 
-/**
- * Who decides now: the current user when they may, else the named approvers, with a hint to
- * switch to one of them (demo users).
- */
+/** Who decides now: the current user when they may, else the named approvers. */
 function DecisionHint({ requisition }: { requisition: RequisitionDetail }) {
   const { status, nextApprovers, allowedActions } = requisition;
   if (!nextApprovers || (status !== 'SUBMITTED' && status !== 'MANAGER_APPROVED')) return null;
@@ -139,8 +136,7 @@ function DecisionHint({ requisition }: { requisition: RequisitionDetail }) {
   }
   return (
     <Alert tone="info" padding="roomy">
-      Waiting for {step} by {approverNames(nextApprovers)}. To decide it, switch to one of them with
-      “Acting as” in the header.
+      Waiting for {step} by {approverNames(nextApprovers)}.
     </Alert>
   );
 }

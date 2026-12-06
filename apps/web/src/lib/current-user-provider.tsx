@@ -5,7 +5,8 @@ import { z } from 'zod';
 import { ErrorState, LoadingState } from '@/components/page-states';
 import { apiGet } from './api-client';
 import { CurrentUserContext, type CurrentUserValue } from './current-user-context';
-import { readStoredUserId, storeUserId } from './user-storage';
+import { SignedOutPage } from '@/components/layout/signed-out-page';
+import { readSignedOut, readStoredUserId, storeSignedOut, storeUserId } from './user-storage';
 
 const usersSchema = z.array(userSummarySchema);
 
@@ -17,6 +18,7 @@ function pickUser(users: UserSummary[], id: string | null): UserSummary | undefi
 
 export function CurrentUserProvider({ children }: { children: ReactNode }) {
   const [selectedId, setSelectedId] = useState(readStoredUserId);
+  const [signedOut, setSignedOut] = useState(readSignedOut);
   const usersQuery = useQuery({
     queryKey: usersQueryKey,
     queryFn: ({ signal }) => apiGet('/api/users', usersSchema, { signal }),
@@ -30,7 +32,11 @@ export function CurrentUserProvider({ children }: { children: ReactNode }) {
       storeUserId(id);
       setSelectedId(id);
     };
-    return { currentUser, users, switchUser };
+    const signOut = () => {
+      storeSignedOut(true);
+      setSignedOut(true);
+    };
+    return { currentUser, users, switchUser, signOut };
   }, [usersQuery.data, selectedId]);
 
   if (usersQuery.isPending) {
@@ -52,6 +58,18 @@ export function CurrentUserProvider({ children }: { children: ReactNode }) {
         className="p-8"
         title="No demo users found"
         error={new Error('Run "npm run db:seed" to create the demo users.')}
+      />
+    );
+  }
+
+  if (signedOut) {
+    return (
+      <SignedOutPage
+        user={value.currentUser}
+        onSignIn={() => {
+          storeSignedOut(false);
+          setSignedOut(false);
+        }}
       />
     );
   }
