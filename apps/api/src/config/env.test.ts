@@ -10,7 +10,18 @@ describe('parseEnv', () => {
       PORT: 3000,
       LOG_LEVEL: 'info',
       DATABASE_URL: databaseUrl,
+      APPROVAL_FINANCE_THRESHOLD: '50000',
     });
+  });
+
+  it('takes the finance approval threshold in rupees', () => {
+    expect(
+      parseEnv({ DATABASE_URL: databaseUrl, APPROVAL_FINANCE_THRESHOLD: '75000.50' })
+        .APPROVAL_FINANCE_THRESHOLD,
+    ).toBe('75000.50');
+    expect(() => parseEnv({ DATABASE_URL: databaseUrl, APPROVAL_FINANCE_THRESHOLD: '-1' })).toThrow(
+      /APPROVAL_FINANCE_THRESHOLD/,
+    );
   });
 
   it('coerces PORT to a number', () => {

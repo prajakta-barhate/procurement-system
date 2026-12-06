@@ -9,15 +9,17 @@ export function createDepartment(overrides: { code?: string; name?: string } = {
   });
 }
 
-export async function createUser(overrides: { role?: Role; name?: string } = {}) {
-  const department = await createDepartment();
+export async function createUser(
+  overrides: { role?: Role; name?: string; departmentId?: string } = {},
+) {
+  const departmentId = overrides.departmentId ?? (await createDepartment()).id;
   const suffix = randomUUID().slice(0, 8);
   return prisma.user.create({
     data: {
       name: overrides.name ?? `User ${suffix}`,
       email: `user.${suffix}@example.com`,
       role: overrides.role ?? 'REQUESTER',
-      departmentId: department.id,
+      departmentId,
     },
   });
 }

@@ -1,100 +1,37 @@
 import {
+  type ApproveInput,
   EDITABLE_REQUISITION_STATUSES,
   type Paginated,
+  type RejectInput,
   type RequisitionDetail,
   type RequisitionInput,
   type RequisitionListQuery,
   type RequisitionSummary,
-  allowedRequisitionActions,
   startOfBusinessDay,
 } from '@procurement/shared';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { nextDocumentNumber } from '../../lib/document-number.js';
-import {
-  ConflictError,
-  ForbiddenError,
-  InvalidTransitionError,
-  NotFoundError,
-} from '../../lib/errors.js';
-import { lineTotal, moneyString, quantityString, sumAmounts } from '../../lib/money.js';
+import { ConflictError, ForbiddenError, InvalidTransitionError } from '../../lib/errors.js';
+import { lineTotal, quantityString, sumAmounts } from '../../lib/money.js';
 import { pageMeta, toSkipTake } from '../../lib/pagination.js';
 import { withWriteErrors } from '../../lib/prisma-errors.js';
 import { prisma } from '../../lib/prisma.js';
-import { containsText, searchConditions } from '../../lib/search.js';
 import type { AuthUser } from '../users/users.service.js';
+import {
+  findDetail,
+  isoDate,
+  requisitionNotFound,
+  requisitionSearch,
+  summarySelect,
+  toDetail,
+  toSummary,
+} from './requisition-records.js';
 import { checkRequisitionReferences } from './requisition-references.js';
-import { transitionRequisition } from './requisition-workflow.js';
+import { type TransitionRequest, transitionRequisition } from './requisition-workflow.js';
 
 export const REQUISITION_PREFIX = 'PR';
 
-// Lists read only these columns and count lines in the same query (no N+1).
-const summarySelect = {
-  id: true,
-  number: true,
-  status: true,
-  requiredBy: true,
-  totalAmount: true,
-  createdAt: true,
-  updatedAt: true,
-  submittedAt: true,
-  requester: { select: { id: true, name: true } },
-  department: { select: { id: true, code: true, name: true } },
-  preferredVendor: { select: { id: true, code: true, name: true } },
-  _count: { select: { lines: true } },
-} satisfies Prisma.PurchaseRequisitionSelect;
-
-const detailSelect = {
-  ...summarySelect,
-  requesterId: true,
-  justification: true,
-  preferredVendor: { select: { id: true, code: true, name: true, status: true } },
-  lines: {
-    orderBy: { position: 'asc' },
-    select: {
-      id: true,
-      quantity: true,
-      estimatedUnitPrice: true,
-      lineTotal: true,
-      item: { select: { id: true, code: true, name: true, unitOfMeasure: true, status: true } },
-    },
-  },
-} satisfies Prisma.PurchaseRequisitionSelect;
-
-type SummaryRow = Prisma.PurchaseRequisitionGetPayload<{ select: typeof summarySelect }>;
-type DetailRow = Prisma.PurchaseRequisitionGetPayload<{ select: typeof detailSelect }>;
-
-const isoDate = (date: Date) => date.toISOString().slice(0, 10);
-
-function toSummary({ _count, totalAmount, requiredBy, ...row }: SummaryRow): RequisitionSummary {
-  return {
-    ...row,
-    requiredBy: isoDate(requiredBy),
-    totalAmount: moneyString(totalAmount),
-    lineCount: _count.lines,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
-    submittedAt: row.submittedAt?.toISOString() ?? null,
-  };
-}
-
-function toDetail(row: DetailRow, user: AuthUser): RequisitionDetail {
-  const { requesterId, justification, lines, preferredVendor } = row;
-  return {
-    ...toSummary(row),
-    justification,
-    preferredVendor,
-    lines: lines.map((line) => ({
-      id: line.id,
-      item: line.item,
-      quantity: quantityString(line.quantity),
-      estimatedUnitPrice: moneyString(line.estimatedUnitPrice),
-      lineTotal: moneyString(line.lineTotal),
-    })),
-    allowedActions: allowedRequisitionActions({ status: row.status, requesterId }, user.id),
-  };
-}
-
-const SEARCH_FIELDS = ['number', 'justification'] as const;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 function listWhere(query: RequisitionListQuery): Prisma.PurchaseRequisitionWhereInput {
   const { search, status, departmentId, requesterId, from, to } = query;
@@ -106,15 +43,10 @@ function listWhere(query: RequisitionListQuery): Prisma.PurchaseRequisitionWhere
       createdAt: {
         ...(from && { gte: startOfBusinessDay(from) }),
         // "to" is inclusive: everything before the next day starts.
-        ...(to && { lt: new Date(startOfBusinessDay(to).getTime() + 24 * 60 * 60 * 1000) }),
+        ...(to && { lt: new Date(startOfBusinessDay(to).getTime() + DAY_MS) }),
       },
     }),
-    ...(search && {
-      OR: [
-        ...searchConditions(SEARCH_FIELDS, search),
-        { requester: { name: containsText(search) } },
-      ],
-    }),
+    ...requisitionSearch(search),
   };
 }
 
@@ -132,16 +64,6 @@ export async function listRequisitions(
     }),
   ]);
   return { data: rows.map(toSummary), meta: pageMeta(query, total) };
-}
-
-function requisitionNotFound(id: string): NotFoundError {
-  return new NotFoundError(`No requisition with id ${id}`);
-}
-
-async function findDetail(db: Prisma.TransactionClient, id: string): Promise<DetailRow> {
-  const row = await db.purchaseRequisition.findUnique({ where: { id }, select: detailSelect });
-  if (!row) throw requisitionNotFound(id);
-  return row;
 }
 
 export async function getRequisition(id: string, user: AuthUser): Promise<RequisitionDetail> {
@@ -200,7 +122,7 @@ export async function updateRequisition(
   const row = await prisma.$transaction(async (tx) => {
     const current = await tx.purchaseRequisition.findUnique({
       where: { id },
-      select: { number: true, requesterId: true, status: true },
+      select: { number: true, requesterId: true },
     });
     if (!current) throw requisitionNotFound(id);
     if (current.requesterId !== user.id) {
@@ -229,38 +151,58 @@ export async function updateRequisition(
   return toDetail(row, user);
 }
 
-/** Submit re-checks everything: at least one line, active items and vendor, date not past. */
-export async function submitRequisition(id: string, user: AuthUser): Promise<RequisitionDetail> {
+/** Runs one workflow step and returns the requisition as the acting user now sees it. */
+async function runTransition(request: TransitionRequest): Promise<RequisitionDetail> {
   const row = await prisma.$transaction(async (tx) => {
-    await transitionRequisition(tx, {
-      id,
-      action: 'SUBMIT',
-      user,
-      data: { submittedAt: new Date() },
-      check: async (db) => {
-        const current = await findDetail(db, id);
-        if (current.lines.length === 0) {
-          throw new ConflictError(`Add at least one line before submitting ${current.number}`);
-        }
-        await checkRequisitionReferences(db, {
-          requiredBy: isoDate(current.requiredBy),
-          preferredVendorId: current.preferredVendor?.id ?? null,
-          lines: current.lines.map((line) => ({
-            itemId: line.item.id,
-            quantity: quantityString(line.quantity),
-          })),
-        });
-      },
-    });
-    return findDetail(tx, id);
+    await transitionRequisition(tx, request);
+    return findDetail(tx, request.id);
   });
-  return toDetail(row, user);
+  return toDetail(row, request.user);
 }
 
-export async function cancelRequisition(id: string, user: AuthUser): Promise<RequisitionDetail> {
-  const row = await prisma.$transaction(async (tx) => {
-    await transitionRequisition(tx, { id, action: 'CANCEL', user });
-    return findDetail(tx, id);
+/**
+ * Submit (or resubmit after a rejection) re-checks everything: at least one line, active
+ * items and vendor, date not past. Data may have changed since the draft was saved.
+ */
+export function submitRequisition(id: string, user: AuthUser): Promise<RequisitionDetail> {
+  return runTransition({
+    id,
+    action: 'SUBMIT',
+    user,
+    check: async (db) => {
+      const current = await findDetail(db, id);
+      if (current.lines.length === 0) {
+        throw new ConflictError(`Add at least one line before submitting ${current.number}`);
+      }
+      await checkRequisitionReferences(db, {
+        requiredBy: isoDate(current.requiredBy),
+        preferredVendorId: current.preferredVendor?.id ?? null,
+        lines: current.lines.map((line) => ({
+          itemId: line.item.id,
+          quantity: quantityString(line.quantity),
+        })),
+      });
+    },
   });
-  return toDetail(row, user);
+}
+
+export function cancelRequisition(id: string, user: AuthUser): Promise<RequisitionDetail> {
+  return runTransition({ id, action: 'CANCEL', user });
+}
+
+/** Approve at the step the requisition is at (manager or finance). */
+export function approveRequisition(
+  id: string,
+  { comment }: ApproveInput,
+  user: AuthUser,
+): Promise<RequisitionDetail> {
+  return runTransition({ id, action: 'APPROVE', user, comment });
+}
+
+export function rejectRequisition(
+  id: string,
+  { comment }: RejectInput,
+  user: AuthUser,
+): Promise<RequisitionDetail> {
+  return runTransition({ id, action: 'REJECT', user, comment });
 }

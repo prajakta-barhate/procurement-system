@@ -1,3 +1,4 @@
+import { moneySchema } from '@procurement/shared';
 import { z } from 'zod';
 
 const envSchema = z.object({
@@ -9,6 +10,8 @@ const envSchema = z.object({
     .regex(/^postgres(ql)?:\/\//, 'DATABASE_URL must be a postgresql:// connection string'),
   // Folder with the built web app. When set, the API also serves the website (production image).
   WEB_DIST_DIR: z.string().min(1).optional(),
+  // Requisitions with a total above this (rupees) need finance approval after the manager's.
+  APPROVAL_FINANCE_THRESHOLD: moneySchema.default('50000'),
 });
 
 export type Env = z.infer<typeof envSchema>;

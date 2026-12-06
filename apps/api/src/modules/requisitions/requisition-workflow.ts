@@ -1,63 +1,116 @@
 import {
+  type ActorRefusal,
   REQUISITION_STATUS_LABELS,
   type RequisitionAction,
-  nextRequisitionStatus,
+  type RequisitionStatus,
+  actorRefusal,
+  resolveRequisitionTransition,
 } from '@procurement/shared';
-import type { Prisma } from '../../generated/prisma/client.js';
+import { env } from '../../config/env.js';
+import { Prisma } from '../../generated/prisma/client.js';
 import { ForbiddenError, InvalidTransitionError, NotFoundError } from '../../lib/errors.js';
 import type { AuthUser } from '../users/users.service.js';
 
 /*
  * The only place that changes a requisition's status (CLAUDE.md). It applies the shared
- * transition table and updates with the old status in the WHERE clause, so two people
- * acting at once cannot both succeed.
+ * transition table and actor rules, updates with the old status in the WHERE clause (so
+ * two people acting at once cannot both succeed) and appends the history row in the same
+ * transaction.
  */
+
+const FINANCE_THRESHOLD = new Prisma.Decimal(env.APPROVAL_FINANCE_THRESHOLD);
 
 const ACTION_WORDS: Record<RequisitionAction, { verb: string; done: string }> = {
   SUBMIT: { verb: 'submit', done: 'submitted' },
   CANCEL: { verb: 'cancel', done: 'cancelled' },
+  APPROVE: { verb: 'approve', done: 'approved' },
+  REJECT: { verb: 'reject', done: 'rejected' },
 };
+
+function refusalMessage(refusal: ActorRefusal, action: RequisitionAction, number: string) {
+  const { verb } = ACTION_WORDS[action];
+  switch (refusal) {
+    case 'NOT_OWNER':
+      return `Only the requester can ${verb} ${number}`;
+    case 'OWN_REQUISITION':
+      return `You cannot ${verb} your own requisition ${number}`;
+    case 'ROLE':
+      return `Your role cannot ${verb} ${number} at this approval step`;
+    case 'DEPARTMENT':
+      return `Only a manager of ${number}'s department (or an admin) can ${verb} it`;
+  }
+}
+
+/** Timestamps that mark reaching a status. */
+function reachedAt(to: RequisitionStatus, now: Date) {
+  if (to === 'SUBMITTED') return { submittedAt: now };
+  if (to === 'APPROVED') return { approvedAt: now };
+  return {};
+}
+
+export function isAboveFinanceThreshold(total: Prisma.Decimal): boolean {
+  return total.greaterThan(FINANCE_THRESHOLD);
+}
 
 export interface TransitionRequest {
   id: string;
   action: RequisitionAction;
   user: AuthUser;
+  /** Kept in the history; required for a rejection by its input schema. */
+  comment?: string | undefined;
   /** Extra checks that must pass before the move, e.g. "has at least one line". */
   check?: (tx: Prisma.TransactionClient) => Promise<void>;
-  /** Extra columns to set with the new status, e.g. submittedAt. */
-  data?: Prisma.PurchaseRequisitionUpdateManyMutationInput;
 }
 
 export async function transitionRequisition(
   tx: Prisma.TransactionClient,
-  { id, action, user, check, data = {} }: TransitionRequest,
+  { id, action, user, comment, check }: TransitionRequest,
 ): Promise<void> {
   const requisition = await tx.purchaseRequisition.findUnique({
     where: { id },
-    select: { status: true, requesterId: true, number: true },
+    select: {
+      status: true,
+      requesterId: true,
+      departmentId: true,
+      number: true,
+      totalAmount: true,
+    },
   });
   if (!requisition) throw new NotFoundError(`No requisition with id ${id}`);
-  if (requisition.requesterId !== user.id) {
-    throw new ForbiddenError(
-      `Only the requester can ${ACTION_WORDS[action].verb} ${requisition.number}`,
-    );
-  }
+  const { status: from, number } = requisition;
 
-  const to = nextRequisitionStatus(requisition.status, action);
-  if (!to) {
-    const status = REQUISITION_STATUS_LABELS[requisition.status].toLowerCase();
+  // The threshold is applied to the server-computed total at the moment of approval.
+  const transition = resolveRequisitionTransition(from, action, {
+    aboveThreshold: isAboveFinanceThreshold(requisition.totalAmount),
+  });
+  if (!transition) {
+    const status = REQUISITION_STATUS_LABELS[from].toLowerCase();
     throw new InvalidTransitionError(
-      `${requisition.number} is ${status} and cannot be ${ACTION_WORDS[action].done}`,
+      `${number} is ${status} and cannot be ${ACTION_WORDS[action].done}`,
     );
   }
+  const refusal = actorRefusal(transition.actor, requisition, user);
+  if (refusal) throw new ForbiddenError(refusalMessage(refusal, action, number));
 
   await check?.(tx);
 
+  const now = new Date();
   const { count } = await tx.purchaseRequisition.updateMany({
-    where: { id, status: requisition.status },
-    data: { ...data, status: to },
+    where: { id, status: from },
+    data: { status: transition.to, statusChangedAt: now, ...reachedAt(transition.to, now) },
   });
   if (count === 0) {
-    throw new InvalidTransitionError(`${requisition.number} was changed meanwhile; reload it`);
+    throw new InvalidTransitionError(`${number} was changed meanwhile; reload it`);
   }
+  await tx.approvalAction.create({
+    data: {
+      requisitionId: id,
+      actorId: user.id,
+      action: transition.record,
+      fromStatus: from,
+      toStatus: transition.to,
+      comment: comment ?? null,
+      createdAt: now,
+    },
+  });
 }

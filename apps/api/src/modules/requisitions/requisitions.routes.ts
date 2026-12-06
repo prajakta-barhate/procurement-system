@@ -1,6 +1,9 @@
 import {
+  APPROVER_ROLES,
   REQUISITION_CREATOR_ROLES,
+  approveInputSchema,
   idParamsSchema,
+  rejectInputSchema,
   requisitionInputSchema,
   requisitionListQuerySchema,
 } from '@procurement/shared';
@@ -32,3 +35,16 @@ requisitionsRouter.patch(
 );
 requisitionsRouter.post('/:id/submit', withId, controller.submit);
 requisitionsRouter.post('/:id/cancel', withId, controller.cancel);
+// Which approver may act at which step (and not on their own) is checked by the workflow.
+requisitionsRouter.post(
+  '/:id/approve',
+  requireRole(APPROVER_ROLES),
+  validate({ params: idParamsSchema, body: approveInputSchema }),
+  controller.approve,
+);
+requisitionsRouter.post(
+  '/:id/reject',
+  requireRole(APPROVER_ROLES),
+  validate({ params: idParamsSchema, body: rejectInputSchema }),
+  controller.reject,
+);

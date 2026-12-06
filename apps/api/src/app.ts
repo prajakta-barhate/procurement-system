@@ -3,6 +3,7 @@ import { httpLogger } from './lib/http-logger.js';
 import { serveWebApp } from './lib/web-app.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { notFound } from './middleware/not-found.js';
+import { approvalsRouter } from './modules/approvals/approvals.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { itemsRouter } from './modules/items/items.routes.js';
 import { requisitionsRouter } from './modules/requisitions/requisitions.routes.js';
@@ -26,6 +27,7 @@ export function createApp({ webDistDir }: AppOptions = {}): Express {
   app.use('/api/vendors', vendorsRouter);
   app.use('/api/items', itemsRouter);
   app.use('/api/requisitions', requisitionsRouter);
+  app.use('/api/approvals', approvalsRouter);
   app.use('/api', notFound);
 
   if (webDistDir) {

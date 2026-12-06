@@ -1,5 +1,7 @@
 import {
+  approveInputSchema,
   idParamsSchema,
+  rejectInputSchema,
   requisitionInputSchema,
   requisitionListQuerySchema,
 } from '@procurement/shared';
@@ -37,4 +39,16 @@ export async function submit(req: Request, res: Response): Promise<void> {
 export async function cancel(req: Request, res: Response): Promise<void> {
   const { id } = validated(req, 'params', idParamsSchema);
   res.json(await service.cancelRequisition(id, requireCurrentUser(req)));
+}
+
+export async function approve(req: Request, res: Response): Promise<void> {
+  const { id } = validated(req, 'params', idParamsSchema);
+  const input = validated(req, 'body', approveInputSchema);
+  res.json(await service.approveRequisition(id, input, requireCurrentUser(req)));
+}
+
+export async function reject(req: Request, res: Response): Promise<void> {
+  const { id } = validated(req, 'params', idParamsSchema);
+  const input = validated(req, 'body', rejectInputSchema);
+  res.json(await service.rejectRequisition(id, input, requireCurrentUser(req)));
 }
