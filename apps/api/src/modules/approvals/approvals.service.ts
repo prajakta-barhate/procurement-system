@@ -1,5 +1,6 @@
 import {
   type ApprovalInboxItem,
+  type ApprovalRules,
   type ApprovalInboxQuery,
   type Paginated,
   approvalStepsFor,
@@ -14,6 +15,12 @@ import {
   toSummary,
 } from '../requisitions/requisition-records.js';
 import type { AuthUser } from '../users/users.service.js';
+import { financeThreshold } from '../requisitions/requisition-workflow.js';
+import { moneyString } from '../../lib/money.js';
+
+export function approvalRules(): ApprovalRules {
+  return { financeThreshold: moneyString(financeThreshold) };
+}
 
 /**
  * Requisitions waiting for `user`: at a step they approve (managers: their department),

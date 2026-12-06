@@ -296,3 +296,58 @@ describe('GET /api/approvals/inbox', () => {
     expect(res.status).toBe(403);
   });
 });
+
+describe('approval decision numbers', () => {
+  it('numbers each approve and reject decision, in order, and nothing else', async () => {
+    const pr = await submitted('60000.00');
+    await actOk(pr.id, 'approve', manager);
+    const approved = await actOk(pr.id, 'approve', finance);
+    const other = await submitted('1000.00');
+    const rejected = await actOk(other.id, 'reject', manager, 'Not needed this quarter');
+
+    const year = new Date().getFullYear();
+    expect(approved.history.map((h) => h.number)).toEqual([
+      null,
+      `APR-${year}-0001`,
+      `APR-${year}-0002`,
+    ]);
+    expect(rejected.history.map((h) => h.number)).toEqual([null, `APR-${year}-0003`]);
+  });
+});
+
+describe('next approvers', () => {
+  it('names the department managers, then finance, never the requester or admins', async () => {
+    const secondManager = await createUser({
+      name: 'Sameer',
+      role: 'APPROVER_MANAGER',
+      departmentId: it_,
+    });
+    const pr = await submitted('60000.00');
+    expect(pr.nextApprovers).toEqual({
+      step: 'MANAGER',
+      users: expect.arrayContaining([
+        { id: manager.id, name: manager.name },
+        { id: secondManager.id, name: 'Sameer' },
+      ]) as unknown,
+    });
+    expect(pr.nextApprovers?.users).toHaveLength(2);
+
+    const managerApproved = await actOk(pr.id, 'approve', manager);
+    expect(managerApproved.nextApprovers).toEqual({
+      step: 'FINANCE',
+      users: [{ id: finance.id, name: finance.name }],
+    });
+
+    const approved = await actOk(pr.id, 'approve', finance);
+    expect(approved.nextApprovers).toBeNull();
+  });
+});
+
+describe('GET /api/approvals/rules', () => {
+  it('tells anyone the finance threshold', async () => {
+    const res = await request(app).get('/api/approvals/rules').set(as(requester.id));
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ financeThreshold: '50000.00' });
+  });
+});

@@ -9,6 +9,9 @@ export const approvalsRouter = Router();
 
 approvalsRouter.use(currentUser);
 
+// Anyone may read the rules: requesters see who will approve what they raise.
+approvalsRouter.get('/rules', controller.rules);
+
 approvalsRouter.get(
   '/inbox',
   requireRole(APPROVER_ROLES),

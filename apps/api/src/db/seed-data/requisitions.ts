@@ -6,14 +6,13 @@ import {
   todayIsoDate,
 } from '@procurement/shared';
 import type { Prisma } from '../../generated/prisma/client.js';
-import { formatDocumentNumber } from '../../lib/document-number.js';
 import { lineTotal, sumAmounts } from '../../lib/money.js';
 import { isAboveFinanceThreshold } from '../../modules/requisitions/requisition-workflow.js';
 import { ITEMS } from './items.js';
 import { USERS } from './foundation.js';
 import { VENDORS } from './vendors.js';
 
-type Requester = 'Priya Sharma' | 'Arjun Mehta';
+type Requester = 'Priya Sharma' | 'Arjun Mehta' | 'Sneha Patil' | 'Karan Malhotra';
 
 interface RequisitionPlan {
   requester: Requester;
@@ -26,15 +25,19 @@ interface RequisitionPlan {
   preferredVendor?: number;
   /** [1-based item position, quantity, optional estimated unit price (default: the item's)]. */
   lines: readonly [item: number, quantity: string, price?: string][];
-  /** For REJECTED: which approver rejected it, and why. */
+  /**
+   * Which approver rejected it, and why. On a REJECTED plan it is the last step; on a
+   * SUBMITTED plan the requester has since edited and resubmitted it.
+   */
   rejection?: { by: 'MANAGER' | 'FINANCE'; comment: string };
 }
 
-// 17 requisitions: DRAFT 3, SUBMITTED 4, CANCELLED 2 (Step 5); MANAGER_APPROVED 3,
-// APPROVED 3, REJECTED 2 (Step 6). Totals sit below, at (₹50,000.00) and above the
-// finance threshold; each requester has a submitted one. History is replayed through the
-// workflow table, one step a day after creation.
-const PLANS: readonly RequisitionPlan[] = [
+// 19 hand-written requisitions: DRAFT 3, SUBMITTED 4, CANCELLED 2 (Step 5);
+// MANAGER_APPROVED 3, APPROVED 3, REJECTED 2, SUBMITTED 2 more (Step 6: one above the
+// finance threshold, one resubmitted after a rejection). Totals sit below, at (₹50,000.00)
+// and above the threshold. QUEUE_PLANS below fill every approval inbox. History is
+// replayed through the workflow table, one step a day after creation.
+const STORY_PLANS: readonly RequisitionPlan[] = [
   {
     requester: 'Priya Sharma',
     status: 'DRAFT',
@@ -217,7 +220,186 @@ const PLANS: readonly RequisitionPlan[] = [
     ],
     rejection: { by: 'MANAGER', comment: 'Current stock covers this month; raise it in January' },
   },
+  {
+    requester: 'Priya Sharma',
+    status: 'SUBMITTED',
+    createdDaysAgo: 4,
+    requiredInDays: 25,
+    justification: 'Laptop and two monitors for the new IT security analyst',
+    preferredVendor: 1,
+    lines: [
+      [1, '1'],
+      [2, '2'],
+    ],
+  },
+  {
+    requester: 'Arjun Mehta',
+    status: 'SUBMITTED',
+    createdDaysAgo: 16,
+    requiredInDays: 22,
+    justification: 'LED panel lights for the loading dock, revised to ten panels',
+    preferredVendor: 6,
+    lines: [[16, '10']],
+    rejection: { by: 'MANAGER', comment: 'Quote ten panels, not twenty: bay 2 was relit in May' },
+  },
 ];
+
+type Template = readonly [
+  justification: string,
+  lines: RequisitionPlan['lines'],
+  preferredVendor?: number,
+];
+
+// What each department asks for; the last two in each list are above the threshold.
+const TEMPLATES: Record<Requester, readonly Template[]> = {
+  'Priya Sharma': [
+    ['Replacement keyboards and mice for the helpdesk', [[3, '8']]],
+    ['Docking stations for the hot desks', [[4, '4']], 1],
+    ['Spare monitors for the support floor', [[2, '3']], 1],
+    [
+      'Network cabling and extension boards for the training room',
+      [
+        [5, '120'],
+        [17, '6'],
+      ],
+    ],
+    ['UPS units for the network racks', [[20, '4']], 6],
+    [
+      'Laptop for the new business analyst',
+      [
+        [1, '1'],
+        [3, '1'],
+      ],
+      1,
+    ],
+    [
+      'Monitors and docks for the design team',
+      [
+        [2, '4'],
+        [4, '3'],
+      ],
+      1,
+    ],
+  ],
+  'Arjun Mehta': [
+    ['LED panels for the packing area', [[16, '16']], 6],
+    ['Ceiling fans for the dispatch bay', [[19, '8']], 6],
+    [
+      'Housekeeping restock for the warehouse',
+      [
+        [21, '20'],
+        [23, '10'],
+        [25, '4'],
+      ],
+    ],
+    [
+      'Extension boards and wiring for the workshop',
+      [
+        [17, '10'],
+        [18, '200'],
+      ],
+      6,
+    ],
+    ['Visitor chairs for the plant reception', [[15, '6']], 4],
+    ['Filing cabinets for the stores office', [[13, '4']], 4],
+    ['Workstation desks for the planning team', [[12, '4']], 4],
+  ],
+  'Sneha Patil': [
+    [
+      'Stationery for the front office',
+      [
+        [6, '20'],
+        [7, '5'],
+        [9, '6'],
+      ],
+    ],
+    ['Box files for the records room', [[10, '60']]],
+    [
+      'Pantry restock for the head office',
+      [
+        [26, '6'],
+        [27, '4'],
+        [28, '20'],
+      ],
+    ],
+    [
+      'Meeting table and chairs for the board room',
+      [
+        [14, '1'],
+        [15, '8'],
+      ],
+      4,
+    ],
+    ['Ergonomic chairs for the administration team', [[11, '5']], 4],
+  ],
+  'Karan Malhotra': [
+    [
+      'Notebooks and pens for the induction kits',
+      [
+        [8, '40'],
+        [7, '4'],
+      ],
+    ],
+    ['Whiteboard markers for the training rooms', [[9, '10']]],
+    [
+      'Tissue and hand wash for the wellness room',
+      [
+        [24, '6'],
+        [22, '10'],
+      ],
+    ],
+    ['Laptops for the HR business partners', [[1, '2']], 1],
+    ['Chairs for the HR meeting rooms', [[11, '4']], 4],
+  ],
+};
+
+const ABOVE_THRESHOLD_TEMPLATES = 2;
+
+const SITES = ['Pune office', 'Mumbai office', 'Bengaluru office'] as const;
+
+/**
+ * `count` requisitions from `requester`'s templates, waiting at `status`. Each round through
+ * the templates moves to another site and scales the quantities, so no two read the same.
+ */
+function queue(
+  requester: Requester,
+  status: 'SUBMITTED' | 'MANAGER_APPROVED',
+  count: number,
+): RequisitionPlan[] {
+  const all = TEMPLATES[requester];
+  // Only the manager-approved queue (finance's) needs totals above the threshold.
+  const templates = status === 'MANAGER_APPROVED' ? all.slice(-ABOVE_THRESHOLD_TEMPLATES) : all;
+  return Array.from({ length: count }, (_, i) => {
+    const round = Math.floor(i / templates.length);
+    const template = templates[i % templates.length];
+    if (!template) throw new Error(`No seed templates for ${requester}`);
+    const [justification, lines, preferredVendor] = template;
+    const plan: RequisitionPlan = {
+      requester,
+      status,
+      createdDaysAgo: (status === 'SUBMITTED' ? 2 : 3) + ((i * 5 + round) % 26),
+      requiredInDays: 10 + ((i * 7) % 36),
+      justification: `${justification} (${SITES[round % SITES.length]})`,
+      lines: lines.map(([item, quantity]) => [item, String(Number(quantity) * (round + 1))]),
+    };
+    return preferredVendor ? { ...plan, preferredVendor } : plan;
+  });
+}
+
+// About 15 waiting for each approver: the IT and Operations managers, finance; fewer for
+// Administration and HR, which only need enough to filter by department.
+const QUEUE_PLANS: readonly RequisitionPlan[] = [
+  ...queue('Priya Sharma', 'SUBMITTED', 12),
+  ...queue('Arjun Mehta', 'SUBMITTED', 12),
+  ...queue('Sneha Patil', 'SUBMITTED', 6),
+  ...queue('Karan Malhotra', 'SUBMITTED', 6),
+  ...queue('Priya Sharma', 'MANAGER_APPROVED', 3),
+  ...queue('Arjun Mehta', 'MANAGER_APPROVED', 3),
+  ...queue('Sneha Patil', 'MANAGER_APPROVED', 3),
+  ...queue('Karan Malhotra', 'MANAGER_APPROVED', 3),
+];
+
+const PLANS: readonly RequisitionPlan[] = [...STORY_PLANS, ...QUEUE_PLANS];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const id = (n: number) => `0a5e4f0e-0005-4000-8000-${String(n).padStart(12, '0')}`;
@@ -237,31 +419,41 @@ function userNamed(name: string) {
 /** The workflow actions that take a new requisition to the planned status. */
 function actionsFor({ status, rejection }: RequisitionPlan, aboveThreshold: boolean) {
   const approvals: RequisitionAction[] = aboveThreshold ? ['APPROVE', 'APPROVE'] : ['APPROVE'];
+  const rejected: RequisitionAction[] =
+    rejection?.by === 'FINANCE' ? ['SUBMIT', 'APPROVE', 'REJECT'] : ['SUBMIT', 'REJECT'];
   const plans: Record<RequisitionStatus, RequisitionAction[]> = {
     DRAFT: [],
-    SUBMITTED: ['SUBMIT'],
+    SUBMITTED: rejection ? [...rejected, 'SUBMIT'] : ['SUBMIT'],
     CANCELLED: ['CANCEL'],
     MANAGER_APPROVED: ['SUBMIT', 'APPROVE'],
     APPROVED: ['SUBMIT', ...approvals],
-    REJECTED: rejection?.by === 'FINANCE' ? ['SUBMIT', 'APPROVE', 'REJECT'] : ['SUBMIT', 'REJECT'],
+    REJECTED: rejected,
     PO_CREATED: [],
   };
   return plans[status];
 }
 
-const FINANCE_APPROVER = 'Neha Gupta';
-const MANAGER_OF: Record<string, string> = { IT: 'Kavita Rao', OPS: 'Rohan Iyer' };
+// Decisions are spread across the approvers at each step, in turn.
+const FINANCE_APPROVERS = ['Neha Gupta', 'Farhan Qureshi'] as const;
+const MANAGERS_OF: Record<string, readonly string[]> = {
+  IT: ['Kavita Rao', 'Sameer Kulkarni'],
+  OPS: ['Rohan Iyer', 'Meera Nair'],
+  ADM: ['Deepak Joshi'],
+  HR: ['Ritu Bansal'],
+};
+
+const inTurn = (names: readonly string[], n: number) => names[n % names.length] ?? '';
 
 /**
  * Replays the plan through the shared transition table, one step a day after creation,
  * so the history, timestamps and status always agree with the real workflow.
  */
-function replayHistory(plan: RequisitionPlan, createdAt: Date, aboveThreshold: boolean) {
+function replayHistory(plan: RequisitionPlan, n: number, createdAt: Date, aboveThreshold: boolean) {
   const requester = userNamed(plan.requester);
   const actorName: Record<RequisitionActor, string> = {
     OWNER: plan.requester,
-    MANAGER: MANAGER_OF[requester.departmentCode] ?? '',
-    FINANCE: FINANCE_APPROVER,
+    MANAGER: inTurn(MANAGERS_OF[requester.departmentCode] ?? [], n),
+    FINANCE: inTurn(FINANCE_APPROVERS, n),
   };
   let status: RequisitionStatus = 'DRAFT';
   const history = actionsFor(plan, aboveThreshold).map((action, index) => {
@@ -291,14 +483,22 @@ function replayHistory(plan: RequisitionPlan, createdAt: Date, aboveThreshold: b
   };
 }
 
+export type SeedHistoryEntry = Omit<Prisma.ApprovalActionUncheckedCreateInput, 'requisitionId'> & {
+  createdAt: Date;
+};
+
 export interface SeedRequisition {
-  data: Prisma.PurchaseRequisitionUncheckedCreateInput;
-  year: number;
+  /** Everything but the number, which the seed allocates from the PR counter on insert. */
+  data: Omit<Prisma.PurchaseRequisitionUncheckedCreateInput, 'number' | 'history'> & {
+    id: string;
+    createdAt: Date;
+  };
+  history: SeedHistoryEntry[];
 }
 
 /**
- * The seed requisitions for "now": dates are relative to today, numbers run per year in
- * creation order, and totals use the same money helpers as the API.
+ * The seed requisitions for "now", oldest first: dates are relative to today and totals use
+ * the same money helpers as the API.
  */
 export function buildSeedRequisitions(
   now: Date,
@@ -307,13 +507,9 @@ export function buildSeedRequisitions(
   const byAge = PLANS.map((plan, index) => ({ plan, n: index + 1 })).sort(
     (a, b) => b.plan.createdDaysAgo - a.plan.createdDaysAgo,
   );
-  const counters = new Map<number, number>();
 
   return byAge.map(({ plan, n }) => {
     const createdAt = new Date(now.getTime() - plan.createdDaysAgo * DAY_MS);
-    const year = Number(todayIsoDate(createdAt).slice(0, 4));
-    const sequence = (counters.get(year) ?? 0) + 1;
-    counters.set(year, sequence);
 
     const lines = plan.lines.map(([itemPosition, quantity, price], position) => {
       const item = at(ITEMS, itemPosition, 'item');
@@ -330,15 +526,15 @@ export function buildSeedRequisitions(
     const totalAmount = sumAmounts(lines.map((line) => line.lineTotal));
     const { history, ...timestamps } = replayHistory(
       plan,
+      n,
       createdAt,
       isAboveFinanceThreshold(totalAmount),
     );
 
     return {
-      year,
+      history,
       data: {
         id: id(n),
-        number: formatDocumentNumber('PR', year, sequence),
         requesterId: requester.id,
         departmentId: departmentIdOf(requester.departmentCode),
         requiredBy: new Date(todayIsoDate(new Date(now.getTime() + plan.requiredInDays * DAY_MS))),
@@ -351,7 +547,6 @@ export function buildSeedRequisitions(
         ...timestamps,
         createdAt,
         lines: { create: lines },
-        history: { create: history },
       },
     };
   });

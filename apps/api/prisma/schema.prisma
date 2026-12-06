@@ -199,6 +199,8 @@ model ApprovalAction {
   id            String              @id @default(uuid()) @db.Uuid
   requisitionId String              @db.Uuid
   requisition   PurchaseRequisition @relation(fields: [requisitionId], references: [id], onDelete: Cascade)
+  /// The decision's reference, e.g. APR-2026-0007; null for submit, cancel and resubmit.
+  number        String?             @unique
   actorId       String              @db.Uuid
   actor         User                @relation(fields: [actorId], references: [id])
   action        ApprovalActionType

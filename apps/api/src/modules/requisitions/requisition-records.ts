@@ -2,6 +2,7 @@ import {
   type RequisitionDetail,
   type RequisitionSummary,
   allowedRequisitionActions,
+  nextApproverStep,
 } from '@procurement/shared';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { NotFoundError } from '../../lib/errors.js';
@@ -53,6 +54,7 @@ const detailSelect = {
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: {
       id: true,
+      number: true,
       action: true,
       fromStatus: true,
       toStatus: true,
@@ -88,7 +90,35 @@ export function toSummary({
   };
 }
 
-export function toDetail(row: DetailRow, user: AuthUser): RequisitionDetail {
+const APPROVER_ROLE = { MANAGER: 'APPROVER_MANAGER', FINANCE: 'APPROVER_FINANCE' } as const;
+
+/**
+ * The people at the requisition's next approval step: its department's managers, or
+ * finance. Admins can step in too but are not listed; the requester never approves.
+ */
+async function findNextApprovers(
+  db: Prisma.TransactionClient,
+  { status, requesterId, departmentId }: DetailRow,
+): Promise<RequisitionDetail['nextApprovers']> {
+  const step = nextApproverStep(status);
+  if (!step) return null;
+  const users = await db.user.findMany({
+    where: {
+      role: APPROVER_ROLE[step],
+      id: { not: requesterId },
+      ...(step === 'MANAGER' ? { departmentId } : {}),
+    },
+    orderBy: { name: 'asc' },
+    select: { id: true, name: true },
+  });
+  return { step, users };
+}
+
+export async function toDetail(
+  db: Prisma.TransactionClient,
+  row: DetailRow,
+  user: AuthUser,
+): Promise<RequisitionDetail> {
   const { requesterId, departmentId, justification, lines, preferredVendor, history } = row;
   return {
     ...toSummary(row),
@@ -109,6 +139,7 @@ export function toDetail(row: DetailRow, user: AuthUser): RequisitionDetail {
       ...action,
       createdAt: createdAt.toISOString(),
     })),
+    nextApprovers: await findNextApprovers(db, row),
   };
 }
 

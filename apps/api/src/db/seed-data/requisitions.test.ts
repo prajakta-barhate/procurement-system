@@ -13,17 +13,48 @@ const linesOf = (row: (typeof rows)[number]) =>
   (row.lines?.create ?? []) as { itemId: string; quantity: string }[];
 
 describe('seed requisitions', () => {
-  it('has 17 across the statuses of Steps 5 and 6', () => {
+  it('has 67 across the statuses of Steps 5 and 6', () => {
     const count = (status: string) => rows.filter((row) => row.status === status).length;
     expect(
       ['DRAFT', 'SUBMITTED', 'CANCELLED', 'MANAGER_APPROVED', 'APPROVED', 'REJECTED'].map(count),
-    ).toEqual([3, 4, 2, 3, 3, 2]);
+    ).toEqual([3, 42, 2, 15, 3, 2]);
   });
 
-  it('numbers them in creation order without gaps', () => {
-    expect(rows.map((row) => row.number)).toEqual(
-      Array.from({ length: 17 }, (_, i) => `PR-2026-${String(i + 1).padStart(4, '0')}`),
-    );
+  it('gives the IT and Operations managers and finance about 15 each to decide', () => {
+    const waiting = (status: string, department?: string) =>
+      rows.filter(
+        (row) => row.status === status && (!department || row.departmentId === department),
+      ).length;
+    expect([
+      waiting('SUBMITTED', 'dept-IT'),
+      waiting('SUBMITTED', 'dept-OPS'),
+      waiting('SUBMITTED', 'dept-ADM'),
+      waiting('SUBMITTED', 'dept-HR'),
+      waiting('MANAGER_APPROVED'),
+    ]).toEqual([15, 15, 6, 6, 15]);
+  });
+
+  it('lists them oldest first with unique ids', () => {
+    const times = rows.map((row) => row.createdAt.getTime());
+    expect(times).toEqual([...times].sort((a, b) => a - b));
+    expect(new Set(rows.map((row) => row.id)).size).toBe(rows.length);
+  });
+
+  it('gives each manager a submitted one below and one above the threshold', () => {
+    const waiting = rows.filter((row) => row.status === 'SUBMITTED');
+    for (const department of ['dept-IT', 'dept-OPS']) {
+      const totals = waiting
+        .filter((row) => row.departmentId === department)
+        .map((row) => row.totalAmount as Prisma.Decimal);
+      expect(
+        totals.some((total) => total.greaterThan(50000)),
+        department,
+      ).toBe(true);
+      expect(
+        totals.some((total) => total.lessThanOrEqualTo(50000)),
+        department,
+      ).toBe(true);
+    }
   });
 
   it('has totals below, exactly at and above ₹50,000', () => {
@@ -40,15 +71,15 @@ describe('seed requisitions', () => {
       }
       for (const line of linesOf(row)) {
         const item = ITEMS.find((i) => i.id === line.itemId);
-        expect(item?.status, row.number).toBe('ACTIVE');
-        expect(item && quantityFitsUnit(line.quantity, item.unitOfMeasure), row.number).toBe(true);
+        expect(item?.status, row.id).toBe('ACTIVE');
+        expect(item && quantityFitsUnit(line.quantity, item.unitOfMeasure), row.id).toBe(true);
       }
     }
   });
 
   it('gives each requester at least one submitted requisition, with future dates when open', () => {
     const submitted = rows.filter((row) => row.status === 'SUBMITTED');
-    expect(new Set(submitted.map((row) => row.requesterId)).size).toBe(2);
+    expect(new Set(submitted.map((row) => row.requesterId)).size).toBe(4);
     for (const row of rows.filter((r) => r.status !== 'CANCELLED')) {
       expect((row.requiredBy as Date).getTime()).toBeGreaterThan(NOW.getTime());
     }
@@ -62,20 +93,21 @@ type HistoryEntry = {
   comment: string | null;
   createdAt: Date;
 };
-const historyOf = (row: (typeof rows)[number]) => (row.history?.create ?? []) as HistoryEntry[];
+const historyOf = (row: (typeof rows)[number]): HistoryEntry[] =>
+  seeds.find((seed) => seed.data === row)?.history as HistoryEntry[];
 
 describe('seed approval history', () => {
   it('ends in each requisition’s status, one day per step, all in the past', () => {
     for (const row of rows) {
       const history = historyOf(row);
-      expect(history.at(-1)?.toStatus ?? 'DRAFT', row.number).toBe(row.status);
+      expect(history.at(-1)?.toStatus ?? 'DRAFT', row.id).toBe(row.status);
       let previous = row.createdAt as Date;
       for (const entry of history) {
-        expect(entry.createdAt.getTime(), row.number).toBeGreaterThan(previous.getTime());
+        expect(entry.createdAt.getTime(), row.id).toBeGreaterThan(previous.getTime());
         previous = entry.createdAt;
       }
-      expect(previous.getTime(), row.number).toBeLessThan(NOW.getTime());
-      expect(row.statusChangedAt, row.number).toEqual(previous);
+      expect(previous.getTime(), row.id).toBeLessThan(NOW.getTime());
+      expect(row.statusChangedAt, row.id).toEqual(previous);
     }
   });
 
@@ -83,14 +115,21 @@ describe('seed approval history', () => {
     for (const row of rows.filter((r) => r.status === 'APPROVED')) {
       const above = (row.totalAmount as Prisma.Decimal).greaterThan(50000);
       const actions = historyOf(row).map((entry) => entry.action);
-      expect(actions.includes('FINANCE_APPROVE'), row.number).toBe(above);
-      expect(row.approvedAt, row.number).toEqual(historyOf(row).at(-1)?.createdAt);
+      expect(actions.includes('FINANCE_APPROVE'), row.id).toBe(above);
+      expect(row.approvedAt, row.id).toEqual(historyOf(row).at(-1)?.createdAt);
     }
   });
 
   it('gives every rejection a reason', () => {
     const rejections = rows.flatMap(historyOf).filter((entry) => entry.action === 'REJECT');
-    expect(rejections).toHaveLength(2);
+    expect(rejections).toHaveLength(3);
     for (const entry of rejections) expect(entry.comment).toBeTruthy();
+  });
+
+  it('has one requisition resubmitted after a rejection', () => {
+    const resubmitted = rows.filter((row) =>
+      historyOf(row).some((entry) => entry.action === 'RESUBMIT'),
+    );
+    expect(resubmitted.map((row) => row.status)).toEqual(['SUBMITTED']);
   });
 });

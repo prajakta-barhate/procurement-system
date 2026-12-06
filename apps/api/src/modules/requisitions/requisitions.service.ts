@@ -67,7 +67,7 @@ export async function listRequisitions(
 }
 
 export async function getRequisition(id: string, user: AuthUser): Promise<RequisitionDetail> {
-  return toDetail(await findDetail(prisma, id), user);
+  return toDetail(prisma, await findDetail(prisma, id), user);
 }
 
 /** Lines with server-computed totals, in the order they were entered. */
@@ -110,7 +110,7 @@ export async function createRequisition(
     });
     return findDetail(tx, created.id);
   });
-  return toDetail(row, user);
+  return toDetail(prisma, row, user);
 }
 
 /** Replaces the header and all lines. Only the owner, and only while draft or rejected. */
@@ -148,7 +148,7 @@ export async function updateRequisition(
     );
     return findDetail(tx, id);
   });
-  return toDetail(row, user);
+  return toDetail(prisma, row, user);
 }
 
 /** Runs one workflow step and returns the requisition as the acting user now sees it. */
@@ -157,7 +157,7 @@ async function runTransition(request: TransitionRequest): Promise<RequisitionDet
     await transitionRequisition(tx, request);
     return findDetail(tx, request.id);
   });
-  return toDetail(row, request.user);
+  return toDetail(prisma, row, request.user);
 }
 
 /**

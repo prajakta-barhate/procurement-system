@@ -1,4 +1,5 @@
 import {
+  APPROVAL_DECISIONS,
   type ActorRefusal,
   REQUISITION_STATUS_LABELS,
   type RequisitionAction,
@@ -8,6 +9,7 @@ import {
 } from '@procurement/shared';
 import { env } from '../../config/env.js';
 import { Prisma } from '../../generated/prisma/client.js';
+import { nextDocumentNumber } from '../../lib/document-number.js';
 import { ForbiddenError, InvalidTransitionError, NotFoundError } from '../../lib/errors.js';
 import type { AuthUser } from '../users/users.service.js';
 
@@ -18,7 +20,8 @@ import type { AuthUser } from '../users/users.service.js';
  * transaction.
  */
 
-const FINANCE_THRESHOLD = new Prisma.Decimal(env.APPROVAL_FINANCE_THRESHOLD);
+/** Totals above this need finance approval after the manager (ADR-025). */
+export const financeThreshold = new Prisma.Decimal(env.APPROVAL_FINANCE_THRESHOLD);
 
 const ACTION_WORDS: Record<RequisitionAction, { verb: string; done: string }> = {
   SUBMIT: { verb: 'submit', done: 'submitted' },
@@ -49,7 +52,7 @@ function reachedAt(to: RequisitionStatus, now: Date) {
 }
 
 export function isAboveFinanceThreshold(total: Prisma.Decimal): boolean {
-  return total.greaterThan(FINANCE_THRESHOLD);
+  return total.greaterThan(financeThreshold);
 }
 
 export interface TransitionRequest {
@@ -102,8 +105,10 @@ export async function transitionRequisition(
   if (count === 0) {
     throw new InvalidTransitionError(`${number} was changed meanwhile; reload it`);
   }
+  const isDecision = APPROVAL_DECISIONS.includes(transition.record);
   await tx.approvalAction.create({
     data: {
+      number: isDecision ? await nextDocumentNumber(tx, 'APR', now) : null,
       requisitionId: id,
       actorId: user.id,
       action: transition.record,
