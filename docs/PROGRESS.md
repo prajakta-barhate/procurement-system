@@ -7,8 +7,8 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 | 0. Planning                  | –                            | ✅                       |
 | 1. Foundation                | –                            | ✅ (CI run pending push) |
 | 2a. Production image (local) | –                            | ✅                       |
-| 3. Feature 1                 | Vendor master                | ✅ (awaiting your demo)  |
-| 4. Feature 2                 | Item and quantity management | ⏳                       |
+| 3. Feature 1                 | Vendor master                | ✅                       |
+| 4. Feature 2                 | Item and quantity management | ✅ (awaiting your demo)  |
 | 5. Feature 3                 | Purchase requisition         | ⏳                       |
 | 6. Feature 4                 | Approval workflow            | ⏳                       |
 | 7. Feature 5                 | Purchase order generation    | ⏳                       |
@@ -68,13 +68,18 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 - [x] All reusable styles are variants in one file (`components/ui/variants.ts`); new `Alert`, `Card`, `TextLink` components; `ConfirmDialog` can confirm in brand colour (for approvals)
 - [x] Test setup fixed: jest-dom matchers are now extended per test file (they went missing once a worker ran more than one file)
 - [x] Stage checklist run (2026-12-05): automated ✅ (`npm run verify`; convention check found and fixed 16 gaps: 2 untested pages, home page styles, a styled link, 11 uncatalogued shared files). Manual 1–8 ✅; role walkthrough checked on the API for all 5 roles; 2 "checked in the browser" items and 9 (hand-over) wait for the owner's demo. N/A: 6 money, transactions and workflow (no money, multi-row writes or workflow in this step)
-- [ ] Demo checked by owner
+- [x] Demo checked by owner (2026-12-06, go-ahead for Step 4)
 
 ## Step 4 — Feature 2: Item and quantity management
 
-- [ ] Shared schemas + Item model, migration, seed
-- [ ] API + tests
-- [ ] Web list, details and form (reuse from `docs/CODEMAP.md`, unsaved-changes guard) + tests
+- [x] Shared: item schemas, units of measure, 6 categories, `moneySchema` (string, 2 decimals, above zero), quantity rule per unit (whole for counted units, up to 3 decimals for kg/litre/metre)
+- [x] Item model + migration (case-insensitive name sort, price > 0 check), seed of 30 items (2 inactive)
+- [x] API: list (search, sort incl. price, status and category filters), get, create, update, soft delete + 26 integration tests
+- [x] Web: item list (category and status filters, price in ₹), details (with quantity rule), add and edit pages + RTL tests
+- [x] Reuse: vendor patterns moved to shared pieces used by both features: `useRecordForm`, `FormActions`, `createRecordApi`, `DeleteRecordDialog`, `RecordStatusBadge`, `RecordActions`, `FilterSelect`, `useMasterDataPermissions`; API `withWriteErrors`, `activeRecord`, `searchFields`
+- [x] Convention check now matches full file names and forbids `useForm` in feature code
+- [x] Stage checklist run (2026-12-06): automated ✅ (`npm run verify`: 203 tests; convention check caught 16 uncatalogued shared files, now listed). Manual 1–8 ✅: role walkthrough on the live API for all 5 roles; self-review found and fixed category sorting (enum order ≠ label order). 2 "checked in the browser" items and 9 (hand-over) wait for the owner's demo. N/A: transactions and workflow (none in this step)
+- Quantities themselves are entered on requisition lines (Step 5) and received on PO lines (Step 7), using the rules added here.
 - [ ] Demo checked by owner
 
 ## Step 5 — Feature 3: Purchase requisition

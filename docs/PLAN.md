@@ -139,7 +139,7 @@ erDiagram
     string gstin  string address  enum paymentTerms  enum status  datetime deletedAt  datetime createdAt  datetime updatedAt
   }
   ITEM {
-    uuid id PK  string code UK  string name  string description  string category  enum unitOfMeasure
+    uuid id PK  string code UK  string name  string description  enum category  enum unitOfMeasure
     decimal estimatedUnitPrice  enum status  datetime deletedAt
   }
   PURCHASE_REQUISITION {
@@ -164,6 +164,7 @@ erDiagram
 | `RecordStatus`        | ACTIVE, INACTIVE                                                              |
 | `PaymentTerms`        | ADVANCE, NET_15, NET_30, NET_45, NET_60                                       |
 | `UnitOfMeasure`       | NOS, KG, LITRE, METRE, BOX, SET, PACK, REAM                                   |
+| `ItemCategory`        | IT_HARDWARE, STATIONERY, FURNITURE, ELECTRICAL, HOUSEKEEPING, PANTRY          |
 | `RequisitionStatus`   | DRAFT, SUBMITTED, MANAGER_APPROVED, APPROVED, REJECTED, PO_CREATED, CANCELLED |
 | `ApprovalActionType`  | SUBMIT, RESUBMIT, MANAGER_APPROVE, FINANCE_APPROVE, REJECT, CANCEL, PO_CREATE |
 | `PurchaseOrderStatus` | ISSUED, PARTIALLY_RECEIVED, RECEIVED, CANCELLED                               |
@@ -329,6 +330,7 @@ All routes are under `/api`. Every route except `/api/health` requires the `x-us
 | `/vendors/:id`                                | Vendor details, read-only (contact, GSTIN, terms, address)                                 | all (actions: ADMIN, PURCHASE_OFFICER)    |
 | `/vendors/new`, `/vendors/:id/edit`           | Vendor form                                                                                | ADMIN, PURCHASE_OFFICER                   |
 | `/items`                                      | Item list                                                                                  | all (actions: ADMIN, PURCHASE_OFFICER)    |
+| `/items/:id`                                  | Item details, read-only (category, unit, quantity rule, price)                             | all (actions: ADMIN, PURCHASE_OFFICER)    |
 | `/items/new`, `/items/:id/edit`               | Item form                                                                                  | ADMIN, PURCHASE_OFFICER                   |
 | `/requisitions`                               | PR list with "Mine" toggle and status/department filters                                   | all                                       |
 | `/requisitions/new`, `/requisitions/:id/edit` | PR form with dynamic line items and a live (display-only) total                            | REQUESTER, ADMIN (owner)                  |
@@ -412,11 +414,11 @@ The six required features are built **separately, one step at a time**.
 
 ### Step 4 — Feature 2: Item and quantity management
 
-- [ ] Shared schemas (code, unit of measure, category, quantity precision `NUMERIC(12,3)`); `ItemStatus` enum
-- [ ] `Item` model + migration; seed 30 items across about 6 categories (2 inactive)
-- [ ] API: list (search, sort, status and category filters, pagination), get, create, update, soft delete; role guards
-- [ ] Supertest tests: CRUD, validation, duplicates, roles, filters, soft delete
-- [ ] Web: item list and form pages; RTL test for the form
+- [x] Shared schemas (code, unit of measure, category, money, quantity precision per unit for `NUMERIC(12,3)`); items reuse `RecordStatus`
+- [x] `Item` model + migration; seed 30 items across 6 categories (2 inactive)
+- [x] API: list (search, sort, status and category filters, pagination), get, create, update, soft delete; role guards
+- [x] Supertest tests: CRUD, validation, duplicates, roles, filters, soft delete
+- [x] Web: item list, details, add and edit pages; RTL tests for the form and every page
 - **Demo:** add, edit, filter and deactivate an item. Quantities are entered against items in Step 5 (PR lines) and received in Step 7 (PO lines).
 
 ### Step 5 — Feature 3: Purchase requisition

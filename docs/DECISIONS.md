@@ -302,7 +302,7 @@ These are short notes on each significant decision and the trade-off it accepts.
 - **GSTINs are checked with their check character**, not just their shape. The algorithm is tested against the GST portal's published sample.
 - **List state lives in the URL** (page, search, sort, status), parsed with the same shared schema as the API, so links and the back button keep the view.
 - **Duplicate errors come back as field errors** (`details.fieldErrors`), the same shape as validation errors, so forms show them on the field.
-- **Role rules are shared constants** (`VENDOR_MANAGER_ROLES`, `VENDOR_DELETE_ROLES`): the API enforces them and the web hides actions with the same lists.
+- **Role rules are shared constants** (now `MASTER_DATA_MANAGER_ROLES`, `MASTER_DATA_DELETE_ROLES`, see ADR-022): the API enforces them and the web hides actions with the same lists.
 - **Every role can read a vendor's full details** on `/vendors/:id` (contact, GSTIN, payment terms, address). The list stays compact; requesters and approvers need the details to check a supplier, so only editing is restricted.
 
 **Consequences:**
@@ -322,3 +322,18 @@ These are short notes on each significant decision and the trade-off it accepts.
 - Updates and soft deletes filter out deleted rows in the same statement as the write, instead of a separate check first, so a concurrent delete cannot slip in between.
 
 **Consequences:** Small up-front cost per shared piece; later features (items, requisitions, orders) get the same look and behaviour for free.
+
+## ADR-022 — Item master details (Step 4)
+
+**Context:** Items are the second master-data feature and the base for requisition and order quantities.
+
+**Decision:**
+
+- **Categories are a fixed enum** (6 values) rather than free text, so the category filter is a dropdown and typos cannot split a category. A new category is a small migration.
+- **Items reuse `RecordStatus`** instead of a separate `ItemStatus`, since the meaning (active or inactive) is the same as for vendors.
+- **Money is a string end to end** (`moneySchema`: positive, up to 2 decimals). The column is `NUMERIC(12,2)` with a hand-written `CHECK (price > 0)`; the API returns `Decimal.toFixed(2)`; the web formats the string with `Intl` (exact, no float).
+- **Quantity precision depends on the unit:** counted units (nos, box, set, pack, ream) take whole numbers; measured units (kg, litre, metre) allow up to 3 decimals (`NUMERIC(12,3)`). The rule lives in `packages/shared/src/quantity.ts` and is shown on the item form and details page; requisition and order lines enforce it from Step 5.
+- **One set of master-data roles** (`MASTER_DATA_MANAGER_ROLES`, `MASTER_DATA_DELETE_ROLES`) for vendors and items.
+- **Second-feature extraction:** what vendors and items share became shared code instead of a copy: `useRecordForm`, `FormActions`, `createRecordApi`, `DeleteRecordDialog`, `RecordStatusBadge`, `RecordActions`, `FilterSelect` on the web; `withWriteErrors`, `activeRecord`, `searchFields` in the API.
+
+**Consequences:** Vendor code was refactored onto the shared pieces with its tests unchanged and passing. Later features (requisitions, orders) start from these pieces.

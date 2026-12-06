@@ -30,16 +30,22 @@ docs/                       PLAN, PROGRESS, DECISIONS, DEFINITION_OF_DONE, this 
 
 ## 2. Shared package (`packages/shared/src`)
 
-| Piece                                                                              | File                | Use it for                                                                                     |
-| ---------------------------------------------------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------- |
-| `ROLES`, `ROLE_LABELS`                                                             | `enums.ts`          | Role values and their display names                                                            |
-| `RECORD_STATUSES`, `RECORD_STATUS_LABELS`                                          | `enums.ts`          | Active/Inactive on master data (vendors, items)                                                |
-| `PAYMENT_TERMS`, `PAYMENT_TERMS_LABELS`                                            | `enums.ts`          | Vendor payment terms                                                                           |
-| `errorResponseSchema`                                                              | `errors.ts`         | The `{error:{code,message,details}}` envelope                                                  |
-| `isValidGstin`, `gstinCheckCharacter`                                              | `gstin.ts`          | GSTIN validation, including the check character                                                |
-| `hasRole`, `VENDOR_MANAGER_ROLES`, `VENDOR_DELETE_ROLES`                           | `permissions.ts`    | Role rules. Add new `<FEATURE>_*_ROLES` lists here, never inline in an app                     |
-| `listQuerySchema(sortFields)`, `paginatedSchema`, `idParamsSchema`                 | `schemas/list.ts`   | Every list endpoint's query (page, pageSize, search, sortBy, sortOrder) and response           |
-| `vendorInputSchema`, `vendorUpdateSchema`, `vendorSchema`, `vendorListQuerySchema` | `schemas/vendor.ts` | Vendor input and output. Copy this split (create, update, output, list query) for new entities |
+| Piece                                                                                   | File                                 | Use it for                                                                                                                               |
+| --------------------------------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `ROLES`, `ROLE_LABELS`                                                                  | `enums.ts`                           | Role values and their display names                                                                                                      |
+| `RECORD_STATUSES`, `RECORD_STATUS_LABELS`                                               | `enums.ts`                           | Active/Inactive on master data (vendors, items)                                                                                          |
+| `PAYMENT_TERMS`, `PAYMENT_TERMS_LABELS`                                                 | `enums.ts`                           | Vendor payment terms                                                                                                                     |
+| `UNITS_OF_MEASURE`, `UNIT_OF_MEASURE_LABELS`, `ITEM_CATEGORIES`, `ITEM_CATEGORY_LABELS` | `enums.ts`                           | Item units and categories                                                                                                                |
+| `errorResponseSchema`                                                                   | `errors.ts`                          | The `{error:{code,message,details}}` envelope                                                                                            |
+| `isValidGstin`, `gstinCheckCharacter`                                                   | `gstin.ts`                           | GSTIN validation, including the check character                                                                                          |
+| `moneySchema`                                                                           | `money.ts`                           | Every money input: positive rupees, up to 2 decimals, **as a string** (never a float)                                                    |
+| `allowsFractionalQuantity`, `describeQuantityRule`, `QUANTITY_MAX_DECIMALS`             | `quantity.ts`                        | Quantity precision per unit: counted units whole, measured units (kg, litre, metre) up to 3 decimals. Requisition and PO lines use these |
+| `hasRole`, `MASTER_DATA_MANAGER_ROLES`, `MASTER_DATA_DELETE_ROLES`                      | `permissions.ts`                     | Role rules (master data = vendors, items). Add new role lists here, never inline in an app                                               |
+| `recordCodeSchema`, `emptyToUndefined`                                                  | `schemas/common.ts`                  | Codes (uppercase, unique) for any record; empty form/query values as "not given"                                                         |
+| `listQuerySchema(sortFields)`, `paginatedSchema`, `idParamsSchema`                      | `schemas/list.ts`                    | Every list endpoint's query (page, pageSize, search, sortBy, sortOrder) and response                                                     |
+| `vendorInputSchema`, `vendorUpdateSchema`, `vendorSchema`, `vendorListQuerySchema`      | `schemas/vendor.ts`                  | Vendor input and output                                                                                                                  |
+| `itemInputSchema`, `itemUpdateSchema`, `itemSchema`, `itemListQuerySchema`              | `schemas/item.ts`                    | Item input and output. Copy this split (create, update, output, list query) for new entities                                             |
+| `USER_ID_HEADER`, `userIdHeaderSchema`, `userSummarySchema`                             | `schemas/auth.ts`, `schemas/user.ts` | The mock-auth header and the user shown in the switcher                                                                                  |
 
 ## 3. Web: reusable pieces (`apps/web/src`)
 
@@ -65,66 +71,77 @@ All reusable styles are [cva](https://cva.style) variants in **`components/ui/va
 
 ### Lists
 
-| Piece                  | File                                     | Use it for                                                                              |
-| ---------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------- |
-| `DataTable` + `Column` | `components/data-table/data-table.tsx`   | Every list: sortable headers, pagination, loading/empty/error built in                  |
-| `Pagination`           | `components/data-table/pagination.tsx`   | Used by DataTable; reuse only for non-table lists                                       |
-| `SearchInput`          | `components/data-table/search-input.tsx` | Debounced search box for lists                                                          |
-| `useListQuery(schema)` | `hooks/use-list-query.ts`                | List state (page, search, sort, filters) kept in the URL, parsed with the shared schema |
+| Piece                  | File                                       | Use it for                                                                              |
+| ---------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------- |
+| `DataTable` + `Column` | `components/data-table/data-table.tsx`     | Every list: sortable headers, pagination, loading/empty/error built in                  |
+| `Pagination`           | `components/data-table/pagination.tsx`     | Used by DataTable; reuse only for non-table lists                                       |
+| `SearchInput`          | `components/data-table/search-input.tsx`   | Debounced search box for lists                                                          |
+| `FilterSelect`         | `components/data-table/filter-select.tsx`  | A filter dropdown ("All …" clears it), e.g. status or category                          |
+| `RecordActions`        | `components/data-table/record-actions.tsx` | Edit/delete icon buttons for a row; pass `editTo`/`onDelete` only when allowed          |
+| `useListQuery(schema)` | `hooks/use-list-query.ts`                  | List state (page, search, sort, filters) kept in the URL, parsed with the shared schema |
 
 ### Forms
 
-| Piece                                             | File                                                                          | Use it for                                                                                                                        |
-| ------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `FormField`                                       | `components/ui/form-field.tsx`                                                | Label + control + hint + error. Control sets `aria-describedby` to `<id>-error` or `<id>-hint`                                    |
-| `Input`, `Textarea`, `NativeSelect`               | `components/ui/input.tsx`                                                     | Form controls                                                                                                                     |
-| `useUnsavedChangesGuard` + `UnsavedChangesDialog` | `hooks/use-unsaved-changes-guard.ts`, `components/unsaved-changes-dialog.tsx` | **Every create/edit form.** Asks before Cancel, links or Back throw away changes; wrap save-then-navigate in `allowLeavingDuring` |
-| `ApiError.fieldErrors`                            | `lib/api-client.ts`                                                           | Map server 400/409 field errors onto form fields (see `vendor-form.tsx`)                                                          |
+| Piece                                                                    | File                                                                          | Use it for                                                                                                                                                                                                                                                                          |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useRecordForm({schema, defaultValues, hints, onSubmit, fallbackError})` | `hooks/use-record-form.ts`                                                    | **Every create/edit form.** Shared-schema validation, server field errors on their fields, `fieldProps(name)` for a11y wiring, `errorOf`/`hintOf`, `serverError`, and the unsaved-changes guard. `hints` may be a function of the current values. Never call `useForm` in a feature |
+| `FormActions`                                                            | `components/form-actions.tsx`                                                 | Cancel + submit buttons and the unsaved-changes dialog for a record form                                                                                                                                                                                                            |
+| `FormField`                                                              | `components/ui/form-field.tsx`                                                | Label + control + hint + error (use with `fieldProps`)                                                                                                                                                                                                                              |
+| `Input`, `Textarea`, `NativeSelect`                                      | `components/ui/input.tsx`                                                     | Form controls                                                                                                                                                                                                                                                                       |
+| `useUnsavedChangesGuard` + `UnsavedChangesDialog`                        | `hooks/use-unsaved-changes-guard.ts`, `components/unsaved-changes-dialog.tsx` | Built into `useRecordForm`/`FormActions`; use directly only for non-record forms                                                                                                                                                                                                    |
+| `ApiError.fieldErrors`                                                   | `lib/api-client.ts`                                                           | Server 400/409 field errors (`useRecordForm` maps them)                                                                                                                                                                                                                             |
 
 ### Controls and dialogs
 
-| Piece                    | File                               | Use it for                                                                                                                                                                        |
-| ------------------------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`                 | `components/ui/button.tsx`         | Actions. `variant`: default, outline, danger, danger-outline, ghost, danger-ghost; `size`: default, sm, icon                                                                      |
-| `ButtonLink`             | `components/ui/button-link.tsx`    | Navigation that looks like a button (same props as `Button`). Never hand-style a `Link`                                                                                           |
-| `ConfirmDialog`          | `components/ui/confirm-dialog.tsx` | Every confirmation. `confirmVariant`: danger (default, delete/discard) or default (approve/submit); `cancelLabel`, `pendingLabel`/`isPending`, `error`. Focus trapped, Esc closes |
-| `Badge`                  | `components/ui/badge.tsx`          | Status pills, `tone` prop. Wrap per feature (e.g. `VendorStatusBadge`) to map status → tone                                                                                       |
-| `Alert`                  | `components/ui/alert.tsx`          | Coloured message box, `tone`: error (role=alert) or success (role=status); `padding`. Used by form errors, `ErrorState`, `NavigationNotice`                                       |
-| `Card`                   | `components/ui/card.tsx`           | White bordered surface, `padding`: default or none (tables)                                                                                                                       |
-| `TextLink`, `TextAnchor` | `components/ui/text-link.tsx`      | Underlined links: `TextLink` for in-app routes, `TextAnchor` for mailto:, tel: and other sites                                                                                    |
-| `Skeleton`               | `components/ui/skeleton.tsx`       | Loading placeholders                                                                                                                                                              |
+| Piece                    | File                                  | Use it for                                                                                                                                                                        |
+| ------------------------ | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`                 | `components/ui/button.tsx`            | Actions. `variant`: default, outline, danger, danger-outline, ghost, danger-ghost; `size`: default, sm, icon                                                                      |
+| `ButtonLink`             | `components/ui/button-link.tsx`       | Navigation that looks like a button (same props as `Button`). Never hand-style a `Link`                                                                                           |
+| `ConfirmDialog`          | `components/ui/confirm-dialog.tsx`    | Every confirmation. `confirmVariant`: danger (default, delete/discard) or default (approve/submit); `cancelLabel`, `pendingLabel`/`isPending`, `error`. Focus trapped, Esc closes |
+| `Badge`                  | `components/ui/badge.tsx`             | Status pills, `tone`: green, slate, red. Wrap per status type to map status → tone                                                                                                |
+| `RecordStatusBadge`      | `components/record-status-badge.tsx`  | Active/Inactive pill for master data                                                                                                                                              |
+| `DeleteRecordDialog`     | `components/delete-record-dialog.tsx` | Delete confirmation for any record with `id` and `name`; pass the delete mutation                                                                                                 |
+| `Alert`                  | `components/ui/alert.tsx`             | Coloured message box, `tone`: error (role=alert) or success (role=status); `padding`. Used by form errors, `ErrorState`, `NavigationNotice`                                       |
+| `Card`                   | `components/ui/card.tsx`              | White bordered surface, `padding`: default or none (tables)                                                                                                                       |
+| `TextLink`, `TextAnchor` | `components/ui/text-link.tsx`         | Underlined links: `TextLink` for in-app routes, `TextAnchor` for mailto:, tel: and other sites                                                                                    |
+| `Skeleton`               | `components/ui/skeleton.tsx`          | Loading placeholders                                                                                                                                                              |
 
 ### Data, user and formatting
 
-| Piece                                              | File                          | Use it for                                                   |
-| -------------------------------------------------- | ----------------------------- | ------------------------------------------------------------ |
-| `apiGet`, `apiWrite`, `apiDelete`, `toQueryString` | `lib/api-client.ts`           | All HTTP calls; responses are parsed with the shared schema  |
-| `useCurrentUser`                                   | `lib/current-user-context.ts` | The acting demo user and role                                |
-| `formatDate`                                       | `lib/format.ts`               | Dates as "5 Dec 2026". Add money formatting here when needed |
-| `describeRoles`                                    | `lib/roles.ts`                | "Admin or Purchase officer" from a role list                 |
-| `cn`                                               | `lib/utils.ts`                | Merging Tailwind classes                                     |
+| Piece                                              | File                                   | Use it for                                                                                                                    |
+| -------------------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `createRecordApi(resource, schema)`                | `lib/record-api.ts`                    | All query hooks for a REST resource: `useList`, `useOne`, `useCreate`, `useUpdate`, `useDelete` (see `features/items/api.ts`) |
+| `useMasterDataPermissions`                         | `hooks/use-master-data-permissions.ts` | `{canEdit, canDelete}` for vendors and items                                                                                  |
+| `apiGet`, `apiWrite`, `apiDelete`, `toQueryString` | `lib/api-client.ts`                    | All HTTP calls; responses are parsed with the shared schema                                                                   |
+| `useCurrentUser`                                   | `lib/current-user-context.ts`          | The acting demo user and role                                                                                                 |
+| `formatDate`, `formatMoney`                        | `lib/format.ts`                        | "5 Dec 2026"; "₹1,25,000.00" from a money string (exact, no floats)                                                           |
+| `describeRoles`                                    | `lib/roles.ts`                         | "Admin or Purchase officer" from a role list                                                                                  |
+| `cn`                                               | `lib/utils.ts`                         | Merging Tailwind classes                                                                                                      |
 
 ### Tests
 
-| Piece                                   | File                 | Use it for                                                                            |
-| --------------------------------------- | -------------------- | ------------------------------------------------------------------------------------- |
-| `renderPage(page, {role, path, route})` | `test/render.tsx`    | Render a page in a data router with a chosen role; other routes show "Navigated away" |
-| `mockFetch`, `jsonResponse`, `urlOf`    | `test/fetch-mock.ts` | Stub API responses                                                                    |
+| Piece                                          | File                 | Use it for                                                                            |
+| ---------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------- |
+| `renderPage(page, {role, path, route})`        | `test/render.tsx`    | Render a page in a data router with a chosen role; other routes show "Navigated away" |
+| `mockFetch`, `jsonResponse`, `urlOf`, `pageOf` | `test/fetch-mock.ts` | Stub API responses; `pageOf(rows)` builds a one-page list                             |
 
 ## 4. API: reusable pieces (`apps/api/src`)
 
-| Piece                                                                                            | File                         | Use it for                                                               |
-| ------------------------------------------------------------------------------------------------ | ---------------------------- | ------------------------------------------------------------------------ |
-| `currentUser`                                                                                    | `middleware/current-user.ts` | Mock auth from `x-user-id`; add to every feature router                  |
-| `requireRole(roles)`                                                                             | `middleware/require-role.ts` | Role checks, with the shared role lists                                  |
-| `validate({ params, query, body })`, `validated(req, part, schema)`                              | `middleware/validate.ts`     | Validate input with shared schemas; read the parsed value in controllers |
-| `AppError` subclasses (`ValidationError`, `NotFoundError`, `ForbiddenError`, `ConflictError`, …) | `lib/errors.ts`              | Throw these; the error handler builds the envelope                       |
-| `toSkipTake`, `pageMeta`                                                                         | `lib/pagination.ts`          | Server-side pagination for every list                                    |
-| `isUniqueViolation`, `isRecordNotFound`, `fieldErrorDetails`                                     | `lib/prisma-errors.ts`       | Turn Prisma errors into 409/404 with field errors                        |
-| `withoutUndefined`                                                                               | `lib/objects.ts`             | Partial updates under `exactOptionalPropertyTypes`                       |
-| `createDepartment`, `createUser`, `vendorInput`, `createVendor`                                  | `test/factories.ts`          | Test data in API tests                                                   |
+| Piece                                                                                                      | File                         | Use it for                                                                |
+| ---------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------- |
+| `currentUser`                                                                                              | `middleware/current-user.ts` | Mock auth from `x-user-id`; add to every feature router                   |
+| `requireRole(roles)`                                                                                       | `middleware/require-role.ts` | Role checks, with the shared role lists                                   |
+| `validate({ params, query, body })`, `validated(req, part, schema)`                                        | `middleware/validate.ts`     | Validate input with shared schemas; read the parsed value in controllers  |
+| `AppError` subclasses (`ValidationError`, `NotFoundError`, `ForbiddenError`, `ConflictError`, …)           | `lib/errors.ts`              | Throw these; the error handler builds the envelope                        |
+| `toSkipTake`, `pageMeta`                                                                                   | `lib/pagination.ts`          | Server-side pagination for every list                                     |
+| `withWriteErrors(write, {onUnique, onNotFound})`, `fieldConflict`, `isUniqueViolation`, `isRecordNotFound` | `lib/prisma-errors.ts`       | Turn Prisma errors into 409 (on a form field) and 404                     |
+| `activeRecord(id)`, `softDeleteData()`                                                                     | `lib/soft-delete.ts`         | Soft delete: filter deleted rows in the same statement as each read/write |
+| `searchFields(fields, search)`                                                                             | `lib/search.ts`              | Case-insensitive search across columns in a list `where`                  |
+| `prisma`                                                                                                   | `lib/prisma.ts`              | The Prisma client (pg adapter)                                            |
+| `withoutUndefined`                                                                                         | `lib/objects.ts`             | Partial updates under `exactOptionalPropertyTypes`                        |
+| `createDepartment`, `createUser`, `vendorInput`, `createVendor`, `itemInput`, `createItem`                 | `test/factories.ts`          | Test data in API tests                                                    |
 
-Patterns to copy from the vendor module: soft delete filtered in the same statement as the write (`activeVendor(id)` in `vendors.service.ts`), list `where` built in one function, `id` as the tie-breaker in `orderBy`.
+Patterns to copy from the items module (`modules/items/items.service.ts`): `toItem` maps a row to the API shape (Decimal → 2-decimal string), list `where` built in one function, `id` as the tie-breaker in `orderBy`, every write wrapped in `withWriteErrors`.
 
 ## 5. Infrastructure (wired once, rarely touched)
 

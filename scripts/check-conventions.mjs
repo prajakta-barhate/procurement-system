@@ -45,8 +45,8 @@ for (const file of featureFiles) {
   for (const { pattern, message } of featureRules) {
     if (pattern.test(text)) fail(file, message);
   }
-  if (text.includes('useForm<') && !text.includes('useUnsavedChangesGuard')) {
-    fail(file, 'form without useUnsavedChangesGuard');
+  if (/\buseForm\b/.test(text)) {
+    fail(file, 'useForm in feature code; use useRecordForm (adds the unsaved-changes guard)');
   }
   if (file.includes('/pages/') && file.endsWith('-page.tsx')) {
     const testFile = file.replace(/\.tsx$/, '.test.tsx');
@@ -71,11 +71,8 @@ const sharedFiles = trackedFiles.filter(
     !file.endsWith('/index.ts'),
 );
 for (const file of sharedFiles) {
-  const name = file
-    .split('/')
-    .pop()
-    .replace(/\.tsx?$/, '');
-  if (!codemap.includes(name)) fail(file, `shared file not listed in ${CODEMAP}`);
+  const fileName = file.split('/').pop();
+  if (!codemap.includes(fileName)) fail(file, `shared file not listed in ${CODEMAP}`);
 }
 
 /** No leftovers in source code. */
