@@ -6,6 +6,12 @@ import { ITEMS } from './seed-data/items.js';
 import { buildSeedRequisitions, type SeedRequisition } from './seed-data/requisitions.js';
 import { VENDORS } from './seed-data/vendors.js';
 
+/**
+ * Each seed step is all or nothing, but it runs hundreds of queries; over a hosted database
+ * (one network round trip each) that takes longer than Prisma's 5-second default.
+ */
+const SEED_TRANSACTION = { maxWait: 20_000, timeout: 120_000 };
+
 // Idempotent: inserts missing seed rows and never changes existing ones, so it is safe on
 // every start. The exceptions fill gaps left by earlier versions: history for seed
 // requisitions that predate approvals, and APR numbers for decisions that predate them.
@@ -63,7 +69,7 @@ async function numberDecisions(client: PrismaClient): Promise<number> {
       const number = await nextDocumentNumber(tx, 'APR', createdAt);
       await tx.approvalAction.update({ where: { id }, data: { number } });
     }
-  });
+  }, SEED_TRANSACTION);
   return unnumbered.length;
 }
 
@@ -103,7 +109,7 @@ async function seedRequisitions(
         historyAdded += 1;
       }
     }
-  });
+  }, SEED_TRANSACTION);
   return { added, historyAdded };
 }
 
