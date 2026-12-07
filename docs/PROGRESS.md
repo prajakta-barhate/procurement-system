@@ -149,6 +149,13 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 - [x] Seed polish: cosmetics data (ADR-031) and delivery dates counted from today
 - [x] Coverage report (`npm run test:coverage`): shared 97.5% statements, API 95.3% statements and 97% lines, web 89.1% statements
 
+## Follow-ups after Step 9 (2026-12-07, owner's requests)
+
+- [x] Dashboard requisition tables show the requester
+- [x] A rejected requisition names who must fix it (only the requester can edit and resubmit)
+- [x] Header bell (ADR-033): count of work waiting for the current user, hover summary, panel with when each started waiting, link to Approvals (or the role's list), reminder toast on load and user switch
+- [ ] Flow gaps found in review, awaiting the owner's choice: cancel a rejected requisition; close a partly delivered order short; withdraw a submitted requisition; cancel an approved one before ordering
+
 ## Step 2b — Deploy to Render + Neon
 
 - [ ] render.yaml

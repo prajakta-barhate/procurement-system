@@ -83,6 +83,8 @@ The route: Draft → Submitted → (manager) → Approved, or, above ₹50,000, 
 
 Once approved, a purchase officer (or an admin) raises a purchase order from it (Purchase orders → New purchase order, or "Create purchase order" on the requisition), records goods as they arrive, and can print the order for the vendor. An order can be cancelled, with a reason, until something arrives; its requisition then goes back to Approved so it can be ordered again.
 
+The bell at the top counts what is waiting for the current user: approvals for managers, finance and admins, approved requisitions to order for the purchase officer, and a requester's own rejected requisitions. Hover over it for a one-line summary; open it to see the oldest, with when each started waiting. The count stays until each is acted on, and a reminder appears when the page loads or the user changes.
+
 The dashboard (the start page) shows what is waiting for approval, for an order and for delivery, with requisitions and orders by status; filter it by department and date.
 
 The sample data is a cosmetics manufacturer's: raw materials, fragrances, packaging, lab supplies, production consumables and marketing materials from cosmetics suppliers. The seed fills about 15 requisitions waiting for each of the R&D managers, the Production managers and finance, plus a few for Quality Control and Marketing. Run `npm run db:seed` at any time: it adds what is missing and never changes or deletes what is there.

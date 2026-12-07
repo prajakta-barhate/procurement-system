@@ -471,3 +471,20 @@ These are short notes on each significant decision and the trade-off it accepts.
 - **Accessibility:** an axe-core audit of 19 page states (every list, form, detail, the dashboard, approvals for a manager and finance, the print page, not found) as the matching demo user. The tool ran once outside the repository, so it is not a dependency. It found two issues, both fixed: the user icon's accessible name did not contain its visible initials, and the print page had no main landmark. The rerun found none.
 
 **Consequences:** The smoke test needs the production image running (`docker compose -f docker-compose.prod.yml up --build`). The axe audit is not repeated automatically; adding `@axe-core/playwright` to the smoke test would make it so.
+
+## ADR-033 — A bell for work waiting on the current user
+
+**Context:** The owner asked for a notification symbol at the top with a count, a hover line, a link to the approvals and a reminder on sign-in or reload. The count must stay until the work is done: it is not read/unread.
+
+**Decision:**
+
+- **The badge counts documents waiting for the current user's action**, read from the lists that already exist (no new API, no notification table):
+  - managers, finance and admins: their approval inbox, linking to Approvals;
+  - the purchase officer: approved requisitions without an order, linking to New purchase order;
+  - requesters: their own rejected requisitions, linking to that filtered list.
+- **The count only falls when the action is taken.** Opening the bell or the toast does not clear it. It refreshes after every approve, reject, submit, order or cancel (the shared `requisitions` query keys) and when the user changes.
+- **Timestamps:** the panel lists the five that have waited longest, each with "Waiting since <date and time> · N days" from the requisition's last status change.
+- **Hover and focus** show one line, e.g. "15 requisitions waiting for your approval" (new shared `Tooltip`, from Radix, already a dependency).
+- **A toast** ("You have … Please review them.", with Review now) appears once per page load and per user switch when something waits, and closes after 10 seconds or with ×. New shared `Toast`; no toast library.
+
+**Consequences:** Work raised by someone else in another browser shows on the next refresh, window focus or action, not instantly (no push channel). The count is exact; the panel shows at most five.
