@@ -24,7 +24,7 @@ describe('ItemListPage', () => {
     const row = (await screen.findByRole('link', { name: item.name })).closest('tr');
     expect(row).not.toBeNull();
     const cells = within(row as HTMLElement);
-    expect(cells.getByText('Stationery')).toBeInTheDocument();
+    expect(cells.getByText('Packaging')).toBeInTheDocument();
     expect(cells.getByText('Reams')).toBeInTheDocument();
     expect(cells.getByText('₹285.00')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: item.name })).toHaveAttribute(
@@ -40,18 +40,20 @@ describe('ItemListPage', () => {
     const user = userEvent.setup();
 
     await user.click(screen.getByRole('button', { name: 'Filter Category' }));
-    await user.click(screen.getByRole('checkbox', { name: 'Pantry' }));
-    await user.click(screen.getByRole('checkbox', { name: 'Furniture' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Raw materials' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Marketing materials' }));
 
     await waitFor(() => {
-      expect(urlOf(fetchMock.mock.lastCall?.[0])).toContain('category=FURNITURE%2CPANTRY');
+      expect(urlOf(fetchMock.mock.lastCall?.[0])).toContain(
+        'category=RAW_MATERIALS%2CMARKETING_MATERIALS',
+      );
     });
     expect(screen.getByRole('button', { name: 'Filter Category, 2 selected' })).toBeInTheDocument();
   });
 
   it('clears every column filter at once', async () => {
     const fetchMock = mockFetch(() => jsonResponse(pageOf([testItem()])));
-    renderList('REQUESTER', '/items?category=PANTRY&status=INACTIVE');
+    renderList('REQUESTER', '/items?category=RAW_MATERIALS&status=INACTIVE');
     await screen.findByText('A4 copier paper, 75 gsm');
 
     await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
@@ -64,7 +66,7 @@ describe('ItemListPage', () => {
 
   it('suggests clearing filters when nothing matches', async () => {
     mockFetch(() => jsonResponse(pageOf([])));
-    renderList('REQUESTER', '/items?category=FURNITURE');
+    renderList('REQUESTER', '/items?category=MARKETING_MATERIALS');
 
     expect(await screen.findByText('No items match')).toBeInTheDocument();
   });

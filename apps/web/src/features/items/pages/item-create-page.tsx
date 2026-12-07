@@ -10,7 +10,7 @@ const EMPTY_ITEM: ItemInputDraft = {
   code: '',
   name: '',
   description: '',
-  category: 'STATIONERY',
+  category: 'PACKAGING',
   unitOfMeasure: 'NOS',
   estimatedUnitPrice: '',
   status: 'ACTIVE',

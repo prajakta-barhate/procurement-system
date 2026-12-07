@@ -28,7 +28,7 @@ describe('ItemDetailPage', () => {
     expect(await screen.findByRole('heading', { name: item.name })).toBeInTheDocument();
     for (const text of [
       item.code,
-      'Stationery',
+      'Packaging',
       'Kilograms (kg)',
       '₹1,25,000.00',
       'Up to 3 decimal places, e.g. 2.5',

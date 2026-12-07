@@ -6,7 +6,7 @@ export function testItem(overrides: Partial<Item> = {}): Item {
     code: 'ITM-006',
     name: 'A4 copier paper, 75 gsm',
     description: '500 sheets per ream',
-    category: 'STATIONERY',
+    category: 'PACKAGING',
     unitOfMeasure: 'REAM',
     estimatedUnitPrice: '285.00',
     status: 'ACTIVE',

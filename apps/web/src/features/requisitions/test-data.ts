@@ -11,7 +11,7 @@ export const sugar = testItem({
   id: '0a5e4f0e-0004-4000-8000-000000000020',
   code: 'ITM-020',
   name: 'Sugar',
-  category: 'PANTRY',
+  category: 'RAW_MATERIALS',
   unitOfMeasure: 'KG',
   estimatedUnitPrice: '46.00',
 });

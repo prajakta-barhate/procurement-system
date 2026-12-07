@@ -10,7 +10,7 @@ const draft = {
   code: '',
   name: '',
   description: '',
-  category: 'STATIONERY',
+  category: 'PACKAGING',
   unitOfMeasure: 'NOS',
   estimatedUnitPrice: '',
   status: 'ACTIVE',
@@ -33,7 +33,7 @@ async function fillValidItem() {
   const user = userEvent.setup();
   await user.type(screen.getByLabelText('Item code'), 'itm-099');
   await user.type(screen.getByLabelText('Item name'), 'Printer toner');
-  await user.selectOptions(screen.getByLabelText('Category'), 'IT_HARDWARE');
+  await user.selectOptions(screen.getByLabelText('Category'), 'LAB_SUPPLIES');
   await user.type(screen.getByLabelText('Estimated unit price (₹)'), '3450.5');
   return user;
 }
@@ -50,7 +50,7 @@ describe('ItemForm', () => {
       code: 'ITM-099',
       name: 'Printer toner',
       description: '',
-      category: 'IT_HARDWARE',
+      category: 'LAB_SUPPLIES',
       unitOfMeasure: 'NOS',
       estimatedUnitPrice: '3450.5',
       status: 'ACTIVE',
