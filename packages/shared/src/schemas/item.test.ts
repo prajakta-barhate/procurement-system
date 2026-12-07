@@ -5,7 +5,7 @@ import { itemInputSchema, itemListQuerySchema, itemUpdateSchema } from './item.j
 const valid = {
   code: ' itm-001 ',
   name: 'A4 copier paper, 75 gsm',
-  category: 'STATIONERY',
+  category: 'PACKAGING',
   unitOfMeasure: 'REAM',
   estimatedUnitPrice: '285.00',
 };
@@ -47,11 +47,13 @@ describe('itemUpdateSchema', () => {
 
 describe('itemListQuerySchema', () => {
   it('filters by category and status, and ignores empty filters', () => {
-    expect(itemListQuerySchema.parse({ category: 'PANTRY,STATIONERY', status: '' })).toMatchObject({
-      category: ['PANTRY', 'STATIONERY'],
+    expect(
+      itemListQuerySchema.parse({ category: 'RAW_MATERIALS,PACKAGING', status: '' }),
+    ).toMatchObject({
+      category: ['RAW_MATERIALS', 'PACKAGING'],
       status: undefined,
     });
-    expect(itemListQuerySchema.safeParse({ category: 'PANTRY,TOYS' }).success).toBe(false);
+    expect(itemListQuerySchema.safeParse({ category: 'RAW_MATERIALS,TOYS' }).success).toBe(false);
   });
 
   it('only sorts by whitelisted fields', () => {

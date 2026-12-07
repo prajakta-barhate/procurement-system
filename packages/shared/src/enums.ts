@@ -64,24 +64,25 @@ export const UNIT_OF_MEASURE_LABELS: Record<UnitOfMeasure, string> = {
   REAM: 'Reams',
 };
 
+/** What a cosmetics manufacturer buys. */
 export const ITEM_CATEGORIES = [
-  'IT_HARDWARE',
-  'STATIONERY',
-  'FURNITURE',
-  'ELECTRICAL',
-  'HOUSEKEEPING',
-  'PANTRY',
+  'RAW_MATERIALS',
+  'FRAGRANCES',
+  'PACKAGING',
+  'LAB_SUPPLIES',
+  'PRODUCTION_CONSUMABLES',
+  'MARKETING_MATERIALS',
 ] as const;
 export const itemCategorySchema = z.enum(ITEM_CATEGORIES);
 export type ItemCategory = z.infer<typeof itemCategorySchema>;
 
 export const ITEM_CATEGORY_LABELS: Record<ItemCategory, string> = {
-  IT_HARDWARE: 'IT hardware',
-  STATIONERY: 'Stationery',
-  FURNITURE: 'Furniture',
-  ELECTRICAL: 'Electrical',
-  HOUSEKEEPING: 'Housekeeping',
-  PANTRY: 'Pantry',
+  RAW_MATERIALS: 'Raw materials',
+  FRAGRANCES: 'Fragrances',
+  PACKAGING: 'Packaging',
+  LAB_SUPPLIES: 'Lab supplies',
+  PRODUCTION_CONSUMABLES: 'Production consumables',
+  MARKETING_MATERIALS: 'Marketing materials',
 };
 
 export const REQUISITION_STATUSES = [
