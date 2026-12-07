@@ -59,10 +59,10 @@ describe('seed requisitions', () => {
         (row) => row.status === status && (!department || row.departmentId === department),
       ).length;
     expect([
-      waiting('SUBMITTED', 'dept-IT'),
-      waiting('SUBMITTED', 'dept-OPS'),
-      waiting('SUBMITTED', 'dept-ADM'),
-      waiting('SUBMITTED', 'dept-HR'),
+      waiting('SUBMITTED', 'dept-RND'),
+      waiting('SUBMITTED', 'dept-PRD'),
+      waiting('SUBMITTED', 'dept-QC'),
+      waiting('SUBMITTED', 'dept-MKT'),
       waiting('MANAGER_APPROVED'),
     ]).toEqual([15, 15, 6, 6, 15]);
   });
@@ -75,7 +75,7 @@ describe('seed requisitions', () => {
 
   it('gives each manager a submitted one below and one above the threshold', () => {
     const waiting = rows.filter((row) => row.status === 'SUBMITTED');
-    for (const department of ['dept-IT', 'dept-OPS']) {
+    for (const department of ['dept-RND', 'dept-PRD']) {
       const totals = waiting
         .filter((row) => row.departmentId === department)
         .map((row) => row.totalAmount as Prisma.Decimal);

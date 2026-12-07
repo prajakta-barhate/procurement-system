@@ -55,7 +55,7 @@ export function itemInput(overrides: Partial<ItemInput> = {}): ItemInput {
     code: `ITM-T${String(itemSequence).padStart(4, '0')}`,
     name: `Test Item ${itemSequence}`,
     description: '',
-    category: 'STATIONERY',
+    category: 'PACKAGING',
     unitOfMeasure: 'NOS',
     estimatedUnitPrice: '100.00',
     status: 'ACTIVE',

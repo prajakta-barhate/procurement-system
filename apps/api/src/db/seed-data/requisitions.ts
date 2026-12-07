@@ -61,7 +61,7 @@ const STORY_PLANS: readonly RequisitionPlan[] = [
     status: 'DRAFT',
     createdDaysAgo: 2,
     requiredInDays: 30,
-    justification: 'Laptops and docks for two developers joining in January',
+    justification: 'pH meters and stirrers for the two formulation chemists joining in January',
     preferredVendor: 1,
     lines: [
       [1, '2'],
@@ -73,7 +73,7 @@ const STORY_PLANS: readonly RequisitionPlan[] = [
     status: 'DRAFT',
     createdDaysAgo: 1,
     requiredInDays: 14,
-    justification: 'Monthly housekeeping supplies for the plant office',
+    justification: 'Monthly hygiene supplies for the filling hall',
     lines: [
       [21, '12.5'],
       [23, '10'],
@@ -85,7 +85,7 @@ const STORY_PLANS: readonly RequisitionPlan[] = [
     status: 'DRAFT',
     createdDaysAgo: 5,
     requiredInDays: 10,
-    justification: 'Stationery top-up for the IT helpdesk',
+    justification: 'Label sheets and gloves for the stability-testing lab',
     lines: [
       [6, '20'],
       [7, '4'],
@@ -96,7 +96,8 @@ const STORY_PLANS: readonly RequisitionPlan[] = [
     status: 'SUBMITTED',
     createdDaysAgo: 12,
     requiredInDays: 20,
-    justification: 'Ergonomic chairs for the support team, at the negotiated price',
+    justification:
+      'Display stands and testers for the consumer test panel, at the negotiated price',
     preferredVendor: 4,
     lines: [[11, '4', '12500.00']],
   },
@@ -105,7 +106,7 @@ const STORY_PLANS: readonly RequisitionPlan[] = [
     status: 'SUBMITTED',
     createdDaysAgo: 20,
     requiredInDays: 25,
-    justification: 'Furnish the new operations meeting room',
+    justification: 'Brand fixture for the factory visitor gallery',
     preferredVendor: 4,
     lines: [
       [14, '1'],
@@ -117,7 +118,7 @@ const STORY_PLANS: readonly RequisitionPlan[] = [
     status: 'SUBMITTED',
     createdDaysAgo: 8,
     requiredInDays: 15,
-    justification: 'Rewiring and lighting for warehouse bay 3',
+    justification: 'Moulds, filling nozzles and ribbon for the lip balm gift-pack line',
     preferredVendor: 6,
     lines: [
       [18, '150.5'],
@@ -130,7 +131,7 @@ const STORY_PLANS: readonly RequisitionPlan[] = [
     status: 'SUBMITTED',
     createdDaysAgo: 30,
     requiredInDays: 12,
-    justification: 'Second monitors and keyboards for the analytics team',
+    justification: 'Precision balances and beakers for the analytical lab',
     lines: [
       [2, '3'],
       [3, '3'],
@@ -141,7 +142,7 @@ const STORY_PLANS: readonly RequisitionPlan[] = [
     status: 'CANCELLED',
     createdDaysAgo: 60,
     requiredInDays: -30,
-    justification: 'Pantry supplies for the quarterly review (event cancelled)',
+    justification: 'Butters and clay for a face-mask trial batch (trial cancelled)',
     lines: [
       [26, '5'],
       [27, '2.5'],
@@ -153,7 +154,8 @@ const STORY_PLANS: readonly RequisitionPlan[] = [
     status: 'CANCELLED',
     createdDaysAgo: 85,
     requiredInDays: -60,
-    justification: 'UPS units for the server room (covered by the landlord instead)',
+    justification:
+      'Thermometers and pH meters for the pilot plant (covered by the equipment lease instead)',
     lines: [[20, '2']],
   },
   {
@@ -161,7 +163,7 @@ const STORY_PLANS: readonly RequisitionPlan[] = [
     status: 'MANAGER_APPROVED',
     createdDaysAgo: 9,
     requiredInDays: 21,
-    justification: 'Laptops for the two data engineers starting next month',
+    justification: 'pH meters for the two formulation scientists starting next month',
     preferredVendor: 1,
     lines: [[1, '2']],
   },
@@ -170,7 +172,7 @@ const STORY_PLANS: readonly RequisitionPlan[] = [
     status: 'MANAGER_APPROVED',
     createdDaysAgo: 7,
     requiredInDays: 30,
-    justification: 'Meeting table and visitor chairs for the plant conference room',
+    justification: 'Brand fixture and tester trays for the factory showroom',
     preferredVendor: 4,
     lines: [
       [14, '1'],
@@ -182,7 +184,7 @@ const STORY_PLANS: readonly RequisitionPlan[] = [
     status: 'MANAGER_APPROVED',
     createdDaysAgo: 14,
     requiredInDays: 18,
-    justification: 'Workstation desks for the new helpdesk bay',
+    justification: 'Shelf unit, posters and test kit for the consumer clinic',
     lines: [[12, '4']],
   },
   {
@@ -190,7 +192,7 @@ const STORY_PLANS: readonly RequisitionPlan[] = [
     status: 'APPROVED',
     createdDaysAgo: 25,
     requiredInDays: 9,
-    justification: 'Replace the failing ceiling fans on the shop floor',
+    justification: 'Poster frames for the factory safety boards',
     preferredVendor: 6,
     lines: [[19, '6']],
   },
@@ -199,7 +201,7 @@ const STORY_PLANS: readonly RequisitionPlan[] = [
     status: 'APPROVED',
     createdDaysAgo: 40,
     requiredInDays: 5,
-    justification: 'Laptop and dock for the new IT security lead',
+    justification: 'pH meter and stirrer for the new emulsions lead',
     preferredVendor: 1,
     lines: [
       [1, '1'],
@@ -211,7 +213,7 @@ const STORY_PLANS: readonly RequisitionPlan[] = [
     status: 'APPROVED',
     createdDaysAgo: 50,
     requiredInDays: 3,
-    justification: 'Filing cabinets for the quality records room',
+    justification: 'Storage drums and butters for the winter body-butter batch',
     lines: [[13, '2']],
   },
   {
@@ -219,11 +221,11 @@ const STORY_PLANS: readonly RequisitionPlan[] = [
     status: 'REJECTED',
     createdDaysAgo: 18,
     requiredInDays: 16,
-    justification: 'Monitors for the analytics team expansion',
+    justification: 'Precision balances for the expanded formulation lab',
     lines: [[2, '6']],
     rejection: {
       by: 'FINANCE',
-      comment: 'Reuse the monitors freed up in the old analytics bay first',
+      comment: 'Reuse the balances freed up in the old QC lab first',
     },
   },
   {
@@ -231,7 +233,7 @@ const STORY_PLANS: readonly RequisitionPlan[] = [
     status: 'REJECTED',
     createdDaysAgo: 10,
     requiredInDays: 20,
-    justification: 'Pantry stock for the plant canteen',
+    justification: 'Shea butter for the body-lotion production run',
     lines: [
       [26, '10'],
       [27, '5'],
@@ -243,7 +245,7 @@ const STORY_PLANS: readonly RequisitionPlan[] = [
     status: 'SUBMITTED',
     createdDaysAgo: 4,
     requiredInDays: 25,
-    justification: 'Laptop and two monitors for the new IT security analyst',
+    justification: 'pH meter and balances for the new stability analyst',
     preferredVendor: 1,
     lines: [
       [1, '1'],
@@ -255,10 +257,10 @@ const STORY_PLANS: readonly RequisitionPlan[] = [
     status: 'SUBMITTED',
     createdDaysAgo: 16,
     requiredInDays: 22,
-    justification: 'LED panel lights for the loading dock, revised to ten panels',
+    justification: 'Lip balm moulds for the new line, revised to ten moulds',
     preferredVendor: 6,
     lines: [[16, '10']],
-    rejection: { by: 'MANAGER', comment: 'Quote ten panels, not twenty: bay 2 was relit in May' },
+    rejection: { by: 'MANAGER', comment: 'Quote ten moulds, not twenty: line 2 kept its moulds' },
   },
 ];
 
@@ -271,19 +273,19 @@ type Template = readonly [
 // What each department asks for; the last two in each list are above the threshold.
 const TEMPLATES: Record<Requester, readonly Template[]> = {
   'Priya Sharma': [
-    ['Replacement keyboards and mice for the helpdesk', [[3, '8']]],
-    ['Docking stations for the hot desks', [[4, '4']], 1],
-    ['Spare monitors for the support floor', [[2, '3']], 1],
+    ['Replacement beaker sets for the training lab', [[3, '8']]],
+    ['Magnetic stirrers for the formulation benches', [[4, '4']], 1],
+    ['Spare precision balances for the weighing room', [[2, '3']], 1],
     [
-      'Network cabling and extension boards for the training room',
+      'Shrink film, nozzles and thermometers for the pilot line',
       [
         [5, '120'],
         [17, '6'],
       ],
     ],
-    ['UPS units for the network racks', [[20, '4']], 6],
+    ['Infrared thermometers for the mixing tanks', [[20, '4']], 6],
     [
-      'Laptop for the new business analyst',
+      'Lab kit for the new formulation chemist',
       [
         [1, '1'],
         [3, '1'],
@@ -291,7 +293,7 @@ const TEMPLATES: Record<Requester, readonly Template[]> = {
       1,
     ],
     [
-      'Monitors and docks for the design team',
+      'Balances and stirrers for the sensory-testing team',
       [
         [2, '4'],
         [4, '3'],
@@ -300,10 +302,10 @@ const TEMPLATES: Record<Requester, readonly Template[]> = {
     ],
   ],
   'Arjun Mehta': [
-    ['LED panels for the packing area', [[16, '16']], 6],
-    ['Ceiling fans for the dispatch bay', [[19, '8']], 6],
+    ['Lip balm moulds for the festive line', [[16, '16']], 6],
+    ['Poster frames for the dispatch bay notice boards', [[19, '8']], 6],
     [
-      'Housekeeping restock for the warehouse',
+      'Hygiene and sampling restock for the warehouse',
       [
         [21, '20'],
         [23, '10'],
@@ -311,29 +313,29 @@ const TEMPLATES: Record<Requester, readonly Template[]> = {
       ],
     ],
     [
-      'Extension boards and wiring for the workshop',
+      'Nozzles and ribbon for the gift-pack workshop',
       [
         [17, '10'],
         [18, '200'],
       ],
       6,
     ],
-    ['Visitor chairs for the plant reception', [[15, '6']], 4],
-    ['Filing cabinets for the stores office', [[13, '4']], 4],
-    ['Workstation desks for the planning team', [[12, '4']], 4],
+    ['Tester trays for the plant reception', [[15, '6']], 4],
+    ['Storage drums for the bulk stores', [[13, '4']], 4],
+    ['End-cap units for the factory outlet', [[12, '4']], 4],
   ],
   'Sneha Patil': [
     [
-      'Stationery for the front office',
+      'Labels, gloves and jars for the release-testing lab',
       [
         [6, '20'],
         [7, '5'],
         [9, '6'],
       ],
     ],
-    ['Box files for the records room', [[10, '60']]],
+    ['Cream jars for retained samples', [[10, '60']]],
     [
-      'Pantry restock for the head office',
+      'Raw materials for QC reference samples',
       [
         [26, '6'],
         [27, '4'],
@@ -341,39 +343,39 @@ const TEMPLATES: Record<Requester, readonly Template[]> = {
       ],
     ],
     [
-      'Meeting table and chairs for the board room',
+      'Fixture and testers for the quality demonstration room',
       [
         [14, '1'],
         [15, '8'],
       ],
       4,
     ],
-    ['Ergonomic chairs for the administration team', [[11, '5']], 4],
+    ['Display stands for the quality audit room', [[11, '5']], 4],
   ],
   'Karan Malhotra': [
     [
-      'Notebooks and pens for the induction kits',
+      'Serum bottles for the influencer sample kits',
       [
         [8, '40'],
         [7, '4'],
       ],
     ],
-    ['Whiteboard markers for the training rooms', [[9, '10']]],
+    ['Hair nets for the store-launch demo team', [[9, '10']]],
     [
-      'Tissue and hand wash for the wellness room',
+      'Wipes and glycerin for the in-store skin-care demos',
       [
         [24, '6'],
         [22, '10'],
       ],
     ],
-    ['Laptops for the HR business partners', [[1, '2']], 1],
-    ['Chairs for the HR meeting rooms', [[11, '4']], 4],
+    ['pH meters to back the skin-friendly pH claim', [[1, '2']], 1],
+    ['Counter display stands for the new store launches', [[11, '4']], 4],
   ],
 };
 
 const ABOVE_THRESHOLD_TEMPLATES = 2;
 
-const SITES = ['Pune office', 'Mumbai office', 'Bengaluru office'] as const;
+const SITES = ['Pune plant', 'Baddi plant', 'Mumbai R&D centre'] as const;
 
 /**
  * `count` requisitions from `requester`'s templates, waiting at `status`. Each round through
@@ -404,8 +406,8 @@ function queue(
   });
 }
 
-// About 15 waiting for each approver: the IT and Operations managers, finance; fewer for
-// Administration and HR, which only need enough to filter by department.
+// About 15 waiting for each approver: the R&D and Production managers, finance; fewer for
+// Quality Control and Marketing, which only need enough to filter by department.
 const QUEUE_PLANS: readonly RequisitionPlan[] = [
   ...queue('Priya Sharma', 'SUBMITTED', 12),
   ...queue('Arjun Mehta', 'SUBMITTED', 12),
@@ -425,7 +427,7 @@ const ORDER_PLANS: readonly RequisitionPlan[] = [
     status: 'PO_CREATED',
     createdDaysAgo: 30,
     requiredInDays: 8,
-    justification: 'Laptop and dock for the new QA lead',
+    justification: 'pH meter and stirrer for the new QA chemist',
     preferredVendor: 2,
     lines: [
       [1, '1'],
@@ -438,7 +440,7 @@ const ORDER_PLANS: readonly RequisitionPlan[] = [
     status: 'PO_CREATED',
     createdDaysAgo: 22,
     requiredInDays: 12,
-    justification: 'Ceiling fans for the loading bay',
+    justification: 'Labels, jars and safety posters for the cream line',
     lines: [[19, '10']],
     order: { status: 'ISSUED', vendor: 5, dueInDays: 12 },
   },
@@ -447,7 +449,7 @@ const ORDER_PLANS: readonly RequisitionPlan[] = [
     status: 'PO_CREATED',
     createdDaysAgo: 12,
     requiredInDays: 6,
-    justification: 'Stationery for the quarter at the head office',
+    justification: 'Label sheets for the quarter in QC',
     lines: [
       [6, '30'],
       [7, '6'],
@@ -460,7 +462,7 @@ const ORDER_PLANS: readonly RequisitionPlan[] = [
     status: 'PO_CREATED',
     createdDaysAgo: 45,
     requiredInDays: 4,
-    justification: 'Workstation desks and chairs for the HR bay',
+    justification: 'End-caps and display stands for the Diwali launch',
     lines: [
       [12, '3'],
       [11, '3'],
@@ -472,7 +474,7 @@ const ORDER_PLANS: readonly RequisitionPlan[] = [
     status: 'PO_CREATED',
     createdDaysAgo: 40,
     requiredInDays: 3,
-    justification: 'Monitors and keyboards for the support desk',
+    justification: 'Balances and beakers for the microbiology bench',
     lines: [
       [2, '4'],
       [3, '4'],
@@ -484,7 +486,7 @@ const ORDER_PLANS: readonly RequisitionPlan[] = [
     status: 'PO_CREATED',
     createdDaysAgo: 60,
     requiredInDays: 2,
-    justification: 'Housekeeping restock for the plant',
+    justification: 'Sanitiser and sampling supplies for the plant',
     lines: [
       [21, '30'],
       [23, '10'],
@@ -497,7 +499,7 @@ const ORDER_PLANS: readonly RequisitionPlan[] = [
     status: 'PO_CREATED',
     createdDaysAgo: 75,
     requiredInDays: 1,
-    justification: 'Filing cabinets for the records room',
+    justification: 'Storage drums for retained batches',
     lines: [[13, '3']],
     order: { status: 'RECEIVED', vendor: 3, dueInDays: -50 },
   },
@@ -506,7 +508,7 @@ const ORDER_PLANS: readonly RequisitionPlan[] = [
     status: 'APPROVED',
     createdDaysAgo: 35,
     requiredInDays: 9,
-    justification: 'UPS units for the control room',
+    justification: 'Infrared thermometers for the batch kettles',
     lines: [[20, '3']],
     order: {
       status: 'CANCELLED',
@@ -562,10 +564,10 @@ function actionsFor(plan: RequisitionPlan, aboveThreshold: boolean) {
 const PURCHASE_OFFICER = 'Vikram Singh';
 const FINANCE_APPROVERS = ['Neha Gupta', 'Farhan Qureshi'] as const;
 const MANAGERS_OF: Record<string, readonly string[]> = {
-  IT: ['Kavita Rao', 'Sameer Kulkarni'],
-  OPS: ['Rohan Iyer', 'Meera Nair'],
-  ADM: ['Deepak Joshi'],
-  HR: ['Ritu Bansal'],
+  RND: ['Kavita Rao', 'Sameer Kulkarni'],
+  PRD: ['Rohan Iyer', 'Meera Nair'],
+  QC: ['Deepak Joshi'],
+  MKT: ['Ritu Bansal'],
 };
 
 const inTurn = (names: readonly string[], n: number) => names[n % names.length] ?? '';

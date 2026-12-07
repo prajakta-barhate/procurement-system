@@ -32,10 +32,11 @@ type VendorRow = [
   status: RecordStatus,
 ];
 
-// Fictional businesses with made-up PANs; names borrow Indian rivers and regions.
+// Fictional suppliers to a cosmetics manufacturer, with made-up PANs; names borrow Indian
+// rivers and regions.
 const ROWS: readonly VendorRow[] = [
   [
-    'Sahyadri Office Supplies Pvt Ltd',
+    'Sahyadri Botanicals Pvt Ltd',
     'Meera Kulkarni',
     '27',
     'AAMCS4821K',
@@ -44,7 +45,7 @@ const ROWS: readonly VendorRow[] = [
     'ACTIVE',
   ],
   [
-    'Deccan IT Solutions Pvt Ltd',
+    'Deccan Lab Instruments Pvt Ltd',
     'Srinivas Reddy',
     '36',
     'AAHCD7314Q',
@@ -53,7 +54,7 @@ const ROWS: readonly VendorRow[] = [
     'ACTIVE',
   ],
   [
-    'Kaveri Furniture Works',
+    'Kaveri Retail Fixtures',
     'Lakshmi Narayan',
     '29',
     'AARFK2210M',
@@ -62,7 +63,7 @@ const ROWS: readonly VendorRow[] = [
     'ACTIVE',
   ],
   [
-    'Ganga Stationery Mart',
+    'Ganga Label Works',
     'Alok Srivastava',
     '09',
     'AAPFG5532L',
@@ -71,7 +72,7 @@ const ROWS: readonly VendorRow[] = [
     'ACTIVE',
   ],
   [
-    'Marina Electricals Pvt Ltd',
+    'Marina Process Equipment Pvt Ltd',
     'Karthik Subramanian',
     '33',
     'AAKCM8841P',
@@ -89,7 +90,7 @@ const ROWS: readonly VendorRow[] = [
     'ACTIVE',
   ],
   [
-    'Howrah Industrial Tools Pvt Ltd',
+    'Howrah Steel Containers Pvt Ltd',
     'Subrata Ghosh',
     '19',
     'AAJCH6625B',
@@ -98,7 +99,7 @@ const ROWS: readonly VendorRow[] = [
     'ACTIVE',
   ],
   [
-    'Indraprastha Networks Pvt Ltd',
+    'Indraprastha Aromatics Pvt Ltd',
     'Ritu Malhotra',
     '07',
     'AAFCI9012D',
@@ -107,7 +108,7 @@ const ROWS: readonly VendorRow[] = [
     'ACTIVE',
   ],
   [
-    'Konkan Safety Equipment',
+    'Konkan Hygiene Supplies',
     'Prakash Sawant',
     '27',
     'AAEFK4410T',
@@ -116,7 +117,7 @@ const ROWS: readonly VendorRow[] = [
     'ACTIVE',
   ],
   [
-    'Malabar Cleaning Supplies',
+    'Malabar Solvents and Chemicals',
     'Anjali Menon',
     '32',
     'AAGFM1983H',
@@ -134,7 +135,7 @@ const ROWS: readonly VendorRow[] = [
     'ACTIVE',
   ],
   [
-    'Thar Logistics Pvt Ltd',
+    'Thar Glass Containers Pvt Ltd',
     'Mahendra Rathore',
     '08',
     'AALCT3064E',
@@ -143,7 +144,7 @@ const ROWS: readonly VendorRow[] = [
     'ACTIVE',
   ],
   [
-    'Chambal Hardware Stores',
+    'Chambal Cosmetic Ingredients',
     'Sunil Yadav',
     '06',
     'AAWFC6639N',
@@ -152,7 +153,7 @@ const ROWS: readonly VendorRow[] = [
     'ACTIVE',
   ],
   [
-    'Brahmaputra Electronics',
+    'Brahmaputra Tea Extracts',
     'Pranjal Bora',
     '18',
     'AAUFB5548G',
@@ -161,7 +162,7 @@ const ROWS: readonly VendorRow[] = [
     'INACTIVE',
   ],
   [
-    'Godavari Pantry Services',
+    'Godavari Coconut Oils',
     'Ravi Teja',
     '37',
     'AAVFG2876J',

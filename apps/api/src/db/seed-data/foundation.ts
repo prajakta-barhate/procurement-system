@@ -1,12 +1,12 @@
 import type { Role } from '@procurement/shared';
 
-// Fixed ids keep the seed idempotent and keep a browser's selected demo user valid across reseeds.
+// A cosmetics manufacturer's departments. Fixed ids keep the seed idempotent and keep a browser's selected demo user valid across reseeds.
 export const DEPARTMENTS = [
-  { id: '0a5e4f0e-0001-4000-8000-000000000001', code: 'IT', name: 'Information Technology' },
-  { id: '0a5e4f0e-0001-4000-8000-000000000002', code: 'ADM', name: 'Administration' },
-  { id: '0a5e4f0e-0001-4000-8000-000000000003', code: 'OPS', name: 'Operations' },
+  { id: '0a5e4f0e-0001-4000-8000-000000000001', code: 'RND', name: 'Research and Development' },
+  { id: '0a5e4f0e-0001-4000-8000-000000000002', code: 'QC', name: 'Quality Control' },
+  { id: '0a5e4f0e-0001-4000-8000-000000000003', code: 'PRD', name: 'Production' },
   { id: '0a5e4f0e-0001-4000-8000-000000000004', code: 'FIN', name: 'Finance' },
-  { id: '0a5e4f0e-0001-4000-8000-000000000005', code: 'HR', name: 'Human Resources' },
+  { id: '0a5e4f0e-0001-4000-8000-000000000005', code: 'MKT', name: 'Marketing' },
 ] as const;
 
 type DepartmentCode = (typeof DEPARTMENTS)[number]['code'];
@@ -25,28 +25,28 @@ export const USERS: readonly SeedUser[] = [
     name: 'Priya Sharma',
     email: 'priya.sharma@example.com',
     role: 'REQUESTER',
-    departmentCode: 'IT',
+    departmentCode: 'RND',
   },
   {
     id: '0a5e4f0e-0002-4000-8000-000000000002',
     name: 'Arjun Mehta',
     email: 'arjun.mehta@example.com',
     role: 'REQUESTER',
-    departmentCode: 'OPS',
+    departmentCode: 'PRD',
   },
   {
     id: '0a5e4f0e-0002-4000-8000-000000000003',
     name: 'Kavita Rao',
     email: 'kavita.rao@example.com',
     role: 'APPROVER_MANAGER',
-    departmentCode: 'IT',
+    departmentCode: 'RND',
   },
   {
     id: '0a5e4f0e-0002-4000-8000-000000000004',
     name: 'Rohan Iyer',
     email: 'rohan.iyer@example.com',
     role: 'APPROVER_MANAGER',
-    departmentCode: 'OPS',
+    departmentCode: 'PRD',
   },
   {
     id: '0a5e4f0e-0002-4000-8000-000000000005',
@@ -60,28 +60,28 @@ export const USERS: readonly SeedUser[] = [
     name: 'Vikram Singh',
     email: 'vikram.singh@example.com',
     role: 'PURCHASE_OFFICER',
-    departmentCode: 'ADM',
+    departmentCode: 'FIN',
   },
   {
     id: '0a5e4f0e-0002-4000-8000-000000000007',
     name: 'Anita Desai',
     email: 'anita.desai@example.com',
     role: 'ADMIN',
-    departmentCode: 'ADM',
+    departmentCode: 'FIN',
   },
   {
     id: '0a5e4f0e-0002-4000-8000-000000000008',
     name: 'Sameer Kulkarni',
     email: 'sameer.kulkarni@example.com',
     role: 'APPROVER_MANAGER',
-    departmentCode: 'IT',
+    departmentCode: 'RND',
   },
   {
     id: '0a5e4f0e-0002-4000-8000-000000000009',
     name: 'Meera Nair',
     email: 'meera.nair@example.com',
     role: 'APPROVER_MANAGER',
-    departmentCode: 'OPS',
+    departmentCode: 'PRD',
   },
   {
     id: '0a5e4f0e-0002-4000-8000-000000000010',
@@ -95,27 +95,27 @@ export const USERS: readonly SeedUser[] = [
     name: 'Deepak Joshi',
     email: 'deepak.joshi@example.com',
     role: 'APPROVER_MANAGER',
-    departmentCode: 'ADM',
+    departmentCode: 'QC',
   },
   {
     id: '0a5e4f0e-0002-4000-8000-000000000012',
     name: 'Sneha Patil',
     email: 'sneha.patil@example.com',
     role: 'REQUESTER',
-    departmentCode: 'ADM',
+    departmentCode: 'QC',
   },
   {
     id: '0a5e4f0e-0002-4000-8000-000000000013',
     name: 'Ritu Bansal',
     email: 'ritu.bansal@example.com',
     role: 'APPROVER_MANAGER',
-    departmentCode: 'HR',
+    departmentCode: 'MKT',
   },
   {
     id: '0a5e4f0e-0002-4000-8000-000000000014',
     name: 'Karan Malhotra',
     email: 'karan.malhotra@example.com',
     role: 'REQUESTER',
-    departmentCode: 'HR',
+    departmentCode: 'MKT',
   },
 ];

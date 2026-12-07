@@ -78,24 +78,27 @@ describe('GET /api/items', () => {
   });
 
   it('filters by category and status together', async () => {
-    await createItem({ category: 'PANTRY' });
-    await createItem({ category: 'PANTRY', status: 'INACTIVE' });
-    await createItem({ category: 'FURNITURE' });
+    await createItem({ category: 'RAW_MATERIALS' });
+    await createItem({ category: 'RAW_MATERIALS', status: 'INACTIVE' });
+    await createItem({ category: 'MARKETING_MATERIALS' });
 
-    const page = await listItems({ category: 'PANTRY', status: 'ACTIVE' });
+    const page = await listItems({ category: 'RAW_MATERIALS', status: 'ACTIVE' });
 
     expect(page.meta.total).toBe(1);
-    expect(page.data[0]?.category).toBe('PANTRY');
+    expect(page.data[0]?.category).toBe('RAW_MATERIALS');
   });
 
   it('accepts several categories at once', async () => {
-    await createItem({ category: 'PANTRY' });
-    await createItem({ category: 'FURNITURE' });
-    await createItem({ category: 'STATIONERY' });
+    await createItem({ category: 'RAW_MATERIALS' });
+    await createItem({ category: 'MARKETING_MATERIALS' });
+    await createItem({ category: 'PACKAGING' });
 
-    const page = await listItems({ category: 'PANTRY,FURNITURE' });
+    const page = await listItems({ category: 'RAW_MATERIALS,MARKETING_MATERIALS' });
 
-    expect(page.data.map((item) => item.category).sort()).toEqual(['FURNITURE', 'PANTRY']);
+    expect(page.data.map((item) => item.category).sort()).toEqual([
+      'MARKETING_MATERIALS',
+      'RAW_MATERIALS',
+    ]);
   });
 
   it('leaves out deleted items', async () => {

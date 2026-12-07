@@ -85,7 +85,7 @@ describe('GET /api/dashboard/summary', () => {
   });
 
   it('narrows every figure to one department', async () => {
-    const it_ = await prisma.department.findFirstOrThrow({ where: { code: 'IT' } });
+    const it_ = await prisma.department.findFirstOrThrow({ where: { code: 'RND' } });
     const result = await summary({ departmentId: it_.id });
 
     const all = await prisma.purchaseRequisition.groupBy({
