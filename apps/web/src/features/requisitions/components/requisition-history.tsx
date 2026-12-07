@@ -11,7 +11,6 @@ import { approvalStepLabel, approverNames } from '../approvers';
 
 const NEXT_STEP: Partial<Record<RequisitionStatus, string>> = {
   APPROVED: 'Ready for a purchase order',
-  REJECTED: 'Waiting for the requester to edit and resubmit',
 };
 
 /**
@@ -22,7 +21,9 @@ function nextStep({
   status,
   nextApprovers,
   purchaseOrders,
+  requester,
 }: RequisitionDetail): string | undefined {
+  if (status === 'REJECTED') return `Waiting for ${requester.name} to edit and resubmit`;
   if (nextApprovers && (status === 'SUBMITTED' || status === 'MANAGER_APPROVED')) {
     return `Waiting for ${approvalStepLabel(nextApprovers)} by ${approverNames(nextApprovers)}`;
   }

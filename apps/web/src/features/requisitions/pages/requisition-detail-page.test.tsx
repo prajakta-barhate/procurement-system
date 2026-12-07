@@ -190,6 +190,41 @@ describe('RequisitionDetailPage', () => {
     expect(screen.getByRole('button', { name: 'Resubmit for approval' })).toBeInTheDocument();
   });
 
+  it('tells anyone else who must fix a rejected requisition', async () => {
+    const pr = testRequisition({
+      status: 'REJECTED',
+      allowedActions: [],
+      history: [
+        {
+          id: '0a5e4f0e-0007-4000-8000-000000000003',
+          number: 'APR-2026-0005',
+          action: 'REJECT',
+          fromStatus: 'SUBMITTED',
+          toStatus: 'REJECTED',
+          actor: {
+            id: '0a5e4f0e-0002-4000-8000-000000000003',
+            name: 'Kavita Rao',
+            role: 'APPROVER_MANAGER',
+          },
+          comment: 'Too many chairs',
+          createdAt: '2026-12-05T10:15:00.000Z',
+        },
+      ],
+    });
+    mockFetch(() => jsonResponse(pr));
+    renderDetail(pr);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      `Rejected by Kavita Rao: “Too many chairs”. Only ${pr.requester.name}, who raised it, can edit and resubmit it.`,
+    );
+    const history = screen.getByRole('list', { name: `History of ${pr.number}` });
+    expect(
+      within(history).getByText(`Waiting for ${pr.requester.name} to edit and resubmit`),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Resubmit for approval' })).not.toBeInTheDocument();
+  });
+
   it('explains when the requisition does not exist', async () => {
     mockFetch(() => jsonResponse({ error: { code: 'NOT_FOUND', message: 'No requisition' } }, 404));
     renderDetail(testRequisition());

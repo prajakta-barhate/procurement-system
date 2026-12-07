@@ -152,7 +152,9 @@ function RejectionNotice({ requisition }: { requisition: RequisitionDetail }) {
     <Alert padding="roomy">
       Rejected by {rejection.actor.name}
       {rejection.comment ? `: “${rejection.comment}”.` : '.'}
-      {canFix && ' Edit it and resubmit it for approval.'}
+      {canFix
+        ? ' Edit it and resubmit it for approval.'
+        : ` Only ${requisition.requester.name}, who raised it, can edit and resubmit it.`}
     </Alert>
   );
 }
