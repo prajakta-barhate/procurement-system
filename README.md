@@ -2,7 +2,7 @@
 
 A working prototype covering vendors, items, purchase requisitions, approvals, purchase orders and a pending-purchase dashboard. See [docs/PLAN.md](docs/PLAN.md) for the plan and [docs/architecture.html](docs/architecture.html) for diagrams.
 
-> Work in progress: Steps 1 and 2a are done. The full README arrives in Step 10.
+> Work in progress: Steps 1 to 8 are done. The full README arrives in Step 10.
 
 ## Run it with Docker (recommended)
 
@@ -63,19 +63,19 @@ The API checks these at start-up and stops with a clear message if one is wrong.
 
 This prototype has no real sign-in: the user dropdown at the top is provided only for the prototype (the ⓘ beside it explains it). The user icon shows who is signed in, and the sign-out icon leads to a signed-out screen. The Approvals page has a "How approvals work" guide (the ⓘ beside its title).
 
-| User                        | Role             | Department      | Decides                                                     |
-| --------------------------- | ---------------- | --------------- | ----------------------------------------------------------- |
-| Priya Sharma                | Requester        | IT              | Raises IT requisitions                                      |
-| Arjun Mehta                 | Requester        | Operations      | Raises Operations requisitions                              |
-| Sneha Patil                 | Requester        | Administration  | Raises Administration requisitions                          |
-| Karan Malhotra              | Requester        | Human Resources | Raises HR requisitions                                      |
-| Kavita Rao, Sameer Kulkarni | Manager          | IT              | Submitted IT requisitions                                   |
-| Rohan Iyer, Meera Nair      | Manager          | Operations      | Submitted Operations requisitions                           |
-| Deepak Joshi                | Manager          | Administration  | Submitted Administration requisitions                       |
-| Ritu Bansal                 | Manager          | Human Resources | Submitted HR requisitions                                   |
-| Neha Gupta, Farhan Qureshi  | Finance          | Finance         | Manager-approved requisitions above ₹50,000, any department |
-| Anita Desai                 | Admin            | Administration  | Either step, any department (never their own)               |
-| Vikram Singh                | Purchase officer | Administration  | Raises purchase orders, receives goods, cancels orders      |
+| User                        | Role             | Department               | Decides                                                     |
+| --------------------------- | ---------------- | ------------------------ | ----------------------------------------------------------- |
+| Priya Sharma                | Requester        | Research and Development | Raises R&D requisitions                                     |
+| Arjun Mehta                 | Requester        | Production               | Raises Production requisitions                              |
+| Sneha Patil                 | Requester        | Quality Control          | Raises Quality Control requisitions                         |
+| Karan Malhotra              | Requester        | Marketing                | Raises Marketing requisitions                               |
+| Kavita Rao, Sameer Kulkarni | Manager          | Research and Development | Submitted R&D requisitions                                  |
+| Rohan Iyer, Meera Nair      | Manager          | Production               | Submitted Production requisitions                           |
+| Deepak Joshi                | Manager          | Quality Control          | Submitted Quality Control requisitions                      |
+| Ritu Bansal                 | Manager          | Marketing                | Submitted Marketing requisitions                            |
+| Neha Gupta, Farhan Qureshi  | Finance          | Finance                  | Manager-approved requisitions above ₹50,000, any department |
+| Anita Desai                 | Admin            | Finance                  | Either step, any department (never their own)               |
+| Vikram Singh                | Purchase officer | Finance                  | Raises purchase orders, receives goods, cancels orders      |
 
 The route: Draft → Submitted → (manager) → Approved, or, above ₹50,000, → Manager approved → (finance) → Approved. A rejection at either step returns it to the requester, who edits and resubmits it. Each approve or reject decision gets an `APR-YYYY-NNNN` number.
 
@@ -83,7 +83,7 @@ Once approved, a purchase officer (or an admin) raises a purchase order from it 
 
 The dashboard (the start page) shows what is waiting for approval, for an order and for delivery, with requisitions and orders by status; filter it by department and date.
 
-The seed fills about 15 requisitions waiting for each of the IT managers, the Operations managers and finance, plus a few for Administration and HR. Run `npm run db:seed` at any time: it adds what is missing and never changes or deletes what is there.
+The sample data is a cosmetics manufacturer's: raw materials, fragrances, packaging, lab supplies, production consumables and marketing materials from cosmetics suppliers. The seed fills about 15 requisitions waiting for each of the R&D managers, the Production managers and finance, plus a few for Quality Control and Marketing. Run `npm run db:seed` at any time: it adds what is missing and never changes or deletes what is there.
 
 ## Known limits and next steps
 

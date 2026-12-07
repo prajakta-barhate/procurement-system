@@ -158,16 +158,16 @@ erDiagram
 
 ### Enums
 
-| Enum                  | Values                                                                        |
-| --------------------- | ----------------------------------------------------------------------------- |
-| `Role`                | REQUESTER, APPROVER_MANAGER, APPROVER_FINANCE, PURCHASE_OFFICER, ADMIN        |
-| `RecordStatus`        | ACTIVE, INACTIVE                                                              |
-| `PaymentTerms`        | ADVANCE, NET_15, NET_30, NET_45, NET_60                                       |
-| `UnitOfMeasure`       | NOS, KG, LITRE, METRE, BOX, SET, PACK, REAM                                   |
-| `ItemCategory`        | IT_HARDWARE, STATIONERY, FURNITURE, ELECTRICAL, HOUSEKEEPING, PANTRY          |
-| `RequisitionStatus`   | DRAFT, SUBMITTED, MANAGER_APPROVED, APPROVED, REJECTED, PO_CREATED, CANCELLED |
-| `ApprovalActionType`  | SUBMIT, RESUBMIT, MANAGER_APPROVE, FINANCE_APPROVE, REJECT, CANCEL, PO_CREATE |
-| `PurchaseOrderStatus` | ISSUED, PARTIALLY_RECEIVED, RECEIVED, CANCELLED                               |
+| Enum                  | Values                                                                                          |
+| --------------------- | ----------------------------------------------------------------------------------------------- |
+| `Role`                | REQUESTER, APPROVER_MANAGER, APPROVER_FINANCE, PURCHASE_OFFICER, ADMIN                          |
+| `RecordStatus`        | ACTIVE, INACTIVE                                                                                |
+| `PaymentTerms`        | ADVANCE, NET_15, NET_30, NET_45, NET_60                                                         |
+| `UnitOfMeasure`       | NOS, KG, LITRE, METRE, BOX, SET, PACK, REAM                                                     |
+| `ItemCategory`        | RAW_MATERIALS, FRAGRANCES, PACKAGING, LAB_SUPPLIES, PRODUCTION_CONSUMABLES, MARKETING_MATERIALS |
+| `RequisitionStatus`   | DRAFT, SUBMITTED, MANAGER_APPROVED, APPROVED, REJECTED, PO_CREATED, CANCELLED                   |
+| `ApprovalActionType`  | SUBMIT, RESUBMIT, MANAGER_APPROVE, FINANCE_APPROVE, REJECT, CANCEL, PO_CREATE                   |
+| `PurchaseOrderStatus` | ISSUED, PARTIALLY_RECEIVED, RECEIVED, CANCELLED                                                 |
 
 ### Key constraints
 

@@ -9,10 +9,10 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 | 2a. Production image (local) | –                            | ✅                       |
 | 3. Feature 1                 | Vendor master                | ✅                       |
 | 4. Feature 2                 | Item and quantity management | ✅ (awaiting your demo)  |
-| 5. Feature 3                 | Purchase requisition         | ⏳                       |
-| 6. Feature 4                 | Approval workflow            | ⏳                       |
-| 7. Feature 5                 | Purchase order generation    | ⏳                       |
-| 8. Feature 6                 | Pending purchase dashboard   | ⏳                       |
+| 5. Feature 3                 | Purchase requisition         | ✅ (awaiting your demo)  |
+| 6. Feature 4                 | Approval workflow            | ✅ (awaiting your demo)  |
+| 7. Feature 5                 | Purchase order generation    | ✅ (awaiting your demo)  |
+| 8. Feature 6                 | Pending purchase dashboard   | ✅ (awaiting your demo)  |
 | 9. Hardening                 | –                            | ⏳                       |
 | 2b. Deploy to Render + Neon  | –                            | ⏳ (after Step 9)        |
 | 10. Documentation            | –                            | ⏳                       |
@@ -138,6 +138,8 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 - [x] Header fix (2026-12-06, owner's report): with six menu items the user controls wrapped to a second line on the left for some users. The header now has two rows: name and user controls (always top right) above the menu, which scrolls sideways on narrow screens; the user dropdown can shrink and its "Acting as" label is visually hidden on phones (kept for screen readers)
 - [x] Stage checklist run (2026-12-06): automated ✅ (`npm run verify`: 503 tests: shared 177, API 171, web 155; `npm run check:dev`: 99 modules). Live API as Priya: figures match the dev data (includes the order raised during the Step 7 check), bad range 400, no user 401. Browser look-and-feel, chart hover and keyboard pass wait for the owner's demo
 - [ ] Demo checked by owner
+
+- [x] Sample data rethemed for a cosmetics manufacturer (2026-12-07, owner's request, ADR-031): departments, item categories (migration `20261207090000_cosmetics_item_categories`), items, vendors and justifications; totals unchanged
 
 ## Step 9 — Hardening
 

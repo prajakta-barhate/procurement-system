@@ -444,3 +444,16 @@ These are short notes on each significant decision and the trade-off it accepts.
 - **The seed's cancelled order** now leaves its requisition APPROVED, so the dashboard has 4 approved requisitions waiting for an order.
 
 **Consequences:** An existing database needs the migration (and, for the seed's story, a reseed). Approval decisions are not repeated: the need stays approved.
+
+## ADR-031 — Sample data for a cosmetics manufacturer
+
+**Context:** The owner asked for the demo data to belong to a cosmetics company instead of a generic office.
+
+**Decision:**
+
+- **Departments** are Production, Research and Development, Quality Control, Marketing and Finance (same ids as before, so a browser's chosen demo user stays valid). The purchase officer and the admin sit in Finance.
+- **Item categories** are Raw materials, Fragrances, Packaging, Lab supplies, Production consumables and Marketing materials. A migration maps each old category to a new one, so an existing database keeps working.
+- **Items, vendors and justifications** are cosmetics ones. Each seed item keeps its position, unit and price, so every requisition total, the exact ₹50,000.00 finance-threshold case and the dashboard figures stay as tested.
+- Test fixtures that build their own records (e.g. a test "IT" department) are not seed data and stay generic.
+
+**Consequences:** A database seeded before this change still shows the old names; reset it to see the cosmetics data.
