@@ -97,7 +97,7 @@ export function PurchaseOrderPrintPage() {
   const order = usePurchaseOrder(id);
 
   return (
-    <div className="mx-auto max-w-4xl bg-white px-6 py-8 print:p-0">
+    <main className="mx-auto max-w-4xl bg-white px-6 py-8 print:p-0">
       {order.isPending && <LoadingState label="Loading purchase order…" />}
       {order.isError && (
         <ErrorState
@@ -107,6 +107,6 @@ export function PurchaseOrderPrintPage() {
         />
       )}
       {order.data && <PrintableOrder order={order.data} />}
-    </div>
+    </main>
   );
 }

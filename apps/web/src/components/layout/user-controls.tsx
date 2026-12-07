@@ -79,10 +79,10 @@ export function UserMenu() {
         <Button
           variant="ghost"
           size="icon"
-          aria-label={`Signed in as ${currentUser.name}`}
           className="size-8 rounded-full bg-slate-100 text-xs font-semibold text-slate-700 hover:bg-slate-200"
         >
           <span aria-hidden>{initialsOf(currentUser)}</span>
+          <span className="sr-only">Signed in as {currentUser.name}</span>
         </Button>
       </Popover.Trigger>
       <Popover.Portal>
