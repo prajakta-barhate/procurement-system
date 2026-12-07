@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation, useNavigation } from 'react-router';
 import { useCurrentUser } from '@/lib/current-user-context';
 import { rootOrigin } from '@/lib/navigation-origin';
 import { cn } from '@/lib/utils';
+import { PendingActions } from './pending-actions';
 import { DemoUsersInfo, SignOutButton, UserMenu } from './user-controls';
 import { UserSwitcher } from './user-switcher';
 
@@ -69,6 +70,7 @@ export function AppLayout() {
             <div className="flex min-w-0 items-center gap-1.5">
               <UserSwitcher />
               <DemoUsersInfo />
+              <PendingActions />
               <UserMenu />
               <SignOutButton />
             </div>

@@ -11,3 +11,19 @@ afterEach(() => {
   cleanup();
   window.localStorage.clear();
 });
+
+// jsdom has no ResizeObserver; Radix positions tooltips and popovers with it.
+class NoopResizeObserver {
+  observe(): void {
+    /* jsdom does no layout, so there is nothing to observe */
+  }
+  unobserve(): void {
+    /* see observe */
+  }
+  disconnect(): void {
+    /* see observe */
+  }
+}
+if (!('ResizeObserver' in globalThis)) {
+  Object.assign(globalThis, { ResizeObserver: NoopResizeObserver });
+}
