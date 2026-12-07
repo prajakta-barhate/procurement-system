@@ -71,7 +71,7 @@ route → currentUser (x-user-id) → requireRole(...) → validate(zodSchema) �
 - **Config:** every setting comes from env vars, validated with Zod at boot. The process fails fast if config is invalid.
 - **Logging:** pino + pino-http. Each request gets an id; authorisation headers and PII are never logged.
 - **Production:** one Docker image. Express serves `/api/*` and the built SPA, with an `index.html` fallback for client routes.
-  - At container start: `prisma migrate deploy` → seed if the DB is empty → start the server.
+  - At container start: `prisma migrate deploy` → idempotent seed (adds only missing sample rows) → start the server.
 
 ---
 
@@ -196,7 +196,7 @@ Demo data, a few hundred rows in total. Every row links to real rows in the tabl
 Rules:
 
 - **Fixed, not random:** the same seed always gives the same rows and totals, so dashboard tests can check known figures.
-- **Idempotent:** running the seed again changes nothing; on a container start it inserts only into an empty DB.
+- **Idempotent:** running the seed again changes nothing it made before; on a container start it adds only missing sample rows.
 - **Dates relative to today:** PRs are spread over the last 90 days so ages and date filters show data; open PRs have a future `requiredBy`.
 - **Demo-friendly:** at least one SUBMITTED PR raised by each requester, so a manager always has something in the inbox and self-approval can be shown being refused.
 
@@ -464,9 +464,9 @@ The six required features are built **separately, one step at a time**.
 
 ### Step 9 — Hardening
 
-- [ ] Playwright smoke: create vendor and item → raise PR → manager + finance approve → generate PO → see it on the dashboard
-- [ ] Accessibility pass (labels, focus, contrast, keyboard), empty/error states audit
-- [ ] Seed polish
+- [x] Playwright smoke: create vendor and item → raise PR → manager + finance approve → generate PO → see it on the dashboard
+- [x] Accessibility pass (labels, focus, contrast, keyboard), empty/error states audit
+- [x] Seed polish
 
 ### Step 2b — Deploy to Render + Neon (after Step 9, owner decision 2026-12-05)
 

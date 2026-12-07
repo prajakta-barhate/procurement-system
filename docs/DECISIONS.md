@@ -457,3 +457,17 @@ These are short notes on each significant decision and the trade-off it accepts.
 - Test fixtures that build their own records (e.g. a test "IT" department) are not seed data and stay generic.
 
 **Consequences:** A database seeded before this change still shows the old names; reset it to see the cosmetics data.
+
+## ADR-032 — Hardening: a browser smoke test, coverage and an accessibility audit
+
+**Context:** Step 9 asks for proof that the whole app works end to end in a browser, a coverage report (project Definition of Done: API services at least 80% line coverage) and no critical accessibility issues on the main pages.
+
+**Decision:**
+
+- **Two dev dependencies, approved by the owner:** `@playwright/test` (browser smoke test) and `@vitest/coverage-v8` (coverage, the same version as Vitest).
+- **One happy-path smoke test** (`e2e/smoke.spec.ts`): the purchase officer adds a vendor and an item, a requester raises a requisition above the finance limit, the R&D manager and finance approve it, the purchase officer raises the order and the dashboard's open-order count goes up by one. Codes and the GSTIN are new on every run, so it can run again on the same database; runs go one at a time.
+- **It runs against the production image by default** (`http://localhost:8080`, its own database), because it adds records; `E2E_BASE_URL` points it elsewhere. CI builds the image, starts it with its database and runs the smoke test (the `image` job), keeping the Playwright report when it fails.
+- **Coverage:** `npm run test:coverage` writes a summary and an HTML report per workspace (`coverage/`). Tests, test data and generated Prisma code are excluded; nothing else is.
+- **Accessibility:** an axe-core audit of 19 page states (every list, form, detail, the dashboard, approvals for a manager and finance, the print page, not found) as the matching demo user. The tool ran once outside the repository, so it is not a dependency. It found two issues, both fixed: the user icon's accessible name did not contain its visible initials, and the print page had no main landmark. The rerun found none.
+
+**Consequences:** The smoke test needs the production image running (`docker compose -f docker-compose.prod.yml up --build`). The axe audit is not repeated automatically; adding `@axe-core/playwright` to the smoke test would make it so.

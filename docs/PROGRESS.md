@@ -13,7 +13,7 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 | 6. Feature 4                 | Approval workflow            | ✅ (awaiting your demo)  |
 | 7. Feature 5                 | Purchase order generation    | ✅ (awaiting your demo)  |
 | 8. Feature 6                 | Pending purchase dashboard   | ✅ (awaiting your demo)  |
-| 9. Hardening                 | –                            | ⏳                       |
+| 9. Hardening                 | –                            | ✅                       |
 | 2b. Deploy to Render + Neon  | –                            | ⏳ (after Step 9)        |
 | 10. Documentation            | –                            | ⏳                       |
 
@@ -143,9 +143,11 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 
 ## Step 9 — Hardening
 
-- [ ] Playwright happy-path smoke
-- [ ] Accessibility and empty/error state pass
-- [ ] Seed polish
+- [x] Playwright happy-path smoke (`npm run test:e2e`, ADR-032): vendor and item → requisition above the finance limit → manager and finance approve → purchase order → dashboard count; passes twice in a row on the same database; CI runs it against the production image
+- [x] Accessibility pass: axe-core audit of 19 page states, no violations after two fixes (user icon name, print page landmark); keyboard and focus come from the shared Radix dialogs and visible focus outlines
+- [x] Empty/error state audit: every list uses `DataTable` (loading, empty, error with retry); every detail, edit and print page has loading and error states; the requisition form shows loading while items and vendors load
+- [x] Seed polish: cosmetics data (ADR-031) and delivery dates counted from today
+- [x] Coverage report (`npm run test:coverage`): shared 97.5% statements, API 95.3% statements and 97% lines, web 89.1% statements
 
 ## Step 2b — Deploy to Render + Neon
 
@@ -162,8 +164,7 @@ This file mirrors the steps in [PLAN.md](PLAN.md) section 7. Features are built 
 ## Notes / deferred
 
 - Local environment (checked 2026-12-05): Node 26.14, npm 11.21, Git, GitHub CLI (logged in) and Docker 29.10. Docker Desktop must be running for the database and the API tests.
-- Coverage report (project DoD B) is not set up yet; planned for Step 9.
 - Step 5: the requisition department filter lists the departments of the demo users (there is no departments endpoint yet). The item and vendor pickers load up to 100 active records each; a searchable picker is needed beyond that.
 - Step 5 follow-up (2026-12-06): select-type list filters moved into the table headers as multi-select `ColumnFilter`s on vendors (status, payment terms, new), items (category, status) and requisitions (status, department, requester; replaces "Raised by me"); search and dates stay on top with "Clear filters". API filters accept several values (`multiChoiceSchema`). `npm run verify` ✅ 312 tests; `check:dev` ✅; live API checked
 - Step 6: the seed tops up an existing database (see the Step 6 follow-up); a reset is no longer needed. Test requisitions PR-2026-0010 to 0013 from the Step 5/6 walkthroughs remain in the dev database (PR-2026-0010 has no history: it was submitted before history existed).
-- The Playwright package is not installed yet (Step 9), so the browser look of new screens is checked by the owner, not by a screenshot.
+- Step 9: the smoke runs on 2026-12-07 were made against the dev server before it moved to the production image, so the dev database holds about 11 test vendors ("Nilgiri Essential Oils …"), items, requisitions and orders. Reset the dev database to remove them.

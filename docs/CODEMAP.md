@@ -25,6 +25,7 @@ apps/web/src/
   lib/                      API client, current user, formatting, role text
   features/<feature>/       api.ts (TanStack Query hooks), components/, pages/
   test/                     Test helpers (renderPage, fetch mock, setup)
+e2e/                        Playwright smoke test of the happy path (smoke.spec.ts) and its config
 docs/                       PLAN, PROGRESS, DECISIONS, DEFINITION_OF_DONE, this file
 ```
 

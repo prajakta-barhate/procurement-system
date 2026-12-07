@@ -58,6 +58,8 @@ The API checks these at start-up and stops with a clear message if one is wrong.
 | `npm run lint` / `typecheck` / `test` / `build` | Quality gates (CI runs the same)                                                                                                           |
 | `npm run format`                                | Prettier                                                                                                                                   |
 | `npm run db:migrate` / `db:seed`                | Prisma migrations / idempotent demo data                                                                                                   |
+| `npm run test:coverage`                         | Tests with a coverage summary and an HTML report per workspace (`coverage/`)                                                               |
+| `npm run test:e2e`                              | Browser smoke test of the whole happy path, against the production image on port 8080 (start it first; set `E2E_BASE_URL` for another)     |
 
 ## Demo users
 
@@ -84,6 +86,8 @@ Once approved, a purchase officer (or an admin) raises a purchase order from it 
 The dashboard (the start page) shows what is waiting for approval, for an order and for delivery, with requisitions and orders by status; filter it by department and date.
 
 The sample data is a cosmetics manufacturer's: raw materials, fragrances, packaging, lab supplies, production consumables and marketing materials from cosmetics suppliers. The seed fills about 15 requisitions waiting for each of the R&D managers, the Production managers and finance, plus a few for Quality Control and Marketing. Run `npm run db:seed` at any time: it adds what is missing and never changes or deletes what is there.
+
+To start the demo data again from scratch on your machine, reset the development database: `npm exec -w apps/api -- prisma migrate reset --force && npm run db:seed` deletes everything in it, reapplies the migrations and reloads the sample data.
 
 ## Known limits and next steps
 
