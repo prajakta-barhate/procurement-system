@@ -188,6 +188,7 @@ const requisitionColumns = (waitLabel: string): Column<ApprovalInboxItem>[] => [
       </OriginLink>
     ),
   },
+  { id: 'requester', header: 'Requester', cell: (pr) => pr.requester.name },
   { id: 'department', header: 'Department', cell: (pr) => pr.department.name },
   { id: 'status', header: 'Status', cell: (pr) => <RequisitionStatusBadge status={pr.status} /> },
   {

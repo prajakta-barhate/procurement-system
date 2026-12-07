@@ -71,10 +71,13 @@ describe('DashboardPage', () => {
     const awaiting = await screen.findByRole('table', { name: 'Waiting longest for approval' });
     expect(within(awaiting).getByRole('link', { name: 'PR-2026-0001' })).toBeInTheDocument();
     expect(within(awaiting).getByText('29 days')).toBeInTheDocument();
+    expect(within(awaiting).getByRole('columnheader', { name: 'Requester' })).toBeInTheDocument();
+    expect(within(awaiting).getByText('Test REQUESTER')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'See all 57' })).toBeInTheDocument();
 
     const approved = screen.getByRole('table', { name: 'Approved, waiting for a purchase order' });
     expect(within(approved).getByText('1 day')).toBeInTheDocument();
+    expect(within(approved).getByText('Test REQUESTER')).toBeInTheDocument();
     // Every approved requisition is listed, so there is no "See all".
     expect(screen.queryByRole('link', { name: 'See all 1' })).not.toBeInTheDocument();
 
